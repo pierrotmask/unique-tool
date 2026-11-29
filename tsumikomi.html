@@ -272,6 +272,21 @@ svg{display:block}
 .concepts svg{width:22px;height:22px;color:var(--accent);margin-bottom:4px}
 .concepts b{font-size:12px;display:block;line-height:1.3}
 .concepts small{font-size:10.5px;color:var(--ink3);display:block;line-height:1.35;margin-top:2px}
+.photoBtn{width:100%;display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border-radius:14px;background:var(--accent-soft);color:var(--accent);text-align:left}
+.photoBtn svg{width:28px;height:28px;flex:none}
+.photoBtn b{display:block;font-size:14px}
+.photoBtn small{display:block;font-size:11.5px;opacity:.8}
+.phWrap{position:relative;border-radius:14px;overflow:hidden;background:#000;touch-action:none}
+.phWrap canvas{display:block;width:100%;height:auto}
+.steps{display:flex;gap:6px;margin:10px 0}
+.steps span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:var(--surface2);font-size:12px;font-weight:800;color:var(--ink3);white-space:nowrap}
+.steps span.on{background:var(--accent);color:#fff}
+.steps span.done{background:var(--sturdy-soft);color:var(--sturdy)}
+.mvSum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.mvSum div{background:var(--surface2);border-radius:12px;padding:8px;text-align:center}
+.mvSum svg{width:18px;height:18px;color:var(--accent);margin:0 auto 2px}
+.mvSum b{display:block;font-size:16px}
+.mvSum small{font-size:10.5px;color:var(--ink3)}
 .adv{margin:-4px 0 10px}
 .adv summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2);padding:10px 2px;cursor:pointer}
 .adv summary::-webkit-details-marker{display:none}
@@ -401,10 +416,11 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 <div class="banner glass" id="installCard"><div class="tx">ホーム画面に追加<small>全画面・オフラインで使えます</small></div><button class="btn sm primary" data-act="install">追加</button><button class="btn sm" data-act="installLater">あとで</button><button class="btn sm" data-act="installNever">表示しない</button></div>
 <div class="cover" id="cover"></div>
 <input type="file" id="fileIn" accept="application/json,.json,text/plain" style="display:none">
+<input type="file" id="photoIn" accept="image/*" capture="environment" style="display:none">
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.11.29.3';
+const APP_VERSION = '2026.11.29.4';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -447,8 +463,8 @@ const CAR_ITEMS = [
   {key:'scL',   name:'スーツケース L',                 shape:'box',  w:52, d:31,h:76, fragile:false,tip:true, color:'#2d3954',prio:2,kg:22},
 ];
 const ROOM_ITEMS = [
-  {key:'bedS',   name:'シングルベッド',        shape:'L',    w:97, d:196,h:80, lh:45,ud:8,  fragile:false,tip:false,color:'#c9b79c',prio:2,kg:40},
-  {key:'bedSD',  name:'セミダブルベッド',      shape:'L',    w:122,d:196,h:80, lh:45,ud:8,  fragile:false,tip:false,color:'#bfa888',prio:2,kg:50},
+  {key:'bedS',   name:'シングルベッド',        shape:'L',    w:97, d:196,h:80, lh:45,ud:8,  fragile:false,tip:false,color:'#c9b79c',prio:2,kg:40,kd:true},
+  {key:'bedSD',  name:'セミダブルベッド',      shape:'L',    w:122,d:196,h:80, lh:45,ud:8,  fragile:false,tip:false,color:'#bfa888',prio:2,kg:50,kd:true},
   {key:'desk120',name:'ワークデスク 120×60',  shape:'table',w:120,d:60, h:72,  fragile:false,tip:false,color:'#b08d64',prio:3,kg:20},
   {key:'desk140',name:'ワークデスク 140×70',  shape:'table',w:140,d:70, h:72,  fragile:false,tip:false,color:'#9c7a52',prio:3,kg:26},
   {key:'ochair', name:'オフィスチェア',        shape:'L',    w:62, d:62, h:105, lh:48,ud:14, fragile:true, tip:false,color:'#2e3a4f',prio:3,kg:15},
@@ -914,7 +930,7 @@ function DEFAULT_STATE(){
   return {v:1, mode:'car', theme:'auto',
     car:{veh:'mid_suv', cfg:vehCfg('mid_suv'), seat:'up', items:[]},
     room:{preset:'r6', cfg:roomCfg('r6'), items:[]},
-    customs:[], saves:[], sound:true, launches:0, installHide:0};
+    customs:[], saves:[], photos:{}, sound:true, launches:0, installHide:0};
 }
 const CAR_CFG_RANGE = {W:[60,250],D:[20,400],H:[40,220],slope:[0,60],z0:[0,200],whW:[0,50],whH:[0,80],whY0:[0,400],whY1:[0,400],ext:[0,200],step:[0,40],split:[0,90],pay:[0,5000],vis:[0,220]};
 const ROOM_CFG_RANGE = {W:[100,2000],D:[100,2000],H:[180,500]};
@@ -928,6 +944,8 @@ function sanitizeDef(d){
   if(shape === 'cyl'){ o.axis = ['x','y','z'].includes(d.axis) ? d.axis : 'z'; }
   if(shape === 'L'){ o.lh = clamp(num(d.lh, o.h/2), 1, o.h-1); o.ud = clamp(num(d.ud, o.d/2), 1, o.d-1); }
   if(d.custom) o.custom = true;
+  if(d.kd || (d.kd === undefined && [...CAR_ITEMS, ...ROOM_ITEMS].some(m => m.key === o.key && m.kd))) o.kd = true;
+  if(typeof d.img === 'string' && /^p_[a-z0-9]+$/i.test(d.img)) o.img = d.img;
   return o;
 }
 function sanitizeItems(arr){
@@ -970,6 +988,14 @@ function sanitizeState(s){
   S.room = room;
   S.customs = (Array.isArray(S.customs) ? S.customs : []).map(sanitizeDef).filter(Boolean).map(d => ({...d, custom:true, key: d.key.startsWith('c_') ? d.key : 'c_' + uid()})).slice(0, 200);
   S.launches = clamp(Math.floor(num(S.launches,0)),0,1e6);
+  // 写真（荷物の正面画像）：参照されていないものは削除して容量を節約
+  const ph = S.photos && typeof S.photos === 'object' ? S.photos : {}, used = new Set();
+  const mark = d => { if(d && d.img) used.add(d.img); };
+  S.customs.forEach(mark); S.car.items.forEach(i => mark(i.def)); S.room.items.forEach(i => mark(i.def));
+  (Array.isArray(S.saves) ? S.saves : []).forEach(x => ((x && x.data && x.data.items) || []).forEach(i => mark(i && i.def)));
+  S.photos = {}; for(const k of used) if(typeof ph[k] === 'string' && ph[k].startsWith('data:image/') && ph[k].length < 120000) S.photos[k] = ph[k];
+  const mv = S.room.move && typeof S.room.move === 'object' ? S.room.move : {};
+  S.room.move = {floor:clamp(Math.round(num(mv.floor, 1)), 0, 80), elev:!!mv.elev, boxes:clamp(Math.round(num(mv.boxes, 10)), 0, 999), memo:String(mv.memo || '').slice(0, 300)};
   S.labels = !!S.labels; S.showCog = !!S.showCog; if(![0,1,2].includes(S.body)) S.body = 0; S.sound = S.sound !== false;
   S.saves = (Array.isArray(S.saves) ? S.saves : []).filter(x => x && (x.mode === 'car' || x.mode === 'room') && x.data && typeof x.data === 'object')
     .map(x => ({id: typeof x.id === 'string' ? x.id : uid(), name: String(x.name || '保存した配置').slice(0, 40), mode: x.mode, at: num(x.at, Date.now()), data: x.data})).slice(0, 50);
@@ -1019,6 +1045,8 @@ const ICON = {
   load: ic('<path d="M12 15V3m-4 4 4-4 4 4"/><path d="M4 17v3h16v-3"/>'),
   home: ic('<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
   help: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.5h.01" stroke-width="2.6"/>'),
+  camera: ic('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/>'),
+  truck: ic('<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>'),
   reset: ic('<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>'),
   share: ic('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>'),
   plusSq: ic('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),
@@ -1533,6 +1561,7 @@ const DECO = {
       const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(rr, 1), new THREE.MeshStandardMaterial({color:new THREE.Color(c.df.color).offsetHSL((rnd()-0.5)*0.06, 0, (rnd()-0.5)*0.12), roughness:0.75, flatShading:true}));
       leaf.position.set(cx + Math.cos(a)*dd, cy + Math.sin(a)*dd, Math.min(z, h - rr)); leaf.scale.z = 0.85; leaf.castShadow = true; c.add(leaf); c.mats.push(leaf.material); } },
 };
+const photoTexCache = new Map();
 const DECO_KEY = {tc30:'trunk', tc50:'trunk', tc70:'trunk', cb35:'cooler', cb50:'cooler', scM:'suitcase', scL:'suitcase', tent:'softbag', mat:'roll', chair2:'roll', ctable:'slab', snow:'board', lowch:'lowchair',
   bedS:'bed', bedSD:'bed', desk120:'desk', desk140:'desk', lowtbl:'desk', ochair:'ochair', sofa2:'sofa', cbox3:'shelf', shelf5:'shelf', plant:'plant'};
 function buildItemObj(it){
@@ -1570,6 +1599,16 @@ function buildItemObj(it){
     inner.add(mesh); meshes.push(mesh);
   }
   if(deco) deco(c);
+  // 写真から作った荷物は正面・背面に写真を貼る
+  if(df.img && S.photos[df.img] && df.shape !== 'cyl'){
+    let tx = photoTexCache.get(df.img);
+    if(!tx){ tx = new THREE.TextureLoader().load(S.photos[df.img], () => { dirty = true; }); tx.colorSpace = THREE.SRGBColorSpace; tx.userData.keep = true; photoTexCache.set(df.img, tx); }
+    const ph = df.shape === 'L' ? Math.max(1, Math.min(df.h, num(df.lh, df.h))) : df.h;
+    for(const [y, rot] of [[-0.15, 0], [df.d + 0.15, Math.PI]]){
+      const pm = M(new THREE.MeshStandardMaterial({map:tx, roughness:0.7}));
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(df.w*0.94, ph*0.94), pm); pl.rotation.x = Math.PI/2; pl.rotation.y = rot; pl.position.set(df.w/2, y, ph/2); vis.add(pl);
+    }
+  }
   if(isBike){
     const w = df.w, d = df.d, h = df.h;
     const tireM = M(new THREE.MeshStandardMaterial({color:0x1d2026, roughness:0.8})), rimM = c.M;
@@ -2321,8 +2360,9 @@ function setOp(id, k, v){
 /* ---------- 追加シート（プリセット／マイ荷物／作成） ---------- */
 let addTab = 'preset', draft = null, addQty = 1;
 const newDraft = () => ({shape:'box', name:'', w:50, d:40, h:30, dia:30, len:80, cylAxis:'h', lh:20, ud:15, kg:5, fragile:false, tip:true, color:COLORS[Math.floor(Math.random()*COLORS.length)], editKey:null});
+const thumbOrGlyph = df => df.img && S.photos[df.img] ? `<img src="${S.photos[df.img]}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:10px;flex:none">` : glyph(df);
 function defCard(df, act, extra=''){
-  return `<button class="card" data-act="${act}" data-k="${esc(df.key)}"><div class="ic">${glyph(df)}<div style="min-width:0"><b>${esc(df.name)}</b></div></div><div class="row"><span class="dims num">${defDimTxt(df)}・${fmt(df.kg ?? 0)}kg</span></div><div class="row">${strengthBadge(df)}</div>${extra}</button>`;
+  return `<button class="card" data-act="${act}" data-k="${esc(df.key)}"><div class="ic">${thumbOrGlyph(df)}<div style="min-width:0"><b>${esc(df.name)}</b></div></div><div class="row"><span class="dims num">${defDimTxt(df)}・${fmt(df.kg ?? 0)}kg</span></div><div class="row">${strengthBadge(df)}</div>${extra}</button>`;
 }
 function sheetAdd(tab){
   addTab = tab || addTab;
@@ -2340,26 +2380,29 @@ function sheetAdd(tab){
     const d = draft, pv = draftDef();
     const sz = d.shape === 'cyl' ? `${fldD('dia','直径',d.dia)}${fldD('len', d.cylAxis === 'v' ? '高さ' : '長さ', d.len)}`
       : `${fldD('w','幅',d.w)}${fldD('d','奥行',d.d)}${fldD('h','高さ',d.h)}` + (d.shape === 'L' ? `${fldD('lh','下段の高さ',d.lh)}${fldD('ud','上段の奥行',d.ud)}` : '');
-    body = `<div class="card" style="flex-direction:row;align-items:center;gap:12px;margin-bottom:12px"><div style="width:56px;height:56px">${glyph(pv).replace('<svg ', '<svg style="width:56px;height:56px" ')}</div><div style="min-width:0;flex:1"><b>${esc(pv.name)}</b><span class="dims num">${defDimTxt(pv)}</span><div class="row" style="margin-top:4px">${strengthBadge(pv)}</div></div></div>
+    const phUrl = d.imgData || (d.img && S.photos[d.img]);
+    body = `<button class="photoBtn" data-act="photo">${ICON.camera}<span><b>写真から作る</b><small>寸法と色を写真から</small></span></button>
+      <div class="card" style="flex-direction:row;align-items:center;gap:12px;margin-bottom:12px"><div style="width:56px;height:56px">${phUrl ? `<img src="${phUrl}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px">` : glyph(pv).replace('<svg ', '<svg style="width:56px;height:56px" ')}</div><div style="min-width:0;flex:1"><b>${esc(pv.name)}</b><span class="dims num">${defDimTxt(pv)}</span><div class="row" style="margin-top:4px">${strengthBadge(pv)}</div></div></div>
       <div class="sec"><h3>形状</h3><div class="pills">${[['box','直方体'],['cyl','円柱'],['L','L字・段差']].map(([k,l]) => `<button class="pill ${d.shape === k ? 'on' : ''}" data-act="dShape" data-v="${k}">${l}</button>`).join('')}</div>
         ${d.shape === 'cyl' ? `<div class="pills" style="margin-top:8px"><button class="pill ${d.cylAxis === 'h' ? 'on' : ''}" data-act="dAxis" data-v="h">横置き（寝かせる）</button><button class="pill ${d.cylAxis === 'v' ? 'on' : ''}" data-act="dAxis" data-v="v">縦置き（立てる）</button></div>` : ''}</div>
       <div class="sec"><h3>名前</h3><div class="fld wide"><input type="text" data-d="name" maxlength="40" placeholder="例：ギアコンテナ" value="${esc(d.name)}" aria-label="名前"></div></div>
       <div class="sec"><h3>寸法・重さ</h3><div class="fields">${sz}<div class="fld"><label>重さ</label><div class="in"><input inputmode="decimal" data-d="kg" value="${fmt(d.kg).replace(/,/g,'')}" aria-label="重さ"><span class="u">kg</span></div></div></div></div>
       <div class="sec"><h3>強度</h3><div class="pills"><button class="pill stp ${!d.fragile ? 'on' : ''}" data-act="dStr" data-v="0">${ICON.hard}頑丈（上積みOK）</button><button class="pill sfp ${d.fragile ? 'on' : ''}" data-act="dStr" data-v="1">${ICON.soft}柔らかい・壊れやすい（上積みNG）</button></div></div>
       <div class="sec"><h3>向き</h3><div class="pills"><button class="pill ${d.tip ? 'on' : ''}" data-act="dTip" data-v="1">横倒しOK</button><button class="pill ${!d.tip ? 'on' : ''}" data-act="dTip" data-v="0">天地無用</button></div></div>
-      <div class="sec"><h3>カラー</h3><div class="colors">${COLORS.map(c => `<button data-act="dColor" data-v="${c}" class="${d.color === c ? 'on' : ''}" style="background:${c}" aria-label="色"></button>`).join('')}</div></div>`;
+      <div class="sec"><h3>カラー</h3><div class="colors">${(COLORS.includes(d.color) ? COLORS : [d.color, ...COLORS]).map(c => `<button data-act="dColor" data-v="${c}" class="${d.color === c ? 'on' : ''}" style="background:${c}" aria-label="色"></button>`).join('')}</div></div>`;
     foot = `<button class="btn" data-act="dSave" data-v="0">${d.editKey ? '更新' : '保存のみ'}</button><button class="btn primary" data-act="dSave" data-v="1">${ICON.plusSq}${d.editKey ? '更新して配置' : '保存して配置'}</button>`;
   }
   openSheet('add', '荷物・家具を追加', tabs + body, foot);
 }
 function fldD(k, label, val){ return `<div class="fld"><label>${label}</label><div class="in"><input inputmode="decimal" data-d="${k}" value="${fmt(val).replace(/,/g,'')}" aria-label="${label}"><span class="u">cm</span></div></div>`; }
 function draftDef(){
-  const d = draft, o = {key:d.editKey || 'c_' + uid(), name:(d.name || '').trim() || 'カスタム荷物', shape:d.shape, fragile:d.fragile, tip:d.tip, color:d.color, prio:2, kg:d.kg, custom:true};
+  const d = draft, o = {key:d.editKey || 'c_' + uid(), name:(d.name || '').trim() || 'カスタム荷物', shape:d.shape, fragile:d.fragile, tip:d.tip, color:d.color, prio:2, kg:d.kg, custom:true, img:d.img};
   if(d.shape === 'cyl'){ const dia = clamp(d.dia,2,500), len = clamp(d.len,2,1000); if(d.cylAxis === 'v') Object.assign(o, {w:dia, d:dia, h:len, axis:'z'}); else Object.assign(o, {w:len, d:dia, h:dia, axis:'x'}); }
   else { Object.assign(o, {w:clamp(d.w,2,1000), d:clamp(d.d,2,1000), h:clamp(d.h,2,1000)}); if(d.shape === 'L'){ o.lh = clamp(d.lh, 1, o.h - 1); o.ud = clamp(d.ud, 1, o.d - 1); } }
   return sanitizeDef(o);
 }
 function saveDraft(place){
+  if(draft.imgData){ const id = 'p_' + uid().replace(/[^a-z0-9]/gi, ''); S.photos[id] = draft.imgData; draft.img = id; delete draft.imgData; }
   const df = {...draftDef(), custom:true};
   const i = S.customs.findIndex(c => c.key === df.key);
   if(i >= 0) S.customs[i] = df; else S.customs.unshift(df);
@@ -2378,7 +2421,7 @@ function sheetList(){
       <button class="bt dz" data-act="delId" data-v="${it.id}" aria-label="削除">${ICON.del}</button></div>`;
   }).join('');
   const body = items.length ? `<div class="list">${rows}</div>` : `<div style="text-align:center;padding:30px 0"><p class="note" style="margin-bottom:12px">荷物がありません</p><button class="btn sm primary" data-act="openAdd">${ICON.plusSq}荷物を追加</button></div>`;
-  const foot = items.length ? `<button class="btn danger" data-act="clearAll" style="flex:0 0 auto" aria-label="すべて削除">${ICON.del}</button><button class="btn" data-act="report">${ICON.share}レポート</button><button class="btn primary" data-act="placeAll" ${AN.unplaced ? '' : 'disabled'}>${ICON.place}未配置を配置</button>` : '';
+  const foot = items.length ? `<button class="btn danger" data-act="clearAll" style="flex:0 0 auto" aria-label="すべて削除">${ICON.del}</button>${S.mode === 'room' ? `<button class="btn" data-act="openMove">${ICON.truck}業者へ</button>` : `<button class="btn" data-act="report">${ICON.share}レポート</button>`}<button class="btn primary" data-act="placeAll" ${AN.unplaced ? '' : 'disabled'}>${ICON.place}未配置を配置</button>` : '';
   openSheet('list', `荷物一覧（${items.length}）`, body, foot);
 }
 
@@ -2494,6 +2537,153 @@ async function shareReport(saveOnly){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   toast('レポート画像を保存しました');
 }
+/* ---------- 写真から荷物を作る（基準物で寸法を測る） ---------- */
+const REFS = [['card','カード', 8.56], ['a4','A4 長辺', 29.7], ['a4s','A4 短辺', 21.0], ['bottle','500mlボトル', 20.5], ['none','基準なし', 0]];
+let PH = null;
+async function loadPhoto(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const sc = Math.min(1, 1280/Math.max(img.width, img.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    PH = {cv, ref:'card', pts:[], step:0, manualW:50, crop:null};
+    sheetPhoto();
+  }catch(e){ toast('写真を読み込めませんでした', true); }
+  finally{ URL.revokeObjectURL(url); }
+}
+const phSteps = () => PH.ref === 'none' ? ['幅', '高さ'] : ['基準', '幅', '高さ'];
+function phLen(i){ const a = PH.pts[i*2], b = PH.pts[i*2+1]; return a && b ? Math.hypot(a[0]-b[0], a[1]-b[1]) : 0; }
+function phResult(){
+  const st = phSteps(), n = st.length; if(PH.pts.length < n*2) return null;
+  const off = PH.ref === 'none' ? 0 : 1, wpx = phLen(off), hpx = phLen(off + 1);
+  const cmPerPx = PH.ref === 'none' ? PH.manualW/wpx : (REFS.find(r => r[0] === PH.ref)[2]) / phLen(0);
+  return {w: Math.max(2, Math.round(wpx*cmPerPx)), h: Math.max(2, Math.round(hpx*cmPerPx))};
+}
+function sheetPhoto(){
+  const st = phSteps(), cur = Math.floor(PH.pts.length/2), r = phResult();
+  const chips = st.map((l, i) => `<span class="${i < cur ? 'done' : i === cur ? 'on' : ''}">${i + 1}. ${l}</span>`).join('');
+  const body = `<div class="pills" style="margin-bottom:8px">${REFS.map(([k, l]) => `<button class="pill ${PH.ref === k ? 'on' : ''}" data-act="phRef" data-v="${k}">${l}</button>`).join('')}</div>
+    ${PH.ref === 'none' ? `<div class="fld" style="margin-bottom:8px"><label>実際の幅</label><div class="in"><input inputmode="decimal" id="phW" value="${PH.manualW}" aria-label="実際の幅"><span class="u">cm</span></div></div>` : ''}
+    <div class="steps">${chips}</div>
+    <div class="phWrap"><canvas id="phCv" aria-label="写真"></canvas></div>
+    <p class="note" style="text-align:center">${r ? `幅 <b class="num">${r.w}</b> × 高さ <b class="num">${r.h}</b> cm（目安）` : `${st[cur]}の両端を順にタップ`}</p>`;
+  openSheet('photo', '写真から作る', body, `<button class="btn" data-act="phReset">${ICON.reset}やり直す</button><button class="btn primary" data-act="phUse" ${r ? '' : 'disabled'}>${ICON.check}この寸法で作る</button>`);
+  drawPhoto();
+}
+function drawPhoto(){
+  const c = $('#phCv'); if(!c || !PH) return;
+  const src = PH.cv; c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  const lw = Math.max(3, src.width/220), cols = PH.ref === 'none' ? ['#2f62ff', '#10a37f'] : ['#e8930c', '#2f62ff', '#10a37f'];
+  for(let i = 0; i < PH.pts.length; i++){
+    const p = PH.pts[i], col = cols[Math.floor(i/2)];
+    g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = lw*0.6; g.beginPath(); g.arc(p[0], p[1], lw*3, 0, Math.PI*2); g.fill(); g.stroke();
+    if(i % 2 === 1){ const a = PH.pts[i-1]; g.strokeStyle = col; g.lineWidth = lw; g.setLineDash([lw*3, lw*2]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(p[0], p[1]); g.stroke(); g.setLineDash([]); }
+  }
+}
+function photoTap(e){
+  const c = e.target; if(!PH || c.id !== 'phCv') return;
+  const st = phSteps(); if(PH.pts.length >= st.length*2) return;
+  const r = c.getBoundingClientRect(); PH.pts.push([(e.clientX - r.left)/r.width*c.width, (e.clientY - r.top)/r.height*c.height]);
+  haptic(5); sfx('snap');
+  const y = $('#shBody').scrollTop; sheetPhoto(); $('#shBody').scrollTop = y;
+}
+function photoUse(){
+  const r = phResult(); if(!r) return;
+  // 色：写真の中央付近の平均色／サムネイル：中央を正方形に切り抜いて縮小
+  const src = PH.cv, g = src.getContext('2d'), cw = Math.round(src.width*0.2), ch = Math.round(src.height*0.2);
+  const data = g.getImageData(Math.round(src.width*0.4), Math.round(src.height*0.4), cw, ch).data; let rr = 0, gg = 0, bb = 0, n = 0;
+  for(let i = 0; i < data.length; i += 16){ rr += data[i]; gg += data[i+1]; bb += data[i+2]; n++; }
+  const hex = '#' + [rr, gg, bb].map(v => Math.round(v/n).toString(16).padStart(2, '0')).join('');
+  const t = document.createElement('canvas'), side = Math.min(src.width, src.height); t.width = t.height = 200;
+  t.getContext('2d').drawImage(src, (src.width - side)/2, (src.height - side)/2, side, side, 0, 0, 200, 200);
+  if(!draft) draft = newDraft();
+  Object.assign(draft, {shape:'box', w:r.w, h:r.h, d:draft.d || Math.round(Math.min(r.w, r.h)*0.6), color:hex, imgData:t.toDataURL('image/jpeg', 0.72)});
+  PH = null; sheetAdd('make'); toast('奥行を入力して保存してください');
+}
+
+/* ---------- 引越し業者向けの出力（部屋モード） ---------- */
+const TRUCKS = [['軽トラック', 4.5], ['2tショート', 9], ['2tロング', 13], ['3t', 18], ['4t', 25]];
+function entryDoor(){ const ds = SP.doors; if(!ds || !ds.length) return null; return ds.reduce((a, b) => (b.o.w < a.o.w ? b : a)); }
+// ドアを通るか：一番小さい2辺がドア幅・高さ（それぞれ2cm余裕）に収まるか
+function doorPass(df, door){ if(!door) return true; const s = [df.w, df.d, df.h].sort((a, b) => a - b); return (s[0] <= door.o.w - 2 && s[1] <= door.o.h - 2) ? true : df.kd ? 'kd' : false; }
+function moveData(){
+  const items = S.room.items, door = entryDoor(), mv = S.room.move;
+  const list = items.map((it, i) => { const ps = doorPass(it.def, door); return {no:i + 1, it, pass:ps === true, kd:ps === 'kd', m3:it.def.w*it.def.d*it.def.h/1e6}; });
+  const furn = list.reduce((a, x) => a + x.m3, 0), boxes = mv.boxes*0.06, total = furn + boxes, kg = items.reduce((a, it) => a + (it.def.kg || 0), 0) + mv.boxes*10;
+  const need = total/0.65, tr = TRUCKS.find(t => t[1] >= need);
+  return {list, door, furn, boxes, total, kg, truck: tr ? tr[0] : '4t以上（複数台）', ng:list.filter(x => !x.pass && !x.kd)};
+}
+function sheetMove(){
+  const m = moveData(), mv = S.room.move, rm = ROOMS.find(r => r.id === S.room.preset), c = S.room.cfg;
+  const body = `<div class="mvSum">
+      <div>${ICON.cube}<b class="num">${fmt(m.total)}㎥</b><small>容積（箱込み）</small></div>
+      <div>${ICON.truck}<b>${m.truck}</b><small>トラック目安</small></div>
+      <div style="${m.ng.length ? 'background:var(--danger-soft)' : ''}">${ICON.door}<b class="num" style="${m.ng.length ? 'color:var(--danger)' : ''}">${m.ng.length ? m.ng.length + '点' : 'OK'}</b><small>ドア通過</small></div></div>
+    <div class="fields">
+      <div class="fld"><label>階数</label><div class="in"><button class="st" data-act="mvStep" data-k="floor" data-d="-1">−</button><input inputmode="numeric" data-mv="floor" value="${mv.floor}" aria-label="階数"><span class="u">階</span><button class="st" data-act="mvStep" data-k="floor" data-d="1">＋</button></div></div>
+      <div class="fld"><label>段ボール箱</label><div class="in"><button class="st" data-act="mvStep" data-k="boxes" data-d="-1">−</button><input inputmode="numeric" data-mv="boxes" value="${mv.boxes}" aria-label="段ボール箱"><span class="u">箱</span><button class="st" data-act="mvStep" data-k="boxes" data-d="1">＋</button></div></div>
+      <div class="fld wide"><label>エレベーター</label><div class="pills" style="padding-top:2px"><button class="pill ${mv.elev ? 'on' : ''}" data-act="mvElev" data-v="1">あり</button><button class="pill ${!mv.elev ? 'on' : ''}" data-act="mvElev" data-v="0">なし</button></div></div>
+      <div class="fld wide"><label>メモ（搬入経路・駐車など）</label><input type="text" data-mv="memo" maxlength="300" value="${esc(mv.memo)}" aria-label="メモ"></div>
+    </div>
+    <div class="sec" style="margin-top:12px"><div class="list">${m.list.map(x => `<div class="li ${x.pass || x.kd ? '' : 'bad'}"><b class="num" style="width:22px;text-align:center;color:var(--ink3)">${x.no}</b><span class="sw" style="background:${x.it.def.color}"></span><div class="tx"><b>${esc(x.it.def.name)}</b><small class="num">${dimTxt(x.it.def.w, x.it.def.d, x.it.def.h)}・${fmt(x.it.def.kg)}kg${x.pass ? '' : x.kd ? '<span class="st-no">分解して搬入</span>' : '<span class="st-bad">ドアを通らない可能性</span>'}</small></div></div>`).join('') || '<p class="note">家具がありません</p>'}</div></div>`;
+  openSheet('move', '業者に送る', body, `<button class="btn" data-act="mvText" style="flex:0 0 auto" aria-label="テキストをコピー">${ICON.copy}</button><button class="btn" data-act="mvCsv" style="flex:0 0 auto" aria-label="CSVを保存">CSV</button><button class="btn primary" data-act="mvImage">${ICON.share}配置図を共有</button>`);
+}
+function moveText(){
+  const m = moveData(), mv = S.room.move, c = S.room.cfg, rm = ROOMS.find(r => r.id === S.room.preset), d = new Date();
+  const L = [`【引越し 搬入・配置計画】${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,
+    `間取り：${rm ? rm.name : '部屋'}（${c.W}×${c.D}cm、天井${c.H}cm）`,
+    m.door ? `入口ドア：幅${m.door.o.w}cm×高さ${m.door.o.h}cm` : '', `階数：${mv.floor}階／エレベーター：${mv.elev ? 'あり' : 'なし'}`, '',
+    `■ 家具・大型荷物（${m.list.length}点）`, ...m.list.map(x => `${x.no}. ${x.it.def.name}　${x.it.def.w}×${x.it.def.d}×${x.it.def.h}cm　${fmt(x.it.def.kg)}kg${x.pass ? '' : x.kd ? '　※分解して搬入' : '　※ドアを通らない可能性'}`),
+    `■ 段ボール箱：${mv.boxes}箱`, '',
+    `合計容積：約${fmt(m.furn)}㎥（段ボール込み 約${fmt(m.total)}㎥）`, `重量：約${Math.round(m.kg)}kg`, `トラックの目安：${m.truck}`,
+    m.ng.length ? `注意：入口ドアを通らない可能性 ${m.ng.map(x => x.it.def.name).join('、')}` : '', mv.memo ? `メモ：${mv.memo}` : '', '', '※寸法・重量はアプリ上の目安です。'];
+  return L.filter((l, i) => l !== '' || L[i-1] !== '').join('\n');
+}
+function moveCsv(){
+  const m = moveData(), q = v => `"${String(v).replace(/"/g, '""')}"`;
+  return '﻿' + ['No,品名,幅cm,奥行cm,高さcm,重量kg,ドア通過', ...m.list.map(x => [x.no, q(x.it.def.name), x.it.def.w, x.it.def.d, x.it.def.h, x.it.def.kg, x.pass ? 'OK' : x.kd ? '分解' : '要確認'].join(',')), `,段ボール箱,,,,,${S.room.move.boxes}箱`].join('\r\n');
+}
+function movePlan(){
+  const m = moveData(), c = S.room.cfg, mv = S.room.move, rm = ROOMS.find(r => r.id === S.room.preset), sp = SP;
+  const Wc = 1080, pad = 54, pw = Wc - pad*2 - 40, sc = Math.min(pw/c.W, 820/c.D), ph = c.D*sc, rowH = 50;
+  const Hc = 250 + ph + 80 + m.list.length*rowH + 250, cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc; const g = cv.getContext('2d');
+  const F = (w, sz) => `${w} ${sz}px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif`;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, Hc); g.fillStyle = '#2f62ff'; g.fillRect(0, 0, Wc, 10);
+  g.fillStyle = '#111827'; g.font = F(800, 42); g.fillText('搬入・配置計画', pad, 80);
+  g.fillStyle = '#4b5563'; g.font = F(600, 24); g.fillText(`${rm ? rm.name : '部屋'}　${c.W}×${c.D}cm・天井${c.H}cm　${mv.floor}階・EV${mv.elev ? 'あり' : 'なし'}`, pad, 122);
+  g.fillStyle = '#111827'; g.font = F(700, 24); g.fillText(`容積 約${fmt(m.total)}㎥（箱${mv.boxes}込み）　重量 約${Math.round(m.kg)}kg　トラック目安 ${m.truck}`, pad, 164);
+  // 平面図
+  const ox = pad + 30 + (pw - c.W*sc)/2, oy = 222, X = x => ox + x*sc, Y = y => oy + y*sc;
+  g.fillStyle = '#f6f1e9'; g.fillRect(X(0), Y(0), c.W*sc, c.D*sc); g.strokeStyle = '#374151'; g.lineWidth = 7; g.strokeRect(X(0), Y(0), c.W*sc, c.D*sc);
+  for(const w of sp.windows){ const gm = w.g, a0 = gm.off, a1 = gm.off + w.o.w; g.strokeStyle = '#3fa9f5'; g.lineWidth = 9; g.beginPath(); if(gm.alongX){ g.moveTo(X(a0), Y(gm.wp)); g.lineTo(X(a1), Y(gm.wp)); } else { g.moveTo(X(gm.wp), Y(a0)); g.lineTo(X(gm.wp), Y(a1)); } g.stroke(); }
+  for(const d of sp.doors){ const gm = d.g; g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); if(gm.alongX){ g.moveTo(X(gm.off), Y(gm.wp)); g.lineTo(X(gm.off + d.o.w), Y(gm.wp)); } else { g.moveTo(X(gm.wp), Y(gm.off)); g.lineTo(X(gm.wp), Y(gm.off + d.o.w)); } g.stroke();
+    g.strokeStyle = '#e8930c'; g.lineWidth = 2.5; g.setLineDash([8, 6]); g.beginPath(); const a1 = gm.alongX ? Math.atan2(0, gm.dir) : Math.atan2(gm.dir, 0), a2 = gm.alongX ? Math.atan2(gm.inn, 0) : Math.atan2(0, gm.inn);
+    g.moveTo(X(d.hx), Y(d.hy)); g.arc(X(d.hx), Y(d.hy), d.r*sc, Math.min(a1, a2) + (Math.abs(a1 - a2) > Math.PI ? 2*Math.PI : 0) * 0, Math.min(a1, a2) + Math.PI/2); g.closePath(); g.stroke(); g.setLineDash([]); }
+  const font = F(800, Math.max(16, Math.min(26, sc*14)));
+  m.list.forEach(x => { if(!x.it.placed) return; const b = itemBox(x.it); g.fillStyle = x.it.def.color + 'cc'; g.strokeStyle = '#1f2937'; g.lineWidth = 2; g.fillRect(X(b.x0), Y(b.y0), (b.x1-b.x0)*sc, (b.y1-b.y0)*sc); g.strokeRect(X(b.x0), Y(b.y0), (b.x1-b.x0)*sc, (b.y1-b.y0)*sc);
+    const cx = X((b.x0+b.x1)/2), cy = Y((b.y0+b.y1)/2); g.fillStyle = x.pass ? '#2f62ff' : x.kd ? '#e8930c' : '#ff3b4a'; g.beginPath(); g.arc(cx, cy, 17, 0, Math.PI*2); g.fill(); g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(x.no), cx, cy + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; });
+  g.fillStyle = '#6b7280'; g.font = F(700, 20); g.textAlign = 'center'; g.fillText(`${c.W}cm`, X(c.W/2), Y(0) - 16); g.save(); g.translate(X(0) - 14, Y(c.D/2)); g.rotate(-Math.PI/2); g.fillText(`${c.D}cm`, 0, 0); g.restore(); g.textAlign = 'left';
+  // 一覧
+  let y = oy + ph + 60; g.fillStyle = '#111827'; g.font = F(800, 28); g.fillText(`家具・大型荷物（${m.list.length}点）`, pad, y); y += 16;
+  m.list.forEach((x, i) => { const yy = y + i*rowH; g.fillStyle = i % 2 ? '#fff' : '#f4f6fa'; g.fillRect(pad, yy, pw, rowH); g.fillStyle = x.pass ? '#2f62ff' : x.kd ? '#e8930c' : '#ff3b4a'; g.font = F(800, 22); g.fillText(String(x.no), pad + 14, yy + 33);
+    g.fillStyle = '#111827'; g.font = F(700, 22); g.fillText(x.it.def.name.slice(0, 20), pad + 56, yy + 33); g.fillStyle = x.pass ? '#4b5563' : x.kd ? '#e8930c' : '#ff3b4a'; g.font = F(600, 20); g.textAlign = 'right';
+    g.fillText(`${x.it.def.w}×${x.it.def.d}×${x.it.def.h}cm　${fmt(x.it.def.kg)}kg${x.pass ? '' : x.kd ? '　分解して搬入' : '　ドア通過要確認'}`, Wc - pad - 14, yy + 33); g.textAlign = 'left'; });
+  y += m.list.length*rowH + 50; g.fillStyle = '#4b5563'; g.font = F(600, 22);
+  if(m.door){ g.fillText(`入口ドア 幅${m.door.o.w}×高さ${m.door.o.h}cm${m.ng.length ? `：${m.ng.length}点が通らない可能性` : '：全点通過可能'}`, pad, y); y += 40; }
+  if(mv.memo){ g.fillText(`メモ：${mv.memo.slice(0, 40)}`, pad, y); y += 40; }
+  g.fillStyle = '#9ca3af'; g.font = F(500, 18); g.fillText('※寸法・重量はアプリ上の目安です。ツミコミ3D', pad, Hc - 30);
+  return cv;
+}
+async function shareMove(kind){
+  const d = new Date(), base = `hikkoshi-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
+  if(kind === 'text'){ const t = moveText(); if(navigator.share && isStandaloneOrMobile()){ try{ await navigator.share({text:t, title:'搬入・配置計画'}); return; }catch(e){ if(e && e.name === 'AbortError') return; } } const ok = await copyText(t); toast(ok ? 'テキストをコピーしました' : 'コピーできませんでした', !ok); return; }
+  if(kind === 'csv'){ dl(new Blob([moveCsv()], {type:'text/csv'}), base + '.csv'); toast('CSVを保存しました'); return; }
+  const cv = movePlan(), blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], base + '.png', {type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:'搬入・配置計画', text:moveText()}); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+  dl(blob, base + '.png'); toast('配置図を保存しました');
+}
+const isStandaloneOrMobile = () => matchMedia('(pointer: coarse)').matches;
 function sheetBalance(){
   const a = AN, b = balance(), pay = S.mode === 'car' ? a.pay : 0;
   const rows = P().items.filter(i => i.placed).sort((x, y) => (y.def.kg||0) - (x.def.kg||0)).map(it => `<div class="li"><span class="sw" style="background:${it.def.color}"></span><div class="tx"><b>${esc(it.def.name)}</b></div><b class="num">${fmt(it.def.kg)}kg</b></div>`).join('');
@@ -2516,6 +2706,7 @@ function sheetMenu(){
       <button data-act="report">${ICON.share}<span>積載レポートを作成</span></button>
       <button data-act="compare">${ICON.cube}<span>${S.mode === 'car' ? 'どの車に入る？' : 'どの部屋に入る？'}</span></button>
       <button data-act="openBalance">${ICON.anchor}<span>重量と重心</span></button>
+      ${S.mode === 'room' ? `<button data-act="openMove">${ICON.truck}<span>業者に送る</span></button>` : ''}
     </div></div>
     <div class="sec"><h3>効果音</h3><div class="pills"><button class="pill ${S.sound ? 'on' : ''}" data-act="sound" data-v="1">オン</button><button class="pill ${!S.sound ? 'on' : ''}" data-act="sound" data-v="0">オフ</button></div></div>
     <div class="sec"><h3>データ</h3><div class="menuList">
@@ -2615,7 +2806,7 @@ const ACT = {
   qty: v => { addQty = clamp(addQty + (+v), 1, 30); const y = $('#shBody').scrollTop; sheetAdd(); $('#shBody').scrollTop = y; },
   editCustom: (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(!df) return;
     draft = {...newDraft(), shape: df.shape === 'cyl' || df.shape === 'L' ? df.shape : 'box', name:df.name, w:df.w, d:df.d, h:df.h, lh:df.lh || df.h/2, ud:df.ud || df.d/2, fragile:df.fragile, tip:df.tip, color:df.color, editKey:df.key,
-      kg: df.kg, dia: df.shape === 'cyl' ? (df.axis === 'z' ? Math.min(df.w, df.d) : Math.min(df.d, df.h)) : 30, len: df.shape === 'cyl' ? (df.axis === 'z' ? df.h : df.w) : 80, cylAxis: df.axis === 'z' ? 'v' : 'h'};
+      kg: df.kg, img: df.img, dia: df.shape === 'cyl' ? (df.axis === 'z' ? Math.min(df.w, df.d) : Math.min(df.d, df.h)) : 30, len: df.shape === 'cyl' ? (df.axis === 'z' ? df.h : df.w) : 80, cylAxis: df.axis === 'z' ? 'v' : 'h'};
     sheetAdd('make'); },
   delCustom: async (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(!df) return; if(await confirmBox(`「${df.name}」を削除しますか？`, '配置済みの荷物はそのまま残ります。', '削除', true)){ S.customs = S.customs.filter(d => d.key !== df.key); save(); sheetAdd('mine'); } },
   dShape: v => { draft.shape = v; sheetAddKeep(); }, dAxis: v => { draft.cylAxis = v; sheetAddKeep(); },
@@ -2657,6 +2848,12 @@ const ACT = {
     if(S.mode !== x.mode){ S.mode = x.mode; }
     pushUndo(); const fixed = sanitizeState({...S, [x.mode]:JSON.parse(JSON.stringify(x.data)), seeded:1}); S[x.mode] = fixed[x.mode]; SEL = null; PLANS = null; renderPlanBar(); rebuildSpace(); save(); closeSheet(); toast(`「${x.name}」を開きました`); },
   delSave: async v => { const x = S.saves.find(q => q.id === v); if(!x) return; if(await confirmBox(`「${x.name}」を削除しますか？`, 'この操作は取り消せません。', '削除', true)){ S.saves = S.saves.filter(q => q.id !== v); save(); sheetSaves(); } },
+  photo: () => { const f = $('#photoIn'); f.value = ''; f.click(); },
+  phRef: v => { PH.ref = v; PH.pts = []; sheetPhoto(); }, phReset: () => { PH.pts = []; sheetPhoto(); }, phUse: () => photoUse(),
+  openMove: () => { if(S.mode !== 'room'){ S.mode = 'room'; SEL = null; PLANS = null; renderPlanBar(); rebuildSpace(); save(); } sheetMove(); },
+  mvStep: (v, el) => { const k = el.dataset.k; S.room.move[k] = clamp(S.room.move[k] + (+el.dataset.d)*(k === 'boxes' ? 5 : 1), 0, k === 'boxes' ? 999 : 80); save(); const y = $('#shBody').scrollTop; sheetMove(); $('#shBody').scrollTop = y; },
+  mvElev: v => { S.room.move.elev = v === '1'; save(); const y = $('#shBody').scrollTop; sheetMove(); $('#shBody').scrollTop = y; },
+  mvText: () => shareMove('text'), mvCsv: () => shareMove('csv'), mvImage: () => shareMove('image'),
   report: () => makeReport(), repShare: () => shareReport(false), repSave: () => shareReport(true),
   openBalance: () => sheetBalance(),
   cog: () => { S.showCog = !S.showCog; save(); renderBal(); if(sheetKind === 'balance') sheetBalance(); else toast(S.showCog ? '3Dに重心を表示しました' : '重心の表示を消しました'); },
@@ -2683,6 +2880,8 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if(t.dataset.cfg) setCfg(t.dataset.cfg, String(t.value).replace(/[^0-9.\-]/g,''));
+  else if(t.dataset.mv){ const k = t.dataset.mv; S.room.move[k] = k === 'memo' ? String(t.value).slice(0, 300) : clamp(Math.round(num(String(t.value).replace(/[^0-9]/g,''), S.room.move[k])), 0, k === 'boxes' ? 999 : 80); save(); if(k !== 'memo'){ const y = $('#shBody').scrollTop; sheetMove(); $('#shBody').scrollTop = y; } }
+  else if(t.id === 'phW' && PH){ PH.manualW = clamp(num(t.value, 50), 1, 1000); const y = $('#shBody').scrollTop; sheetPhoto(); $('#shBody').scrollTop = y; }
   else if(t.dataset.op) setOp(t.dataset.id, t.dataset.op, String(t.value).replace(/[^0-9.\-]/g,''));
   else if(t.dataset.d && draft){ if(t.dataset.d === 'name') draft.name = t.value; else draft[t.dataset.d] = clamp(num(String(t.value).replace(/[^0-9.]/g,''), draft[t.dataset.d]), t.dataset.d === 'kg' ? 0 : 1, t.dataset.d === 'kg' ? 2000 : 1000); sheetAddKeep(); }
 });
@@ -2695,6 +2894,8 @@ document.addEventListener('keydown', e => {
   if(SEL && (e.key === 'r' || e.key === 'R')) rotateSel('yaw');
   if(SEL && (e.key === 'Delete' || e.key === 'Backspace')) delItem(SEL);
 });
+$('#photoIn').addEventListener('change', e => { const f = e.target.files[0]; if(f) loadPhoto(f); });
+document.addEventListener('click', e => { if(e.target && e.target.id === 'phCv') photoTap(e); });
 $('#fileIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; const txt = await f.text(); importData(parseCode(txt), 'バックアップ'); });
 
 /* =====================================================================
