@@ -89,11 +89,19 @@ svg{display:block}
 #view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;outline:none}
 .float{position:absolute;z-index:3}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--shadow);border:1px solid var(--line)}
-.camBar{right:max(10px,env(safe-area-inset-right));top:10px;display:flex;flex-direction:column;border-radius:14px;padding:4px;gap:2px}
-.camBar button{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;color:var(--ink2)}
-.camBar button svg{width:22px;height:22px}
-.camBar button span{display:none}
-.camBar button.on{background:var(--accent-soft);color:var(--accent)}
+.camWrap{right:max(10px,env(safe-area-inset-right));top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.camMain{display:flex;flex-direction:column;border-radius:14px;padding:4px;gap:2px}
+.camWrap button{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;color:var(--ink2);position:relative}
+.camWrap button svg{width:22px;height:22px}
+.camWrap .pop button{width:auto;min-width:56px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 6px}
+.camWrap .pop button span{display:block;font-size:10px;font-weight:700;white-space:nowrap}
+.camWrap button.on{background:var(--accent-soft);color:var(--accent)}
+.camWrap .pop{position:absolute;right:calc(100% + 6px);display:none;gap:2px;padding:4px;border-radius:14px}
+.camWrap .pop.open{display:flex}
+#camPop{top:0}#layerPop{top:46px}
+.balCard{display:none!important}
+#view .leftCol,#view .camWrap{transition:opacity .2s}
+#view.gest .leftCol,#view.gest .camWrap,#view.gest .selBar,#view.gest .planBar{opacity:.18;pointer-events:none}
 .leftCol{left:max(10px,env(safe-area-inset-left));top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .balCard{border-radius:14px;padding:6px;width:54px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:var(--ink2);line-height:1.15;text-align:center}
 .balCard svg{width:42px;height:42px}
@@ -136,7 +144,19 @@ svg{display:block}
 /* selection bar */
 .selBar{left:50%;transform:translateX(-50%);bottom:10px;width:min(560px,calc(100% - 20px));border-radius:18px;padding:8px;transition:transform .25s,opacity .25s}
 .selBar.hidden,.planBar.hidden{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
-.selHead{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}
+.selHead{display:flex;align-items:center;gap:8px;padding:2px 4px 4px}
+.selInfo{display:flex;gap:10px;padding:0 4px 6px;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:20px;align-items:center}
+.selInfo::-webkit-scrollbar{display:none}
+.selInfo b{color:var(--ink2);margin-left:2px;font-weight:800}
+.selInfo .bad,.selInfo .bad b{color:var(--danger);font-weight:800;display:inline-flex;align-items:center;gap:3px}
+.selInfo .wn{color:var(--warn);font-weight:800}
+.acts button.lk{color:var(--accent)}
+.acts button.lk svg{color:var(--accent)}
+.selMore{position:absolute;right:8px;bottom:calc(100% + 6px);display:none;gap:2px;padding:4px;border-radius:14px}
+.selMore.open{display:flex}
+.selMore button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:10px;font-size:10.5px;font-weight:700;color:var(--ink2)}
+.selMore button svg{width:22px;height:22px;color:var(--ink)}
+.selMore button.dz svg{color:var(--danger)}
 .selHead .sw{width:12px;height:12px;border-radius:4px;flex:none}
 .selHead b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .selHead .dim{font-size:12px;color:var(--ink3);white-space:nowrap}
@@ -145,7 +165,7 @@ svg{display:block}
 .issue{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px 8px}
 .issue span{font-size:11.5px;font-weight:700;color:var(--danger);background:var(--danger-soft);padding:3px 8px;border-radius:99px;white-space:nowrap}
 .issue span.w{color:var(--warn);background:rgba(232,147,12,.14)}
-.acts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .acts button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:12px;font-size:10.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .acts button svg{width:22px;height:22px;color:var(--ink)}
 .acts button:active{background:var(--surface2)}
@@ -158,10 +178,9 @@ svg{display:block}
 
 /* plan bar */
 .planBar{left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));border-radius:18px;padding:6px;display:flex;gap:6px;align-items:stretch;transition:transform .25s,opacity .25s,bottom .25s}
-.camBar button{position:relative}
-.camBar .lvl{position:absolute;right:5px;bottom:5px;display:flex;gap:1.5px}
-.camBar .lvl b{width:3px;height:8px;border-radius:2px;background:currentColor;opacity:.25}
-.camBar .lvl b.on{opacity:1}
+.camWrap .lvl{position:absolute;right:5px;bottom:5px;display:flex;gap:1.5px}
+.camWrap .lvl b{width:3px;height:8px;border-radius:2px;background:currentColor;opacity:.25}
+.camWrap .lvl b.on{opacity:1}
 .cbSep{display:block;height:1px;background:var(--line2);margin:3px 6px}
 .stepBar{left:50%;transform:translateX(-50%);bottom:10px;width:min(560px,calc(100% - 20px));border-radius:18px;padding:10px;transition:transform .25s,opacity .25s}
 .stepBar.hidden{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
@@ -309,6 +328,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 /* toast / modal / busy / banners */
 .toast{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-140%);z-index:70;padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--surface);font-weight:700;font-size:13px;box-shadow:var(--shadow);max-width:calc(100% - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0);visibility:visible}
+.toast .tAct{margin-left:10px;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.22);color:inherit;font-weight:800;font-size:12.5px}
 .toast.bad{background:var(--danger);color:#fff}
 .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,14,22,.42);opacity:0;pointer-events:none;transition:opacity .2s;padding:20px}
 .modal.on{opacity:1;pointer-events:auto}
@@ -334,10 +354,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 .iosGuide{display:flex;flex-direction:column;gap:10px}
 .iosGuide div{display:flex;align-items:center;gap:12px;background:var(--surface2);padding:12px;border-radius:14px;font-weight:700;font-size:13.5px}
 .iosGuide svg{width:26px;height:26px;color:var(--accent);flex:none}
-@media (min-width:900px){
-  .camBar button{width:auto;padding:0 10px;display:flex;gap:6px;justify-content:flex-start}
-  .camBar button span{display:inline;font-size:12px;font-weight:700}
-}
+
 @media (max-width:430px){
   .seg button{padding:7px 9px;gap:4px}
   .seg button svg{width:16px;height:16px}
@@ -374,15 +391,22 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
     <div class="stat" id="stBadBox" title="干渉・違反" aria-label="干渉・違反の件数"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg></label><div class="v num"><b id="stBad">0</b><small>件</small></div></div>
   </section>
   <main id="view">
-    <div class="float glass camBar" id="camBar">
+    <div class="float camWrap" id="camBar">
+      <div class="glass camMain">
+        <button data-act="camMenu" id="camMenuBtn" aria-label="視点"></button>
+        <button data-act="layerMenu" id="layerBtn" aria-label="表示の切り替え"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 21 8l-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></button>
+      </div>
+      <div class="glass pop" id="camPop">
       <button data-act="cam" data-v="iso" aria-label="斜め俯瞰"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg><span>斜め</span></button>
       <button data-act="cam" data-v="top" aria-label="真上（2D平面）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M4 12h5"/></svg><span>真上2D</span></button>
       <button data-act="cam" data-v="side" aria-label="真横"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 18h18M5 18V8h9l5 5v5"/><path d="M10 18v-5h9"/></svg><span>真横</span></button>
       <button data-act="cam" data-v="front" aria-label="開口部正面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 20V9l2-5h8l2 5v11z"/><path d="M6 9h12M9 14h6"/></svg><span id="frontLabel">リア</span></button>
+      </div>
+      <div class="glass pop" id="layerPop">
       <button data-act="bodyVis" id="bodyBtn" aria-label="車体の表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5V12l2.2-5.2A2 2 0 0 1 7 5.5h7.6a2 2 0 0 1 1.5.7L20 11v4.5a1 1 0 0 1-1 1h-1.5M6.5 16.5H15M3 15.5a1 1 0 0 0 1 1h.5"/><circle cx="6.5" cy="16.5" r="2"/><circle cx="16" cy="16.5" r="2"/></svg><span id="bodyLbl">車体</span><i class="lvl" id="bodyLvl"></i></button>
-      <i class="cbSep"></i>
       <button data-act="labels" id="lblBtn" aria-label="名前ラベル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>名前</span></button>
       <button data-act="stepStart" id="stepBtn" aria-label="積み込み順を再生"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/><path d="M9 5l3-2v4z" fill="currentColor"/></svg><span>手順</span></button>
+      </div>
     </div>
     <div class="float leftCol"><div class="glass seatBar" id="seatBar"></div><button class="glass balCard" id="balCard" data-act="cog" aria-label="重心バランス"></button></div>
     <div class="float glass hint hide" id="hint">
@@ -420,7 +444,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.11.29.4';
+const APP_VERSION = '2026.11.29.5';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -460,6 +484,21 @@ const CAR_ITEMS = [
   {key:'bike',  name:'ロードバイク（前輪外し・輪行）', shape:'bike', w:140,d:40,h:88, fragile:true, tip:true, color:'#8b5cf6',prio:1,kg:8},
   {key:'snow',  name:'スノーボード＋ケース',           shape:'board',w:158,d:32,h:13, fragile:true, tip:true, color:'#1f6f8b',prio:1,kg:7},
   {key:'scM',   name:'スーツケース M',                 shape:'box',  w:44, d:27,h:64, fragile:false,tip:true, color:'#3b4a6b',prio:2,kg:15},
+  {key:'crtS',  name:'段ボール箱 S',                  shape:'box',  w:32, d:24,h:22, fragile:false,tip:true, color:'#c99a5b',prio:2,kg:4},
+  {key:'crtM',  name:'段ボール箱 M',                  shape:'box',  w:44, d:32,h:32, fragile:false,tip:true, color:'#c4955a',prio:2,kg:8},
+  {key:'crtL',  name:'段ボール箱 L',                  shape:'box',  w:55, d:40,h:40, fragile:false,tip:true, color:'#be8f55',prio:2,kg:12},
+  {key:'fold40',name:'折りたたみコンテナ 40L',          shape:'box',  w:53, d:36,h:31, fragile:false,tip:true, color:'#6d8f72',prio:2,kg:9},
+  {key:'pwr',   name:'ポータブル電源',                 shape:'box',  w:30, d:20,h:22, fragile:false,tip:false,color:'#3a3f47',prio:3,kg:10},
+  {key:'jug',   name:'ウォータージャグ 10L',            shape:'cyl', axis:'z', w:26,d:26,h:40, fragile:false,tip:false,color:'#e1e6ea',prio:3,kg:11},
+  {key:'tank',  name:'灯油ポリタンク 18L',              shape:'box',  w:37, d:25,h:43, fragile:false,tip:false,color:'#d63a3a',prio:2,kg:17},
+  {key:'tarp',  name:'タープ収納バッグ',               shape:'box',  w:65, d:20,h:20, fragile:true, tip:true, color:'#8b7d5a',prio:1,kg:4},
+  {key:'sleep', name:'寝袋（単体）',                   shape:'cyl', axis:'x', w:42,d:26,h:26, fragile:true, tip:true, color:'#2f6f8f',prio:1,kg:2},
+  {key:'fire',  name:'焚き火台ケース',                 shape:'box',  w:46, d:46,h:9,  fragile:false,tip:true, color:'#4a4f57',prio:3,kg:5},
+  {key:'wagon', name:'キャリーワゴン（折りたたみ）',     shape:'box',  w:78, d:36,h:22, fragile:false,tip:true, color:'#4b6b8a',prio:2,kg:11},
+  {key:'golf',  name:'ゴルフバッグ',                   shape:'cyl', axis:'x', w:125,d:30,h:30, fragile:true, tip:true, color:'#1f2a44',prio:2,kg:10},
+  {key:'rod',   name:'釣竿ケース',                     shape:'cyl', axis:'x', w:150,d:12,h:12, fragile:true, tip:true, color:'#55606e',prio:2,kg:2},
+  {key:'duffel',name:'ダッフルバッグ',                 shape:'cyl', axis:'x', w:60, d:30,h:30, fragile:true, tip:true, color:'#7a4b3a',prio:2,kg:6},
+  {key:'stroll',name:'ベビーカー（折りたたみ）',        shape:'box',  w:88, d:48,h:30, fragile:true, tip:true, color:'#5c6f86',prio:3,kg:7},
   {key:'scL',   name:'スーツケース L',                 shape:'box',  w:52, d:31,h:76, fragile:false,tip:true, color:'#2d3954',prio:2,kg:22},
 ];
 const ROOM_ITEMS = [
@@ -472,6 +511,15 @@ const ROOM_ITEMS = [
   {key:'lowtbl', name:'ローテーブル',          shape:'table',w:90, d:50, h:38,  fragile:false,tip:false,color:'#a8835a',prio:3,kg:10},
   {key:'cbox3',  name:'カラーボックス 3段',    shape:'box',  w:42, d:29, h:88,  fragile:false,tip:true, color:'#e3dccd',prio:2,kg:8},
   {key:'shelf5', name:'シェルフ 5段',          shape:'box',  w:60, d:30, h:150, fragile:false,tip:false,color:'#cdbd9f',prio:2,kg:22},
+  {key:'fridge', name:'冷蔵庫（2ドア）',      shape:'box',  w:55, d:60, h:140, fragile:false,tip:false,color:'#eef0f1',prio:2,kg:50},
+  {key:'washer', name:'洗濯機',               shape:'box',  w:60, d:60, h:100, fragile:false,tip:false,color:'#f4f5f6',prio:2,kg:32},
+  {key:'tvset',  name:'テレビ＋テレビ台',      shape:'L',    w:120,d:40, h:110, lh:40,ud:8, fragile:true, tip:false,color:'#6e5a46',prio:2,kg:28},
+  {key:'dtable', name:'ダイニングテーブル',    shape:'table',w:120,d:75, h:72,  fragile:false,tip:false,color:'#a47a52',prio:2,kg:25},
+  {key:'dchair', name:'ダイニングチェア',      shape:'L',    w:44, d:50, h:82,  lh:45,ud:6, fragile:false,tip:false,color:'#a47a52',prio:2,kg:5},
+  {key:'chest',  name:'チェスト（4段）',       shape:'box',  w:80, d:42, h:100, fragile:false,tip:false,color:'#c7a27a',prio:2,kg:30},
+  {key:'books',  name:'本棚',                 shape:'box',  w:80, d:30, h:180, fragile:false,tip:false,color:'#b69572',prio:2,kg:30},
+  {key:'clcase', name:'衣装ケース',            shape:'box',  w:39, d:74, h:23,  fragile:false,tip:true, color:'#d9dde2',prio:2,kg:6},
+  {key:'rack',   name:'レンジラック',          shape:'box',  w:60, d:45, h:120, fragile:false,tip:false,color:'#3b3f46',prio:2,kg:15},
   {key:'plant',  name:'観葉植物',              shape:'cyl', axis:'z', w:45,d:45,h:130, fragile:true, tip:false,color:'#3f8f4f',prio:1,kg:15},
 ];
 const COLORS = ['#4f7cff','#14a38b','#f0a020','#2fb5a8','#8b5cf6','#3fa9f5','#7a8699','#c2763a','#2e3a4f','#e85d9e','#7a9a3a','#c9b79c'];
@@ -556,6 +604,12 @@ function relParts(df, R){
 function shiftParts(rel, x, y, z){ return rel.map(p => ({t:p.t, axis:p.axis, x0:p.x0+x, x1:p.x1+x, y0:p.y0+y, y1:p.y1+y, z0:p.z0+z, z1:p.z1+z})); }
 function itemParts(it){ return shiftParts(relParts(it.def, it.R).parts, it.p[0], it.p[1], it.p[2]); }
 function itemBox(it){ const wd = relParts(it.def, it.R).wd; return {x0:it.p[0], y0:it.p[1], z0:it.p[2], x1:it.p[0]+wd[0], y1:it.p[1]+wd[1], z1:it.p[2]+wd[2]}; }
+// 荷物ごとの向き指定：lk 0=自動（形の設定どおり） 1=天地無用（今の上下を保つ） 2=向き固定
+function itemRots(it){
+  if(it.lk === 2) return [it.R.slice()];
+  if(it.lk === 1){ const base = it.up || it.R, seen = new Set(), out = []; for(const Y of YAWS){ const r = mm(Y, base), rp = relParts(it.def, r), sig = rp.parts.map(p => [p.t,p.axis,r1(p.x0),r1(p.x1),r1(p.y0),r1(p.y1),r1(p.z0),r1(p.z1)].join()).sort().join('|'); if(!seen.has(sig)){ seen.add(sig); out.push(r); } } return out; }
+  return uniqRots(it.def);
+}
 function uniqRots(df){
   const set = df.tip ? ROTS : YAWS, seen = new Set(), out = [];
   for(const R of set){ const rp = relParts(df, R); const sig = rp.parts.map(p => [p.t,p.axis,r1(p.x0),r1(p.x1),r1(p.y0),r1(p.y1),r1(p.z0),r1(p.z1)].join()).sort().join('|'); if(!seen.has(sig)){ seen.add(sig); out.push(R); } }
@@ -853,14 +907,27 @@ function validAuto(parts, sp, env, df, ratio){
     for(const p of parts) for(const q of env) if(q.ls && ovXY(p, q) && Math.abs(p.z0 - q.z1) < CT) return false;
   }
   if(zmin > EPS){
-    let need = 0, got = 0;
+    // 支え：接している面の範囲の中に重心があり、ある程度の面積で支えられていること（長い板は両端支持でもOK）
+    let need = 0, got = 0, cx = 0, cy = 0, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    const add = (p, q, k) => { const a = areaXY(p, q); if(a <= 0) return; got += a*k; bx0 = Math.min(bx0, Math.max(p.x0, q.x0)); bx1 = Math.max(bx1, Math.min(p.x1, q.x1)); by0 = Math.min(by0, Math.max(p.y0, q.y0)); by1 = Math.max(by1, Math.min(p.y1, q.y1)); };
     for(const p of parts){
       if(Math.abs(p.z0 - zmin) > CT) continue;
-      need += (p.x1-p.x0)*(p.y1-p.y0);
-      for(const q of env) if(!q.curved && Math.abs(q.z1 - p.z0) < CT) got += areaXY(p, q);
-      for(const o of sp.obs) if(o.support && !o.arch && Math.abs(o.z1 - p.z0) < CT) got += areaXY(p, o);
+      const a = (p.x1-p.x0)*(p.y1-p.y0); need += a; cx += a*(p.x0+p.x1)/2; cy += a*(p.y0+p.y1)/2;
+      for(const q of env) if(!q.curved && Math.abs(q.z1 - p.z0) < CT) add(p, q, 1);
+      for(const o of sp.obs) if(o.support && Math.abs(obsTop(o, p) - p.z0) < CT) add(p, o, o.arch ? 0.5 : 1);
     }
-    if(got < need*ratio - EPS) return false;
+    if(!(got > 0) || got < need*ratio*0.3 - EPS) return false;
+    cx /= need; cy /= need; const m = 2;
+    if(cx < bx0 + m || cx > bx1 - m || cy < by0 + m || cy > by1 - m){
+      if(got >= need*ratio - EPS) return true;
+      // 少し低い面（〜6cm下）にも届くなら、わずかに傾いて両方で支えられる（座席の段差をまたぐ長い板など）
+      for(const p of parts){ if(Math.abs(p.z0 - zmin) > CT) continue;
+        const near = q => { const a = areaXY(p, q); if(a <= 0) return; bx0 = Math.min(bx0, Math.max(p.x0, q.x0)); bx1 = Math.max(bx1, Math.min(p.x1, q.x1)); by0 = Math.min(by0, Math.max(p.y0, q.y0)); by1 = Math.max(by1, Math.min(p.y1, q.y1)); };
+        for(const q of env) if(!q.curved && q.z1 < p.z0 - CT && q.z1 >= p.z0 - 6) near(q);
+        for(const o of sp.obs) if(o.support && !o.arch && o.z1 < p.z0 - CT && o.z1 >= p.z0 - 6) near(o);
+        if(p.z0 <= 6) near({x0:0, x1:sp.W, y0:sp.yMin, y1:sp.D}); }
+      if(cx < bx0 + m || cx > bx1 - m || cy < by0 + m || cy > by1 - m) return false;
+    }
   }
   return true;
 }
@@ -869,12 +936,12 @@ function candidates(lo, hi, base, extra){
   for(const v of base) add(v); for(const v of extra) add(v);
   return [...s];
 }
-function findBest(df, env, sp, concept){
+function findBest(df, env, sp, concept, rots){
   let best = null;
   const xBase = [], yBase = [], levels = new Set([0]);
   for(const q of env){ xBase.push(q.x0, q.x1); yBase.push(q.y0, q.y1); levels.add(r1(q.z1)); }
   for(const o of sp.obs){ xBase.push(o.x0, o.x1); yBase.push(o.y0, o.y1); if(o.support) levels.add(o.z1); }
-  for(const R of uniqRots(df)){
+  for(const R of rots || uniqRots(df)){
     const rp = relParts(df, R), wd = rp.wd;
     if(wd[0] > sp.W + EPS || wd[1] > sp.lenY + EPS || wd[2] > sp.H + EPS) continue;
     const xs = candidates(0, sp.W - wd[0], [0, sp.W - wd[0]], xBase.flatMap(v => [v, v - wd[0]]));
@@ -907,7 +974,7 @@ async function packConcept(concept, items, sp, onTick){
     const env = [], pos = {};
     let vol = 0, n = 0, top = 0, t0 = performance.now();
     for(const it of order){
-      const b = findBest(it.def, env, sp, concept);
+      const b = findBest(it.def, env, sp, concept, itemRots(it));
       if(b){
         pos[it.id] = {p:b.p.map(v => Math.round(v*100)/100), R:b.R.slice()};
         for(const p of b.parts) env.push({...p, fr:!!it.def.fragile, own:it.id, ls: it.def.shape === 'L', curved: p.t==='cyl' && p.axis!=='z'});
@@ -955,7 +1022,9 @@ function sanitizeItems(arr){
     let id = typeof it.id === 'string' && it.id ? it.id : uid(); if(ids.has(id)) id = uid(); ids.add(id);
     const R = Array.isArray(it.R) && ROTKEYS.has(it.R.join()) ? it.R.map(Number) : I3.slice();
     const p = Array.isArray(it.p) && it.p.length === 3 ? it.p.map(v => clamp(num(v,0),-2000,4000)) : [0,0,0];
-    out.push({id, def, placed:!!it.placed, p, R: def.tip ? R : (R[8] === 1 ? R : I3.slice())});
+    const o2 = {id, def, placed:!!it.placed, p, R: def.tip ? R : (R[8] === 1 ? R : I3.slice())};
+    if([1,2].includes(it.lk)){ o2.lk = it.lk; if(Array.isArray(it.up) && ROTKEYS.has(it.up.join())) o2.up = it.up.map(Number); }
+    out.push(o2);
   }
   return out;
 }
@@ -1337,95 +1406,131 @@ function buildShell(){
   }
   hemi.color.set(sp.mode === 'room' ? 0xfff1df : 0xffffff); sun.color.set(sp.mode === 'room' ? 0xffefd9 : 0xfff6ea);
   // 影の範囲
-  const cx = W/2, cy = (y0 + D)/2, Rr = Math.hypot(W, D - y0, H)*0.8;
+  const carL = sp.mode === 'car' && sp.carY0 !== undefined && S.body !== 2;
+  const cx = W/2, cy = carL ? (sp.carY0 + D)/2 : (y0 + D)/2, Rr = carL ? Math.hypot(W + 60, D - sp.carY0 + 40, H + 80)*0.62 : Math.hypot(W, D - y0, H)*0.8;
   sun.position.copy(d2t(cx - Rr*0.6, cy + Rr*0.9, H + Rr*1.6)); sun.target.position.copy(d2t(cx, cy, 0));
   const sc = sun.shadow.camera; sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 1; sc.far = Rr*6; sc.updateProjectionMatrix();
   fill.position.copy(d2t(cx + Rr, cy - Rr, H + Rr*0.5));
   dirty = true;
 }
 /* ---------- 車体（前方まで見通せる半透明のボディ・車内・タイヤ） ---------- */
-// rows: 荷室側の座席より前にある座席列の背もたれ位置(y) / hood: ボンネット長 / rake: フロントガラス傾斜° / belt: ダッシュボード高さ(荷室高比)
+// rows: 前方の座席列の背もたれ位置(y) / hood: ボンネット長 / rake: フロントガラス傾斜° / belt: ベルトライン高さ(荷室高比)
+// side: 荷室内壁から車体外側までの厚み / floorH: 地面から荷室床までの高さ / clear: 最低地上高 / tr: タイヤ半径 / rail: ルーフレール
 const BODY = {
-  kei_hw: {rows:[-92], hood:32, rake:34, belt:0.42},
-  kei_van:{rows:[-86], hood:10, rake:18, belt:0.36},
-  cmp_suv:{rows:[-96], hood:88, rake:58, belt:0.5},
-  mid_suv:{rows:[-100], hood:96, rake:56, belt:0.5},
-  minivan:{rows:[-90, -182], hood:52, rake:40, belt:0.42},
-  hiace:  {rows:[-96], hood:8, rake:16, belt:0.4},
+  kei_hw: {rows:[-92], hood:30, rake:36, belt:0.40, side:17, floorH:52, clear:15, tr:28, rail:false},
+  kei_van:{rows:[-86], hood:12, rake:20, belt:0.36, side:6,  floorH:62, clear:16, tr:28, rail:false},
+  cmp_suv:{rows:[-96], hood:86, rake:60, belt:0.52, side:21, floorH:72, clear:19, tr:34, rail:true},
+  mid_suv:{rows:[-100], hood:94, rake:58, belt:0.52, side:22, floorH:76, clear:20, tr:35, rail:true},
+  minivan:{rows:[-90, -182], hood:52, rake:42, belt:0.42, side:12, floorH:52, clear:15, tr:32, rail:false},
+  hiace:  {rows:[-96], hood:10, rake:18, belt:0.4, side:9,  floorH:66, clear:18, tr:32, rail:false},
 };
-const BODY_OP = [{shell:0.15, edge:0.35, inner:0.5}, {shell:0.05, edge:0.14, inner:0.16}];
+const BODY_OP = [{shell:0.32, glass:0.22, edge:0.4, inner:0.5}, {shell:0.1, glass:0.08, edge:0.16, inner:0.16}];
 let carBodyG = null;
+// 横から見た輪郭を押し出し、角を大きく丸めたパーツを作る（x0〜x1 の範囲）
+function extrudeSide(sh, x0, x1, bev, mat){
+  const g = new THREE.ExtrudeGeometry(sh, {depth:Math.max(1, x1 - x0 - bev*2), bevelEnabled:true, bevelThickness:bev, bevelSize:bev*0.8, bevelSegments:5, curveSegments:12});
+  g.applyMatrix4(new THREE.Matrix4().set(0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1));
+  const m = new THREE.Mesh(g, mat); m.position.x = x0 + bev; return m;
+}
 function buildCarBody(sp, c, C){
   const g = new THREE.Group(); carBodyG = g; shellG.add(g);
   const W = sp.W, D = sp.D, H = sp.H, z0 = Math.min(sp.z0, H), Dt = sp.Dtop;
-  const bp = BODY[S.car.veh] || BODY.mid_suv, lvl = BODY_OP[S.body === 1 ? 1 : 0];
-  const frontSeat = bp.rows[bp.rows.length - 1], roofZ = H + 6, beltZ = Math.max(18, H*bp.belt);
-  const roofFront = frontSeat - 38, rk = Math.tan(bp.rake*Math.PI/180);
-  const yWB = roofFront - (roofZ - beltZ)*rk, yNose = yWB - bp.hood, under = -27;
-  sp.carY0 = yNose - 8;
-  // 外形（横から見た輪郭を押し出し）
-  const sh = new THREE.Shape(), r0 = Math.min(10, bp.hood*0.3 + 4);
-  sh.moveTo(D + 6, under); sh.lineTo(D + 6, z0*0.45); sh.lineTo(D + 2, z0); sh.lineTo(Dt - 1, roofZ - 2);
-  sh.quadraticCurveTo(Dt - 6, roofZ + 1, Dt - 14, roofZ + 1); sh.lineTo(roofFront + 6, roofZ - 1);
-  sh.quadraticCurveTo(roofFront, roofZ - 1, roofFront - 3, roofZ - 6); sh.lineTo(yWB, beltZ + 1);
-  if(bp.hood > 15){ sh.quadraticCurveTo(yWB - 6, beltZ - 2, yWB - 14, beltZ - 3); sh.lineTo(yNose + r0, beltZ - 9); sh.quadraticCurveTo(yNose - 2, beltZ - 10, yNose - 3, beltZ - 22); }
-  else sh.lineTo(yNose - 2, beltZ - 14);
-  sh.lineTo(yNose - 4, under + 6); sh.quadraticCurveTo(yNose - 4, under, yNose + 4, under); sh.lineTo(D + 6, under);
-  const bw = W + 14, geo = new THREE.ExtrudeGeometry(sh, {depth:bw - 10, bevelEnabled:true, bevelThickness:5, bevelSize:4, bevelSegments:4, curveSegments:10});
-  geo.applyMatrix4(new THREE.Matrix4().set(0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1));
-  const shellM = new THREE.MeshPhysicalMaterial({color:C.body, roughness:0.22, metalness:0.4, clearcoat:1, transparent:true, opacity:lvl.shell, depthWrite:false, side:THREE.DoubleSide});
-  const shell = new THREE.Mesh(geo, shellM); shell.position.x = -7 + 5; shell.renderOrder = 4; g.add(shell);
-  const eg = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), new THREE.LineBasicMaterial({color:C.body, transparent:true, opacity:lvl.edge}));
-  eg.position.copy(shell.position); g.add(eg);
-  // 窓（側面ガラス）
-  const glassM = new THREE.MeshBasicMaterial({color:C.glass, transparent:true, opacity:lvl.shell*1.4, depthWrite:false, side:THREE.DoubleSide});
-  const win = [[Dt - 6, roofZ - 6], [roofFront + 2, roofZ - 6], [yWB + 4, beltZ + 4], [Dt - (roofZ - beltZ)*0.05, beltZ + 4]];
-  for(const x of [-7.5, W + 7.5]){ const m = new THREE.Mesh(polyGeom(win.map(([y, z]) => [x, y, z])), glassM); g.add(m);
-    for(const yy of bp.rows.concat([0])) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, yy + 4, beltZ + 4), new THREE.Vector3(x, yy - 2, roofZ - 6)]), new THREE.LineBasicMaterial({color:C.body, transparent:true, opacity:lvl.edge*1.4}))); }
-  const ws = new THREE.Mesh(polyGeom([[-4, roofFront - 2, roofZ - 7], [W + 4, roofFront - 2, roofZ - 7], [W + 4, yWB + 1, beltZ + 2], [-4, yWB + 1, beltZ + 2]]), glassM); g.add(ws);
+  const bp = BODY[S.car.veh] || BODY.mid_suv, lv = BODY_OP[S.body === 1 ? 1 : 0];
+  const side = bp.side, X0 = -side, X1 = W + side, ground = -bp.floorH, zb = ground + bp.clear;
+  const frontSeat = bp.rows[bp.rows.length - 1], roofZ = H + 7, beltZ = Math.max(16, H*bp.belt);
+  const roofFront = frontSeat - 34, rk = Math.tan(bp.rake*Math.PI/180);
+  const yWB = roofFront - (roofZ - beltZ)*rk, cab = bp.hood <= 15, yNose = yWB - bp.hood - (cab ? 4 : 0);
+  sp.carY0 = yNose - 10;
+  const tr = bp.tr, tz = ground + tr;
+  const wh = sp.obs.find(o => o.kind === 'wh'), yR = wh ? wh.arch.yc : D*0.45;
+  const yF = cab ? frontSeat + 8 : yNose + Math.max(26, bp.hood*0.45);
+  const paint = new THREE.MeshPhysicalMaterial({color:C.body, roughness:0.2, metalness:0.45, clearcoat:1, clearcoatRoughness:0.08, transparent:true, opacity:lv.shell, depthWrite:false, side:THREE.DoubleSide});
+  const glassM = new THREE.MeshPhysicalMaterial({color:0x1d2a3a, roughness:0.05, metalness:0.2, transparent:true, opacity:lv.glass, depthWrite:false, side:THREE.DoubleSide});
+  const trimM = new THREE.MeshStandardMaterial({color:0x22262d, roughness:0.7, transparent:true, opacity:Math.min(1, lv.shell*2.2), depthWrite:false});
+  const edgeM = new THREE.LineBasicMaterial({color:C.body, transparent:true, opacity:lv.edge});
+  const addEdges = (m, th = 28) => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, th), edgeM); e.position.copy(m.position); g.add(e); };
+  // 下半分（ボディ）：ホイールアーチの切り欠き付きの輪郭
+  const arch = (sh, yc, dir) => { const r = tr + 5, n = 14; for(let i=0;i<=n;i++){ const a = dir > 0 ? Math.PI*i/n : Math.PI - Math.PI*i/n; sh.lineTo(yc + Math.cos(a)*r*(dir > 0 ? 1 : 1), tz + Math.sin(a)*r); } };
+  const low = new THREE.Shape();
+  low.moveTo(D + 7, zb + 6); low.quadraticCurveTo(D + 8, zb, D + 1, zb);
+  low.lineTo(yR + tr + 5, zb); { const r = tr + 5; for(let i=0;i<=16;i++){ const a = Math.PI*i/16; low.lineTo(yR + Math.cos(a)*r, Math.max(zb, tz + Math.sin(a)*r)); } }
+  low.lineTo(yF + tr + 5, zb); { const r = tr + 5; for(let i=0;i<=16;i++){ const a = Math.PI*i/16; low.lineTo(yF + Math.cos(a)*r, Math.max(zb, tz + Math.sin(a)*r)); } }
+  low.lineTo(yNose + 8, zb); low.quadraticCurveTo(yNose - 3, zb, yNose - 4, zb + 10);
+  if(cab){ low.lineTo(yNose - 4, beltZ); }
+  else { low.lineTo(yNose - 3, beltZ - 22); low.quadraticCurveTo(yNose - 2, beltZ - 9, yNose + 10, beltZ - 8); low.lineTo(yWB - 6, beltZ); }
+  low.lineTo(D + 1, beltZ); low.lineTo(D + 7, Math.min(beltZ, z0)); low.lineTo(D + 7, zb + 6);
+  const lowM = extrudeSide(low, X0, X1, 6, paint); lowM.renderOrder = 4; lowM.castShadow = true; g.add(lowM); addEdges(lowM);
+  // 上半分（キャビン）：内側へすぼめたガラスハウス
+  const tumble = Math.min(10, side*0.5 + 4), gh = new THREE.Shape();
+  gh.moveTo(D + 1, beltZ); gh.lineTo(D + 1, Math.min(z0, roofZ - 6)); gh.lineTo(Dt - 2, roofZ - 3);
+  gh.quadraticCurveTo(Dt - 8, roofZ + 1, Dt - 16, roofZ + 1); gh.lineTo(roofFront + 6, roofZ);
+  gh.quadraticCurveTo(roofFront - 1, roofZ, roofFront - 4, roofZ - 6); gh.lineTo(yWB, beltZ); gh.lineTo(D + 1, beltZ);
+  const ghM = extrudeSide(gh, X0 + tumble, X1 - tumble, 5, glassM); ghM.renderOrder = 5; ghM.castShadow = true; g.add(ghM); addEdges(ghM, 60);
+  // ピラーとルーフ（ボディ色）
+  const pil = (y0, z0p, y1, z1p, r = 2.6) => { for(const x of [X0 + tumble + 1, X1 - tumble - 1]) g.add(tube([x, y0, z0p], [x, y1, z1p], r, paint, 10)); };
+  pil(yWB + 2, beltZ + 1, roofFront - 2, roofZ - 3, 3.2);                               // Aピラー
+  for(const yb of bp.rows.slice(0, -1).concat([0])) pil(yb + 4, beltZ + 1, yb - 2, roofZ - 2, 3); // B/Cピラー
+  pil(D + 0.5, beltZ + 1, Dt - 3, roofZ - 3, 4);                                        // Dピラー
+  for(const x of [X0 + tumble + 1, X1 - tumble - 1]) g.add(tube([x, roofFront, roofZ - 1], [x, Dt - 6, roofZ - 1], 3, paint, 10));
+  g.add(tube([X0 + tumble + 1, roofFront - 2, roofZ - 1], [X1 - tumble - 1, roofFront - 2, roofZ - 1], 2.4, paint, 8));
+  g.add(tube([X0 + tumble + 1, Dt - 4, roofZ - 1], [X1 - tumble - 1, Dt - 4, roofZ - 1], 2.4, paint, 8));
+  if(bp.rail) for(const x of [X0 + tumble + 10, X1 - tumble - 10]){ g.add(tube([x, roofFront + 10, roofZ + 4], [x, Dt - 14, roofZ + 4], 1.6, trimM, 8)); for(const y of [roofFront + 12, Dt - 16]) g.add(tube([x, y, roofZ], [x, y, roofZ + 4], 1.4, trimM, 6)); }
+  // ドア・ミラー・ハンドル・フェンダーアーチ
+  const doorLine = new THREE.LineBasicMaterial({color:0x0b0d10, transparent:true, opacity:Math.min(0.8, lv.edge*1.6)});
+  for(const x of [X0 - 0.2, X1 + 0.2]){
+    for(const yb of bp.rows.concat([cab ? frontSeat + 60 : yWB + 18])) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, yb + 8, zb + 6), new THREE.Vector3(x, yb + 8, beltZ)]), doorLine));
+    for(const yb of bp.rows) g.add(rbMesh(x - 0.6, yb - 22, beltZ - 12, x + 0.6, yb - 10, beltZ - 9, 0.5, trimM));
+  }
+  for(const sgn of [-1, 1]){ const x = sgn < 0 ? X0 + tumble - 10 : X1 - tumble + 2; g.add(rbMesh(x, yWB + 4, beltZ + 2, x + 8, yWB + 14, beltZ + 11, 2.5, paint)); }
+  for(const yc of [yR, yF]) for(const x of [X0 - 0.3, X1 + 0.3]){ const fl = new THREE.Mesh(new THREE.TorusGeometry(tr + 5.5, 2.2, 8, 30, Math.PI), trimM); fl.rotation.set(Math.PI/2, Math.PI/2, 0); fl.position.set(x, yc, tz); g.add(fl); }
+  // 前後のバンパー・グリル・ランプ（不透明）
+  const bodyM = new THREE.MeshPhysicalMaterial({color:C.body, roughness:0.28, metalness:0.55, clearcoat:1, clearcoatRoughness:0.12});
+  const blackM = new THREE.MeshStandardMaterial({color:0x1c1f25, roughness:0.75});
+  g.add(rbMesh(X0 + 1, D - 3, zb, X1 - 1, D + 9, zb + 14, 4, blackM));
+  g.add(rbMesh(X0 + 2, yNose - 6, zb, X1 - 2, yNose + 6, zb + 16, 4, blackM));
+  g.add(rbMesh(X0 + side + 10, yNose - 4.5, zb + 18, X1 - side - 10, yNose + 2, Math.min(beltZ - 12, zb + 34), 2, blackM));
+  const lampM = new THREE.MeshStandardMaterial({color:0xc4141f, emissive:0xff2030, emissiveIntensity:0.55, roughness:0.2});
+  const lz0 = Math.max(zb + 22, Math.min(z0, beltZ) - 18), lz1 = lz0 + 14;
+  for(const x of [[X0 + 1, X0 + 6], [X1 - 6, X1 - 1]]) g.add(rbMesh(x[0], D - 4, lz0, x[1], D + 7.6, lz1, 2, lampM));
+  const headM = new THREE.MeshStandardMaterial({color:0xeef4ff, emissive:0xdfe9ff, emissiveIntensity:0.6, roughness:0.1});
+  const hz = cab ? beltZ - 24 : beltZ - 20;
+  for(const x of [[X0 + 4, X0 + 34], [X1 - 34, X1 - 4]]) g.add(rbMesh(x[0], yNose - 4, hz, x[1], yNose + 4, hz + 8, 3, headM));
+  // 床下（荷室の床の下の厚み）
+  g.add(rbMesh(X0 + 4, yNose + 14, zb + 2, X1 - 4, D - 2, -0.6, 3, new THREE.MeshStandardMaterial({color:0x2a2e35, roughness:0.9, transparent:true, opacity:Math.min(1, lv.shell*2), depthWrite:false})));
   // 車内（座席・ダッシュボード・ハンドル）
-  const inM = new THREE.MeshStandardMaterial({color:C.seat, map:fabricTex(), roughness:0.95, transparent:true, opacity:lvl.inner, depthWrite:lvl.inner > 0.4});
-  const darkM = new THREE.MeshStandardMaterial({color:0x2a2e36, roughness:0.6, transparent:true, opacity:lvl.inner, depthWrite:lvl.inner > 0.4});
-  const seatRow = (yb, n, front) => {
-    const sw = front ? Math.min(54, (W - 24)/2) : (W - 8)/n;
+  const inM = new THREE.MeshStandardMaterial({color:C.seat, map:fabricTex(), roughness:0.95, transparent:true, opacity:lv.inner, depthWrite:lv.inner > 0.4});
+  const darkM = new THREE.MeshStandardMaterial({color:0x2a2e36, roughness:0.6, transparent:true, opacity:lv.inner, depthWrite:lv.inner > 0.4});
+  const seatTopZ = Math.min(H*0.8, roofZ - 34);
+  const seatRow = (yb, front) => {
+    const n = front ? 2 : 3, sw = front ? Math.min(54, (W - 24)/2) : (W - 8)/n;
     const xs = front ? [W/2 - 8 - sw, W/2 + 8] : Array.from({length:n}, (_, i) => 4 + i*sw);
     for(const x of xs){ g.add(rbMesh(x + 1, yb - 50, -14, x + sw - 1, yb - 4, 6, 5, inM));
-      g.add(rbMesh(x + 2, yb - 12, 0, x + sw - 2, yb, Math.min(H*0.8, roofZ - 34), 6, inM));
-      const hx = x + sw/2; if(Math.min(H*0.8, roofZ - 34) + 18 < roofZ - 2) g.add(rbMesh(hx - 12, yb - 11, Math.min(H*0.8, roofZ - 34) + 3, hx + 12, yb - 3, Math.min(H*0.8, roofZ - 34) + 17, 5, inM)); }
+      g.add(rbMesh(x + 2, yb - 12, 0, x + sw - 2, yb, seatTopZ, 6, inM));
+      const hx = x + sw/2; if(seatTopZ + 18 < roofZ - 2) g.add(rbMesh(hx - 12, yb - 11, seatTopZ + 3, hx + 12, yb - 3, seatTopZ + 17, 5, inM)); }
   };
-  bp.rows.forEach((yb, i) => seatRow(yb, i === bp.rows.length - 1 ? 2 : 3, i === bp.rows.length - 1));
+  bp.rows.forEach((yb, i) => seatRow(yb, i === bp.rows.length - 1));
   if(sp.yMin >= 0) for(const r of sp.regions) if(!r.folded) g.add(rbMesh(r.x0 + 1, -56, -14, r.x1 - 1, -15, 6, 6, inM));
   g.add(rbMesh(0, yWB + 2, beltZ - 26, W, yWB + 34, beltZ, 6, darkM));
   const st = new THREE.Mesh(new THREE.TorusGeometry(17, 2, 10, 36), darkM); st.position.set(W*0.72, yWB + 40, beltZ - 4); st.rotation.x = Math.PI/2 - 0.95; g.add(st);
-  // 下回り・バンパー・テールランプ・ライト
-  const bodyM = new THREE.MeshPhysicalMaterial({color:C.body, roughness:0.28, metalness:0.55, clearcoat:1, clearcoatRoughness:0.12});
-  const blackM = new THREE.MeshStandardMaterial({color:0x1c1f25, roughness:0.75});
-  g.add(rbMesh(-6, yNose + 6, under, W + 6, D + 4, -0.6, 4, blackM));
-  g.add(rbMesh(-5, D - 2, under + 1, W + 5, D + 8, Math.max(4, Math.min(z0*0.3, 10)), 3, bodyM));
-  g.add(rbMesh(-5, yNose - 7, under + 1, W + 5, yNose + 4, Math.min(beltZ - 20, 8), 3, bodyM));
-  const lampM = new THREE.MeshStandardMaterial({color:0xc4141f, emissive:0xff2030, emissiveIntensity:0.55, roughness:0.2});
-  const lz0 = Math.max(12, z0*0.6), lz1 = Math.min(H*0.75, lz0 + 16);
-  for(const x of [[-5, -1], [W + 1, W + 5]]) g.add(rbMesh(x[0], D - 7, lz0, x[1], D + 1, lz1, 1.5, lampM));
-  const headM = new THREE.MeshStandardMaterial({color:0xeef4ff, emissive:0xdfe9ff, emissiveIntensity:0.6, roughness:0.1});
-  const hz = bp.hood > 15 ? beltZ - 18 : beltZ - 26;
-  for(const x of [[2, 30], [W - 30, W - 2]]) g.add(rbMesh(x[0], yNose - 4.5, hz, x[1], yNose + 2, hz + 9, 2.5, headM));
-  // タイヤ（後輪はタイヤハウスの位置、前輪はボンネット下）
+  // タイヤ（車体の幅の内側に収める）
   const tireM = new THREE.MeshStandardMaterial({color:0x17191d, roughness:0.85}), rimM = new THREE.MeshStandardMaterial({color:0xc9ced6, metalness:0.95, roughness:0.22});
-  const wheel = (yc, tz, tr) => { for(const left of [true, false]){
-    const tx0 = left ? -21 : W + 1, tx1 = left ? -1 : W + 21;
-    const tg = new THREE.CylinderGeometry(tr, tr, tx1 - tx0, 36); tg.rotateZ(-Math.PI/2);
+  const tw = Math.min(24, side + 14);
+  const wheel = (yc) => { for(const left of [true, false]){
+    const tx0 = left ? X0 + 2 : X1 - 2 - tw, tx1 = tx0 + tw;
+    const tg = new THREE.CylinderGeometry(tr, tr, tw, 40); tg.rotateZ(-Math.PI/2);
     const tire = new THREE.Mesh(tg, tireM); tire.position.set((tx0+tx1)/2, yc, tz); tire.castShadow = true; g.add(tire);
-    const rgm = new THREE.CylinderGeometry(tr*0.62, tr*0.62, tx1 - tx0 + 0.6, 32); rgm.rotateZ(-Math.PI/2);
+    const rgm = new THREE.CylinderGeometry(tr*0.64, tr*0.64, tw + 0.6, 32); rgm.rotateZ(-Math.PI/2);
     const rim = new THREE.Mesh(rgm, rimM); rim.position.copy(tire.position); g.add(rim);
     const ox = left ? tx0 - 0.4 : tx1 + 0.4;
-    for(let i=0;i<5;i++){ const a = i/5*Math.PI*2; g.add(tube([ox, yc, tz], [ox, yc + Math.cos(a)*tr*0.58, tz + Math.sin(a)*tr*0.58], 2.2, tireM, 6)); } } };
-  const wh = sp.obs.find(o => o.kind === 'wh');
-  const tr = wh ? Math.min(33, (wh.y1 - wh.y0)*0.45) : 31, tz = wh ? wh.z1 - tr - 7 : under - 6;
-  wheel(wh ? wh.arch.yc : D*0.45, tz, tr);
-  wheel(bp.hood > 15 ? yNose + Math.max(22, bp.hood*0.42) : frontSeat + 6, tz, tr);
-  // 地面の影
-  const shM = new THREE.MeshBasicMaterial({map:blobTex(), transparent:true, opacity:0.5, depthWrite:false});
-  const gs = new THREE.Mesh(new THREE.PlaneGeometry(W + 60, D - yNose + 70), shM); gs.position.set(W/2, (D + yNose)/2, tz - tr + 0.3); g.add(gs);
+    for(let i=0;i<5;i++){ const a = i/5*Math.PI*2; g.add(tube([ox, yc, tz], [ox, yc + Math.cos(a)*tr*0.6, tz + Math.sin(a)*tr*0.6], 2.2, tireM, 6)); }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 1, 16), tireM); hub.rotation.z = Math.PI/2; hub.position.set(ox, yc, tz); g.add(hub); } };
+  wheel(yR); wheel(yF);
+  // 地面（影だけを受ける）
+  const gnd = new THREE.Mesh(new THREE.PlaneGeometry(W + side*2 + 160, D - yNose + 200), new THREE.ShadowMaterial({opacity:0.22}));
+  gnd.position.set(W/2, (D + yNose)/2, ground + 0.1); gnd.receiveShadow = true; g.add(gnd);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(W + side*2 + 30, D - yNose + 40), new THREE.MeshBasicMaterial({map:blobTex(), transparent:true, opacity:0.45, depthWrite:false}));
+  blob.position.set(W/2, (D + yNose)/2, ground + 0.2); g.add(blob);
+  sp.ground = ground;
   g.visible = S.body !== 2;
 }
 const plasterTex = () => canvasTex('plaster', 256, (g, n) => { g.fillStyle = '#e6e6e6'; g.fillRect(0,0,n,n); const r = rng(5); for(let i=0;i<5000;i++){ const v = 215 + r()*40|0; g.fillStyle = `rgba(${v},${v},${v},.5)`; g.fillRect(r()*n, r()*n, 2, 2); } });
@@ -1553,6 +1658,55 @@ const DECO = {
     c.add(rbMesh(0, d - 0.8, 0, w, d, h, 0.2, c.Wd2));
     for(let i=0;i<=n;i++){ const z = i === n ? h - t : (h - t)*i/n; c.add(rbMesh(t, 0, z, w - t, d - 0.8, z + t, 0.2, c.Wd));
       if(i < n && rnd() < 0.75){ let x = t + 1; const zt = z + t, cap = (h - t)/n - t - 2; while(x < w - t - 6 && rnd() < 0.85){ const bw = 2 + rnd()*3, bh = cap*(0.6 + rnd()*0.35); c.add(rbMesh(x, d*0.25, zt, x + bw, d - 2, zt + bh, 0.3, new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(rnd(), 0.35, 0.45), roughness:0.8}))); x += bw + 0.3; } } } },
+  carton(c){ const {w,d,h} = c;
+    c.add(rbMesh(0, 0, 0, w, d, h, 0.6, c.B2 || c.Bm));
+    c.add(rbMesh(w*0.47, -0.1, 0, w*0.53, d + 0.1, h + 0.1, 0.2, c.Tape)); c.add(rbMesh(w*0.47, -0.1, h - 0.1, w*0.53, d + 0.1, h + 0.15, 0.1, c.Tape));
+    c.add(rbMesh(w*0.2, -0.15, h*0.55, w*0.4, 0.1, h*0.8, 0.1, c.Wt)); },
+  power(c){ const {w,d,h} = c;
+    c.add(rbMesh(0, 0, 0, w, d, h*0.86, 2.5, c.B));
+    c.add(rbMesh(w*0.1, d*0.3, h*0.86, w*0.9, d*0.7, h, 1.2, c.K));
+    c.add(rbMesh(w*0.15, -0.2, h*0.35, w*0.55, 0.4, h*0.7, 0.4, new THREE.MeshStandardMaterial({color:0x2a7fff, emissive:0x1a5fd0, emissiveIntensity:0.5})));
+    for(const x of [0.65, 0.8]) c.add(rbMesh(w*x, -0.2, h*0.4, w*x + 3, 0.4, h*0.5, 0.3, c.K)); },
+  jug(c){ const {w,d,h} = c, r = Math.min(w, d)/2;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.4, r - 0.4, h*0.82, 36), c.Wt); body.rotation.x = Math.PI/2; body.position.set(w/2, d/2, h*0.41); c.add(body);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h*0.12, 36), c.B); lid.rotation.x = Math.PI/2; lid.position.set(w/2, d/2, h*0.88); c.add(lid);
+    c.add(tube([w*0.2, d/2, h*0.94], [w*0.8, d/2, h*0.94], 1, c.K)); c.add(tube([w*0.2, d/2, h*0.86], [w*0.2, d/2, h*0.94], 1, c.K)); c.add(tube([w*0.8, d/2, h*0.86], [w*0.8, d/2, h*0.94], 1, c.K));
+    c.add(rbMesh(w/2 - 2.5, -0.1, h*0.1, w/2 + 2.5, 2.5, h*0.18, 0.8, c.B)); },
+  tank(c){ const {w,d,h} = c;
+    c.add(rbMesh(0, 0, 0, w, d, h*0.85, 3, c.B));
+    c.add(rbMesh(w*0.15, d*0.3, h*0.85, w*0.6, d*0.7, h*0.95, 1.5, c.B));
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, h*0.08, 16), c.K); cap.rotation.x = Math.PI/2; cap.position.set(w*0.8, d/2, h*0.92); c.add(cap);
+    for(const z of [0.25, 0.5]) c.add(rbMesh(-0.1, -0.1, h*z, w + 0.1, d + 0.1, h*z + 1, 0.4, c.Bd)); },
+  wagon(c){ const {w,d,h} = c;
+    c.add(rbMesh(4, 0, 4, w - 4, d, h, 3, c.F, 3));
+    for(const x of [5, w - 5]) for(const y of [3, d - 3]){ const wh = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 3, 20), c.K); wh.rotation.z = Math.PI/2; wh.position.set(x, y, 4); c.add(wh); }
+    c.add(tube([w - 4, d/2, h*0.6], [w, d/2, h*0.6], 1.2, c.M)); },
+  golf(c){ const {w,d,h} = c, r = Math.min(d, h)/2;
+    const g = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.5, r - 1.5, w*0.86, 32), c.F); g.rotation.z = -Math.PI/2; g.position.set(w*0.43, d/2, h/2); c.add(g);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 4, 32), c.K); top.rotation.z = -Math.PI/2; top.position.set(w*0.86, d/2, h/2); c.add(top);
+    for(let i=0;i<5;i++){ const a = i/5*Math.PI*2; c.add(rbMesh(w*0.88, d/2 + Math.cos(a)*r*0.5 - 2, h/2 + Math.sin(a)*r*0.5 - 2, w*0.99, d/2 + Math.cos(a)*r*0.5 + 2, h/2 + Math.sin(a)*r*0.5 + 2, 1, i % 2 ? c.M : c.K)); }
+    c.add(rbMesh(w*0.3, -0.1, h*0.3, w*0.6, 1.5, h*0.7, 1, c.Fd)); },
+  fridge(c){ const {w,d,h} = c;
+    c.add(rbMesh(0, 0, 0, w, d, h, 2, c.Wt));
+    c.add(rbMesh(0.8, -0.3, h*0.64, w - 0.8, 0.4, h - 1, 0.4, c.Wt)); c.add(rbMesh(0.8, -0.3, 1, w - 0.8, 0.4, h*0.63, 0.4, c.Wt));
+    for(const [z0, z1] of [[h*0.7, h*0.9], [h*0.4, h*0.6]]) c.add(rbMesh(w*0.85, -1.4, z0, w*0.89, 0, z1, 0.4, c.M)); },
+  washer(c){ const {w,d,h} = c;
+    c.add(rbMesh(0, 0, 0, w, d, h, 3, c.Wt));
+    c.add(rbMesh(w*0.08, d*0.12, h - 0.4, w*0.92, d*0.82, h + 0.1, 1, new THREE.MeshPhysicalMaterial({color:0x8fb0c8, roughness:0.05, transparent:true, opacity:0.7})));
+    c.add(rbMesh(w*0.08, d*0.84, h - 0.5, w*0.92, d*0.98, h + 0.2, 1, c.K));
+    for(const x of [0.2, 0.35, 0.5]) c.add(rbMesh(w*x, d*0.88, h, w*x + 4, d*0.94, h + 0.4, 0.3, c.M)); },
+  tv(c){ const {w,d,h} = c, lh = clamp(c.df.lh, 1, h-1), ud = clamp(c.df.ud, 1, d-1);
+    c.add(rbMesh(0, 0, 0, w, d, lh, 1.2, c.Wd)); c.add(rbMesh(w*0.04, -0.2, lh*0.15, w*0.48, 0.2, lh*0.85, 0.3, c.Wd2)); c.add(rbMesh(w*0.52, -0.2, lh*0.15, w*0.96, 0.2, lh*0.85, 0.3, c.Wd2));
+    c.add(rbMesh(w*0.4, ud*0.3, lh, w*0.6, ud*0.8, lh + 5, 0.6, c.K));
+    c.add(rbMesh(w*0.02, 0.5, lh + 5, w*0.98, ud - 0.5, h, 1, c.K));
+    c.add(rbMesh(w*0.035, 0.2, lh + 6, w*0.965, 0.6, h - 1.5, 0.3, new THREE.MeshPhysicalMaterial({color:0x101419, roughness:0.08, clearcoat:1}))); },
+  dchair(c){ const {w,d,h} = c, lh = clamp(c.df.lh, 1, h-1), ud = clamp(c.df.ud, 1, d-1);
+    for(const x of [1.5, w - 1.5]) for(const y of [1.5, d - 1.5]) c.add(rbMesh(x - 1.5, y - 1.5, 0, x + 1.5, y + 1.5, lh - 3, 0.5, c.Wd));
+    c.add(rbMesh(0, 0, lh - 4, w, d, lh, 1.2, c.Wd));
+    c.add(rbMesh(0.5, 0, lh, w - 0.5, ud, h, 1.2, c.Wd)); c.add(rbMesh(2, 1, lh - 0.1, w - 2, d - 2, lh + 1.5, 1, c.F)); },
+  chest(c){ const {w,d,h} = c, n = 4;
+    c.add(rbMesh(0, 0, 0, w, d, h, 1, c.Wd));
+    for(let i=0;i<n;i++){ const z0 = 4 + (h - 6)*i/n, z1 = 4 + (h - 6)*(i + 1)/n - 1.2; c.add(rbMesh(2, -0.4, z0, w - 2, 0.6, z1, 0.4, c.Wd2)); c.add(rbMesh(w/2 - 6, -1.4, (z0 + z1)/2 - 0.8, w/2 + 6, -0.3, (z0 + z1)/2 + 0.8, 0.4, c.M)); } },
   plant(c){ const {w,d,h} = c, r = Math.min(w, d)/2, cx = w/2, cy = d/2, ph = Math.min(h*0.32, r*1.6), rnd = rng(c.seed);
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(r*0.6, r*0.46, ph, 32), new THREE.MeshPhysicalMaterial({color:0xf1ede6, roughness:0.35, clearcoat:0.6})); pot.rotation.x = Math.PI/2; pot.position.set(cx, cy, ph/2); pot.castShadow = true; c.add(pot);
     const soil = new THREE.Mesh(new THREE.CylinderGeometry(r*0.56, r*0.56, 0.6, 24), new THREE.MeshStandardMaterial({color:0x3b2a1d, roughness:1})); soil.rotation.x = Math.PI/2; soil.position.set(cx, cy, ph - 1.5); c.add(soil);
@@ -1562,7 +1716,8 @@ const DECO = {
       leaf.position.set(cx + Math.cos(a)*dd, cy + Math.sin(a)*dd, Math.min(z, h - rr)); leaf.scale.z = 0.85; leaf.castShadow = true; c.add(leaf); c.mats.push(leaf.material); } },
 };
 const photoTexCache = new Map();
-const DECO_KEY = {tc30:'trunk', tc50:'trunk', tc70:'trunk', cb35:'cooler', cb50:'cooler', scM:'suitcase', scL:'suitcase', tent:'softbag', mat:'roll', chair2:'roll', ctable:'slab', snow:'board', lowch:'lowchair',
+const DECO_KEY = {crtS:'carton', crtM:'carton', crtL:'carton', fold40:'trunk', pwr:'power', jug:'jug', tank:'tank', tarp:'softbag', sleep:'roll', fire:'slab', wagon:'wagon', golf:'golf', rod:'roll', duffel:'roll', stroll:'softbag',
+  fridge:'fridge', washer:'washer', tvset:'tv', dtable:'desk', dchair:'dchair', chest:'chest', books:'shelf', clcase:'trunk', rack:'shelf', tc30:'trunk', tc50:'trunk', tc70:'trunk', cb35:'cooler', cb50:'cooler', scM:'suitcase', scL:'suitcase', tent:'softbag', mat:'roll', chair2:'roll', ctable:'slab', snow:'board', lowch:'lowchair',
   bedS:'bed', bedSD:'bed', desk120:'desk', desk140:'desk', lowtbl:'desk', ochair:'ochair', sofa2:'sofa', cbox3:'shelf', shelf5:'shelf', plant:'plant'};
 function buildItemObj(it){
   const df = it.def, dims = [df.w, df.d, df.h], wd = relParts(df, it.R).wd;
@@ -1582,6 +1737,8 @@ function buildItemObj(it){
     M: M(new THREE.MeshStandardMaterial({color:0xc2c8d0, metalness:0.9, roughness:0.28})),
     Wd: M(new THREE.MeshStandardMaterial({color:col, map:grainTex(), roughness:0.62})),
     Wd2: M(new THREE.MeshStandardMaterial({color:shade(df.color, 0.72), map:grainTex(), roughness:0.66})),
+    Bm: M(new THREE.MeshStandardMaterial({color:col, roughness:0.85, map:carpetTex()})),
+    Tape: M(new THREE.MeshStandardMaterial({color:0xd8c39a, roughness:0.4, transparent:true, opacity:0.85})),
     add: m => { m.castShadow = true; m.receiveShadow = true; vis.add(m); }};
   // 当たり判定用の部品（タップの判定にも使う。作り込みがある場合は見えない）
   const deco = DECO[DECO_KEY[df.key]] || null, isBike = df.shape === 'bike';
@@ -1702,9 +1859,9 @@ function camPreset(v, instant){
   const sp = SP; let tg = d2t(sp.W/2, (sp.yMin + sp.D)/2, sp.H*0.36), r = fitR();
   // 車体を表示しているときは、斜め・真横で車の前方まで入るように引いて見る
   if(sp.mode === 'car' && sp.carY0 !== undefined && S.body !== 2 && (v === 'iso' || v === 'side')){
-    const cy = (sp.yMin + sp.D)/2*0.4 + (sp.carY0 + sp.D)/2*0.6; tg = d2t(sp.W/2, cy, sp.H*0.3);
-    const rad = 0.5*Math.hypot(sp.W + 40, sp.D - sp.carY0, sp.H + 30), vf = camera.fov*Math.PI/180, hf = 2*Math.atan(Math.tan(vf/2)*camera.aspect);
-    r = Math.max(r, rad/Math.sin(Math.min(vf, hf)/2)*0.92);
+    const full = v === 'side', cy = full ? (sp.carY0 + sp.D)/2 : (sp.yMin + sp.D)/2*0.4 + (sp.carY0 + sp.D)/2*0.6; tg = d2t(sp.W/2, cy, full ? 0 : sp.H*0.3);
+    const rad = 0.5*Math.hypot(full ? 0 : sp.W + 40, sp.D - sp.carY0 + (full ? 20 : 0), sp.H + 30), vf = camera.fov*Math.PI/180, hf = 2*Math.atan(Math.tan(vf/2)*camera.aspect);
+    r = Math.max(full ? 0 : r, rad/Math.sin(Math.min(vf, hf)/2)*(full ? 1.02 : 0.92));
   }
   const P0 = {iso:{theta:Math.PI - (sp.mode === 'car' && S.body !== 2 ? 0.42 : 0.62), phi:0.98, r}, top:{theta:Math.PI, phi:0.0006, r:r*0.92}, side:{theta:Math.PI/2, phi:Math.PI/2 - 0.04, r:r*0.95}, front:{theta:Math.PI, phi:Math.PI/2 - 0.12, r:r*0.95}}[v] || {};
   cam.view = v; use2D = v === 'top'; markCam();
@@ -1721,12 +1878,14 @@ function stepCam(now){
   cam.theta = a.f.theta + (a.t.theta - a.f.theta)*e; cam.phi = a.f.phi + (a.t.phi - a.f.phi)*e; cam.r = a.f.r + (a.t.r - a.f.r)*e;
   cam.target.lerpVectors(a.f.tg, a.t.tg, e); applyCam(); if(k >= 1) cam.anim = null;
 }
+function togglePop(id){ const el = $('#' + id), on = !el.classList.contains('open'); closePops(); el.classList.toggle('open', on); }
+function closePops(){ document.querySelectorAll('#camBar .pop.open, #selMore.open').forEach(e => e.classList.remove('open')); const sb = $('#seatBar'); if(sb && sb.classList.contains('open')){ sb.classList.remove('open'); renderSeatBar(); } }
 function markBody(){
   const b = $('#bodyBtn'); if(!b) return; b.style.display = S.mode === 'car' ? '' : 'none';
   const lv = S.body === 0 ? 2 : S.body === 1 ? 1 : 0; $('#bodyLvl').innerHTML = [0,1].map(i => `<b class="${i < lv ? 'on' : ''}"></b>`).join('');
   b.classList.toggle('on', S.body !== 2); b.setAttribute('aria-label', ['車体：表示','車体：薄く','車体：非表示'][S.body]);
 }
-function markCam(){ markBody(); document.querySelectorAll('#camBar button[data-act=cam]').forEach(b => b.classList.toggle('on', b.dataset.v === cam.view)); const l = $('#lblBtn'); if(l) l.classList.toggle('on', !!S.labels); }
+function markCam(){ markBody(); const cb = $('#camMenuBtn'), src = document.querySelector(`#camPop [data-v="${cam.view || 'iso'}"] svg`); if(cb && src) cb.innerHTML = src.outerHTML; cb && cb.classList.toggle('on', !!cam.view); document.querySelectorAll('#camBar button[data-act=cam]').forEach(b => b.classList.toggle('on', b.dataset.v === cam.view)); const l = $('#lblBtn'); if(l) l.classList.toggle('on', !!S.labels); }
 function resize(){
   const w = view.clientWidth, h = view.clientHeight; if(!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); applyCam();
@@ -1741,8 +1900,15 @@ function pick(e){
   setNdc(e);
   const ms = []; for(const o of itemObjs.values()) ms.push(...o.meshes);
   const h = ray.intersectObjects(ms, false)[0];
-  return h ? {id:h.object.userData.id, point:h.point} : null;
+  if(h) return {id:h.object.userData.id, point:h.point};
+  // 少し外れても近くの荷物を選ぶ（指で押しやすく）
+  const r = canvas.getBoundingClientRect(); let best = null, bd = 34;
+  for(const it of P().items){ if(!it.placed) continue; const b = itemBox(it), c = d2t((b.x0+b.x1)/2, (b.y0+b.y1)/2, b.z1).project(curCam());
+    const sx = r.left + (c.x + 1)/2*r.width, sy = r.top + (1 - c.y)/2*r.height, d = Math.hypot(sx - e.clientX, sy - e.clientY);
+    if(d < bd){ bd = d; best = {id:it.id, point:d2t((b.x0+b.x1)/2, (b.y0+b.y1)/2, b.z1)}; } }
+  return best;
 }
+let lastTap = {id:null, t:0};
 function panBy(dx, dy){
   const upp = 2*cam.r*Math.tan(camera.fov*Math.PI/360)/view.clientHeight;
   const right = new THREE.Vector3().setFromMatrixColumn(curCam().matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(curCam().matrix, 1);
@@ -1753,7 +1919,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
-  hideHint(); cam.anim = null;
+  hideHint(); cam.anim = null; closePops();
   if(ptrs.size === 1){
     const h = (e.button === 0 && !e.shiftKey && !STEP) ? pick(e) : null;
     if(h){ select(h.id); G = {type:'pend', id:h.id, sx:e.clientX, sy:e.clientY, point:h.point}; }
@@ -1770,7 +1936,7 @@ canvas.addEventListener('pointermove', e => {
   if(!G) return;
   if(G.type === 'orbit' || G.type === 'pan'){
     const dx = e.clientX - G.lx, dy = e.clientY - G.ly; G.lx = e.clientX; G.ly = e.clientY;
-    if(Math.hypot(e.clientX - G.sx, e.clientY - G.sy) > 5) G.moved = true;
+    if(Math.hypot(e.clientX - G.sx, e.clientY - G.sy) > 5){ G.moved = true; view.classList.add('gest'); }
     if(G.type === 'orbit'){ cam.theta -= dx*0.0085; cam.phi = clamp(cam.phi - dy*0.0085, 0.02, Math.PI*0.66); if(G.moved && cam.view){ cam.view = ''; use2D = false; markCam(); } applyCam(); }
     else panBy(dx, dy);
   } else if(G.type === 'pend'){
@@ -1785,10 +1951,11 @@ canvas.addEventListener('pointermove', e => {
 });
 function ptrEnd(e){
   if(!ptrs.has(e.pointerId)) return;
-  ptrs.delete(e.pointerId);
+  ptrs.delete(e.pointerId); if(!ptrs.size) view.classList.remove('gest');
   if(!G) return;
   if(G.type === 'drag'){ endDrag(); G = null; }
   else if(G.type === 'orbit'){ if(!G.moved && performance.now() - G.t < 400 && ptrs.size === 0) select(null); G = null; }
+  else if(G.type === 'pend'){ const now = performance.now(); if(lastTap.id === G.id && now - lastTap.t < 320){ rotateSel('yaw'); lastTap = {id:null, t:0}; } else lastTap = {id:G.id, t:now}; G = null; }
   else if(G.type === 'pinch'){ if(ptrs.size === 1){ const [p] = [...ptrs.values()]; G = {type:'orbit', sx:p.x, sy:p.y, lx:p.x, ly:p.y, moved:true, t:0}; } else G = null; }
   else G = null;
 }
@@ -1802,7 +1969,7 @@ function beginDrag(id, point, e){
   DRAG = {id, riders, before: snapshot(), start: it.p.slice(), rstart: riders.map(rid => items.find(i => i.id === rid).p.slice()),
     plane: new THREE.Plane(new THREE.Vector3(0,1,0), -hd[2]), off:[(b.x0+b.x1)/2 - hd[0], (b.y0+b.y1)/2 - hd[1]], snapKey:'', ex:new Set([id, ...riders])};
   DRAG.env = envParts(items, DRAG.ex);
-  G = {type:'drag'};
+  G = {type:'drag'}; view.classList.add('gest');
   moveDrag(e);
 }
 let ghost = null;
@@ -1967,28 +2134,33 @@ function issueChips(r){
   if(!r) return '';
   return r.issues.map(q => `<span>${esc(q.label)}</span>`).join('') + r.warn.map(q => `<span class="w">${esc(q.label)}</span>`).join('');
 }
+const LOCK_IC = [ic('<path d="M12 3v18M5 10l7-7 7 7M5 14l7 7 7-7"/>'), ic('<path d="M12 3v14"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>'), ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')];
+const LOCK_LB = ['向き自由', '天地無用', '向き固定'];
+function lockOf(it){ return it.lk || (it.def.tip ? 0 : 1); }
 function renderSel(){
   const bar = $('#selBar'), it = SEL && P().items.find(i => i.id === SEL && i.placed);
   if(!it){ SEL = null; bar.classList.add('hidden'); placePlanBar(); return; }
-  const wd = relParts(it.def, it.R).wd, r = AN && AN.res.get(it.id);
-  bar.innerHTML = `<div class="selHead"><span class="sw" style="background:${it.def.color}"></span><b>${esc(it.def.name)}</b>${strengthBadge(it.def)}<span class="dim num">${dimTxt(wd[0], wd[1], wd[2])}・${fmt(it.def.kg)}kg</span><button class="x" data-act="deselect" aria-label="選択を解除">${ICON.close}</button></div>
-    <div class="issue" id="selIssue">${issueChips(r)}</div>
-    <div class="gaps" id="selGaps" aria-label="すき間（cm）">${gapsHtml(it)}</div>
+  const wd = relParts(it.def, it.R).wd, r = AN && AN.res.get(it.id), lk = lockOf(it);
+  bar.innerHTML = `<div class="selHead"><span class="sw" style="background:${it.def.color}"></span><b>${esc(it.def.name)}</b><span class="dim num">${dimTxt(wd[0], wd[1], wd[2])}</span><button class="x" data-act="deselect" aria-label="選択を解除">${ICON.close}</button></div>
+    <div class="selInfo" id="selInfo">${selInfo(it, r)}</div>
     <div class="acts">
-      <button data-act="rotY">${ICON.rotY}回転</button>
-      <button data-act="tip" ${it.def.tip ? '' : 'disabled'}>${ICON.tip}縦横</button>
+      <button data-act="rotY" ${lk === 2 ? 'disabled' : ''}>${ICON.rotY}回転</button>
+      <button data-act="tip" ${lk === 0 ? '' : 'disabled'}>${ICON.tip}縦横</button>
+      <button data-act="lock" class="${lk ? 'lk' : ''}">${LOCK_IC[lk]}${LOCK_LB[lk]}</button>
       <button data-act="stack">${ICON.stack}積む</button>
-      <button data-act="dup">${ICON.dup}複製</button>
-      <button data-act="tray">${ICON.tray}外す</button>
-      <button data-act="del" class="dz">${ICON.del}削除</button>
-    </div>`;
-  const iss = $('#selIssue'); iss.style.display = iss.innerHTML ? '' : 'none';
+      <button data-act="selMore" aria-label="その他">${ic('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')}その他</button>
+    </div>
+    <div class="glass selMore" id="selMore"><button data-act="dup">${ICON.dup}複製</button><button data-act="tray">${ICON.tray}外す</button><button data-act="del" class="dz">${ICON.del}削除</button></div>`;
   bar.classList.remove('hidden'); placePlanBar();
 }
+function selInfo(it, r){
+  if(r && r.issues.length) return `<span class="bad">${ICON.close.replace('<svg ', '<svg style="width:13px;height:13px" ')}${esc(r.issues[0].label)}${r.issues.length > 1 ? ` ほか${r.issues.length - 1}` : ''}</span>`;
+  const w = r && r.warn.length ? `<span class="wn">${esc(r.warn[0].label)}</span>` : '';
+  return w + gapsOf(it).map(([k, v]) => `<span class="${v < -0.05 ? 'bad' : ''}">${k}<b class="num">${fmt(v)}</b></span>`).join('');
+}
 function renderSelIssues(){
-  const el = $('#selIssue'); if(!el || !SEL) return;
-  const h = issueChips(AN && AN.res.get(SEL)); if(el.innerHTML !== h){ el.innerHTML = h; el.style.display = h ? '' : 'none'; placePlanBar(); }
-  const it = P().items.find(i => i.id === SEL), g = $('#selGaps'); if(it && g) g.innerHTML = gapsHtml(it);
+  const el = $('#selInfo'); if(!el || !SEL) return; const it = P().items.find(i => i.id === SEL); if(!it) return;
+  const h = selInfo(it, AN && AN.res.get(SEL)); if(el.innerHTML !== h) el.innerHTML = h;
 }
 function placePlanBar(){
   const pb = $('#planBar'), sb = $('#selBar');
@@ -2036,7 +2208,7 @@ function undo(){
 const selItem = () => P().items.find(i => i.id === SEL);
 function autoPlaceOne(it){
   const items = P().items, env = envParts(items, new Set([it.id]));
-  const b = findBest(it.def, env, SP, CONCEPTS[S.mode][0]);
+  const b = findBest(it.def, env, SP, CONCEPTS[S.mode][0], itemRots(it));
   if(b){ it.p = b.p.map(v => Math.round(v*100)/100); it.R = b.R.slice(); it.placed = true; return true; }
   it.placed = false; return false;
 }
@@ -2046,12 +2218,17 @@ function addDef(def, qty){
   for(let i=0;i<n;i++){ const it = newItem(def); P().items.push(it); if(autoPlaceOne(it)){ okN++; last = it; } }
   if(last) SEL = last.id;
   if(okN === n) toast(n > 1 ? `「${def.name}」を${n}個配置しました` : `「${def.name}」を配置しました`);
-  else toast(okN ? `${okN}個を配置、${n - okN}個は入らず「未配置」に入れました` : `入るスペースがないため「未配置」に入れました`, true);
+  else {
+    let sug = null;
+    if(S.mode === 'car' && S.car.cfg.ext > 0){ const env = envParts(P().items, new Set()); for(const m of ['L','R','all'].filter(m => m !== S.car.seat && (seatSplit(S.car.cfg) || m === 'all'))){ const sp2 = buildSpace('car', {...S.car, seat:m}); if(findBest(def, env, sp2, CONCEPTS.car[0])){ sug = m; break; } } }
+    toast(okN ? `${n - okN}個は入らず「未配置」へ` : '入らないため「未配置」へ', true, sug ? {label:`${seatLabel(sug)}なら入る`, act:'seatTry', v:sug} : null);
+  }
   refresh(); save(); if(last){ flashItem(last.id); sfx('drop'); }
 }
 function rotateSel(kind){
   const it = selItem(); if(!it || !it.placed) return;
-  if(kind === 'tip' && !it.def.tip) return;
+  if(it.lk === 2){ toast('向き固定中です（🔒で解除）', true); return; }
+  if(kind === 'tip' && (!it.def.tip || it.lk === 1)){ toast('天地無用のため縦横は変えられません', true); return; }
   const items = P().items, before = snapshot();
   const b0 = itemBox(it), cx = (b0.x0+b0.x1)/2, cy = (b0.y0+b0.y1)/2;
   const riders = [...ridersOf(items, it.id)];
@@ -2242,7 +2419,7 @@ function openSheet(kind, title, body, foot){
   $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
 }
 function closeSheet(){ sheetKind = ''; sheetPrev = ''; $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
-function toast(msg, bad){ const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+function toast(msg, bad, act){ const t = $('#toast'); t.textContent = msg; if(act){ const b = document.createElement('button'); b.className = 'tAct'; b.dataset.act = act.act; if(act.v) b.dataset.v = act.v; b.textContent = act.label; t.appendChild(b); } t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 5000 : 2400); }
 function busy(on, txt){ $('#busy').classList.toggle('on', on); if(txt) $('#busyText').textContent = txt; }
 let mdRes = null;
 function confirmBox(title, text, yes='OK', danger){
@@ -2589,13 +2766,19 @@ function photoTap(e){
 }
 function photoUse(){
   const r = phResult(); if(!r) return;
-  // 色：写真の中央付近の平均色／サムネイル：中央を正方形に切り抜いて縮小
-  const src = PH.cv, g = src.getContext('2d'), cw = Math.round(src.width*0.2), ch = Math.round(src.height*0.2);
-  const data = g.getImageData(Math.round(src.width*0.4), Math.round(src.height*0.4), cw, ch).data; let rr = 0, gg = 0, bb = 0, n = 0;
-  for(let i = 0; i < data.length; i += 16){ rr += data[i]; gg += data[i+1]; bb += data[i+2]; n++; }
-  const hex = '#' + [rr, gg, bb].map(v => Math.round(v/n).toString(16).padStart(2, '0')).join('');
-  const t = document.createElement('canvas'), side = Math.min(src.width, src.height); t.width = t.height = 200;
-  t.getContext('2d').drawImage(src, (src.width - side)/2, (src.height - side)/2, side, side, 0, 0, 200, 200);
+  // 荷物の範囲（幅の線と高さの線で囲まれた部分）から色と写真を取り出す
+  const src = PH.cv, g = src.getContext('2d'), off = PH.ref === 'none' ? 0 : 1;
+  const wp = [PH.pts[off*2], PH.pts[off*2+1]], hp = [PH.pts[off*2+2], PH.pts[off*2+3]];
+  let x0 = Math.min(wp[0][0], wp[1][0]), x1 = Math.max(wp[0][0], wp[1][0]), y0 = Math.min(hp[0][1], hp[1][1]), y1 = Math.max(hp[0][1], hp[1][1]);
+  if(x1 - x0 < 8){ x0 -= 20; x1 += 20; } if(y1 - y0 < 8){ y0 -= 20; y1 += 20; }
+  x0 = clamp(x0, 0, src.width - 2); x1 = clamp(x1, x0 + 2, src.width); y0 = clamp(y0, 0, src.height - 2); y1 = clamp(y1, y0 + 2, src.height);
+  const ix0 = Math.round(x0 + (x1 - x0)*0.15), iy0 = Math.round(y0 + (y1 - y0)*0.15), iw = Math.max(2, Math.round((x1 - x0)*0.7)), ih = Math.max(2, Math.round((y1 - y0)*0.7));
+  const data = g.getImageData(ix0, iy0, iw, ih).data, R0 = [], G0 = [], B0 = [], step = Math.max(4, Math.floor(data.length/4/4000))*4;
+  for(let i = 0; i < data.length; i += step){ R0.push(data[i]); G0.push(data[i+1]); B0.push(data[i+2]); }
+  const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1] || 128; };
+  const hex = '#' + [med(R0), med(G0), med(B0)].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const t = document.createElement('canvas'), bw = x1 - x0, bh = y1 - y0, tw = 240, th = Math.max(60, Math.round(240*bh/bw)); t.width = tw; t.height = Math.min(480, th);
+  t.getContext('2d').drawImage(src, x0, y0, bw, bh, 0, 0, t.width, t.height);
   if(!draft) draft = newDraft();
   Object.assign(draft, {shape:'box', w:r.w, h:r.h, d:draft.d || Math.round(Math.min(r.w, r.h)*0.6), color:hex, imgData:t.toDataURL('image/jpeg', 0.72)});
   PH = null; sheetAdd('make'); toast('奥行を入力して保存してください');
@@ -2782,10 +2965,15 @@ const ACT = {
   mode: v => { if(S.mode === v) return; S.mode = v; SEL = null; PLANS = null; autoSel = null; renderPlanBar(); rebuildSpace(); save(); },
   openSpace: () => sheetSpace(), openMenu: () => sheetMenu(), openAdd: () => sheetAdd(), openList: () => sheetList(), openAuto: () => { autoSel = null; sheetAuto(); },
   closeSheet: () => closeSheet(), undo: () => undo(),
-  cam: v => camPreset(v),
+  cam: v => { closePops(); camPreset(v); },
+  camMenu: () => togglePop('camPop'), layerMenu: () => togglePop('layerPop'),
   seatMenu: () => { $('#seatBar').classList.toggle('open'); renderSeatBar(); },
   seat: v => { $('#seatBar').classList.remove('open'); renderSeatBar(); if(!seatSplit(S.car.cfg) && (v === 'L' || v === 'R')) v = 'all'; if(S.car.seat === v) return; pushUndo(); S.car.seat = v; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(true); save(); camPreset(cam.view || 'iso'); },
   deselect: () => select(null),
+  selMore: () => { const m = $('#selMore'); if(m) m.classList.toggle('open'); },
+  lock: () => { const it = selItem(); if(!it) return; const cur = lockOf(it), opts = it.def.tip ? [0,1,2] : [1,2]; const nx = opts[(opts.indexOf(cur) + 1) % opts.length];
+    pushUndo(); if(nx === 0){ delete it.lk; delete it.up; } else { it.lk = nx; it.up = it.R.slice(); } if(!it.def.tip && nx === 1){ delete it.lk; delete it.up; }
+    save(); renderSel(); toast(['向き自由（最適配置で回転・横倒しOK）', '天地無用（今の上下を保って配置）', '向き固定（最適配置でも回転しない）'][nx]); },
   rotY: () => rotateSel('yaw'), tip: () => rotateSel('tip'), stack: () => stackSel(), dup: () => dupSel(), tray: () => traySel(), del: () => delItem(SEL),
   plan: v => applyPlan(+v), planClose: () => closePlans(),
   veh: v => { pushUndo(); S.car.veh = v; S.car.cfg = vehCfg(v); if(!seatSplit(S.car.cfg) && (S.car.seat === 'L' || S.car.seat === 'R')) S.car.seat = 'all'; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(); save(); sheetSpace(); },
@@ -2840,6 +3028,7 @@ const ACT = {
   resetAll: async () => { if(await confirmBox('すべてのデータを初期化しますか？', '荷物・マイ荷物・設定がすべて消えます。この操作は取り消せません。', '初期化', true)){ localStorage.removeItem(LS_KEY); S = sanitizeState(null); UNDO.car = []; UNDO.room = []; PLANS = null; SEL = null; renderPlanBar(); await seedPlace(); save(true); applyTheme(); rebuildSpace(); closeSheet(); toast('初期化しました'); } },
   mdYes: () => mdClose(true), mdNo: () => mdClose(false),
   applyUpdate: () => doReload(),
+  seatTry: v => { $('#toast').classList.remove('on'); pushUndo(); S.car.seat = v; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(true); camPreset(cam.view || 'iso'); let n = 0; for(const it of P().items.filter(i => !i.placed)) if(autoPlaceOne(it)) n++; refresh(); save(); toast(`${seatLabel(v)}にして${n}個配置しました`); },
   tipSeat: () => { if(!PLANS || !PLANS.tip) return; const m = PLANS.tip.seat; PLANS = null; S.car.seat = m; rebuildSpace(true); camPreset(cam.view || 'iso'); runAuto(true); },
   compare: () => runCompare(), cmpPick: (v, el) => pickCompare(v, el.dataset.s),
   openSaves: () => sheetSaves(),
@@ -2874,7 +3063,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el || el.disabled) return;
   const f = ACT[el.dataset.act]; if(!f) return;
   e.preventDefault(); e.stopPropagation();
-  if(STEP && !/^(step|cam|labels|bodyVis|closeSheet|md|openMenu|theme|help)/.test(el.dataset.act)) stepEnd();
+  if(STEP && !/^(step|cam|layer|labels|bodyVis|closeSheet|md|openMenu|theme|help)/.test(el.dataset.act)) stepEnd();
   f(el.dataset.v, el);
 });
 document.addEventListener('change', e => {
