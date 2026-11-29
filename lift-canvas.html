@@ -1728,6 +1728,24 @@ html[lang="en"] .trend .m b{word-break:normal}
 .trends>.card-h{flex-wrap:wrap;row-gap:6px}
 .trend .spark{width:36%}
 
+/* ---- ホーム：今日の状態／おすすめ（横にフリック） ---- */
+.reco-car{margin-bottom:14px}
+.reco-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.reco-track::-webkit-scrollbar{display:none}
+.reco-track>.card.reco{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;margin:0}
+.reco-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.reco-dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2);transition:width .2s,background .2s}
+.reco-dots i.on{width:18px;border-radius:3px;background:var(--accent)}
+.tstate .ts-row{margin-top:8px}
+.tstate .ts-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:750;color:#c8d4ea}
+.tstate .ts-h i{width:8px;height:8px;border-radius:50%;flex:none}
+.tstate .ts-m{display:block;margin-top:2px;font-size:13.5px;font-weight:650;color:#fff;line-height:1.5}
+.tstate .ts-ok{margin:10px 0 0;font-size:14px;color:#fff;font-weight:650}
+.tstate .ts-next{display:flex;align-items:center;gap:4px;width:100%;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);color:#dbe4f7;font-size:13.5px;text-align:left}
+.tstate .ts-next b{color:#fff}
+.tstate .ts-next span{margin-right:auto}
+.tstate .ts-next svg{width:18px;height:18px;flex:none}
+
 </style>
 </head>
 <body>
@@ -1751,7 +1769,7 @@ html[lang="en"] .trend .m b{word-break:normal}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.11.29.6';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.11.29.7';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -5141,6 +5159,11 @@ const EN = {
   "トレーニング日": "Training days",
   "鍛えた部位": "Muscles trained",
   "直近#日にできたこと": "What you did in the last # days",
+  "今日の状態": "Today's condition",
+  "休養したい": "Needs rest",
+  "全身しっかり回復しています": "Your whole body is well recovered",
+  "今日のおすすめ：<b>*</b>": "Today's pick: <b>*</b>",
+  "今日の状態とおすすめ（横にフリックで切り替え）": "Today's condition and pick (swipe to switch)",
   "帯は目安（週#〜#セット）": "Band = guideline (#–# sets/week)"
 };
 /* 種目の一言説明（英語）：exDesc() が英語のときに使う */
@@ -8199,6 +8222,19 @@ function menuMuscles(m) {
   return { fills, primary: [...set] };
 }
 /* 初心者で、まだ記録が3回未満のうちは、マシン中心の「はじめての全身」を勧める（最初のメニューを1つにそろえる） */
+/* 今日の状態：回復度から、休養したい・回復中・回復済みの筋肉を人体図と名前で */
+function todayStateCard(rec) {
+  const mf = mapFills('rec'); const agg = mf.agg;
+  const grp = { 2: [], 1: [], 0: [] };
+  for (const k of MUSCLE_KEYS) { if (!agg.last[k]) continue; grp[recoveryLevel(agg.fatigue[k])].push(MUSCLES[k].replace(/（.*?）/g, '')); }
+  for (const n of [...grp[2]]) { grp[1] = grp[1].filter((x) => x !== n); grp[0] = grp[0].filter((x) => x !== n); }
+  for (const n of [...grp[1]]) grp[0] = grp[0].filter((x) => x !== n);
+  const row = (lv, label, col) => grp[lv].length ? `<div class="ts-row"><span class="ts-h"><i style="background:${col}"></i>${label}</span><span class="ts-m">${[...new Set(grp[lv])].map(esc).join('・')}</span></div>` : '';
+  return `<div class="card reco tstate"><div class="reco-top"><div class="reco-body">${bodySvg(mf.fills, { labels: false })}</div><div style="flex:1;min-width:0"><div class="reco-kicker">今日の状態</div>
+    ${row(2, '休養したい', '#ef4444')}${row(1, '回復中', '#f59e0b')}${row(0, '回復済み', '#22c55e')}
+    ${!grp[2].length && !grp[1].length ? '<p class="ts-ok">全身しっかり回復しています</p>' : ''}</div></div>
+    <button type="button" class="ts-next" data-a="recoNext"><span>今日のおすすめ：<b>${esc(rec.m.name)}</b></span>${ICON.chevR}</button></div>`;
+}
 function begFirst() { return lv() === 'beginner' && DB.sessions.filter((s) => !isDemoSes(s)).length < 3; }
 function recommendMenu() {
   if (begFirst()) {
@@ -8304,10 +8340,13 @@ function renderTrain() {
     const glowFills = {}; for (const k of Object.keys(rec.mm.fills)) glowFills[k] = rec.mm.fills[k].length > 7 ? '#ffb54799' : '#ffb547';
     for (const k of rec.mm.primary) glowFills[k] = '#ff7a3d';
     const first = !UI.scanned && DB.ui.onboarded; if (first) UI.scanned = true;
-    h += `<div class="card reco${first ? ' intro' : ''}"><i class="hud${first ? ' scan' : ''}" aria-hidden="true"></i><div class="reco-top"><div class="reco-body">${bodySvg(glowFills, { labels: false, glow: true })}</div><div style="flex:1;min-width:0"><div class="reco-kicker"><i class="live" aria-hidden="true"></i>今日のおすすめ</div>
+    const recoCard = `<div class="card reco${first ? ' intro' : ''}"><i class="hud${first ? ' scan' : ''}" aria-hidden="true"></i><div class="reco-top"><div class="reco-body">${bodySvg(glowFills, { labels: false, glow: true })}</div><div style="flex:1;min-width:0"><div class="reco-kicker"><i class="live" aria-hidden="true"></i>今日のおすすめ</div>
       <div class="reco-name">${esc(rec.m.name)}</div><div class="reco-why">${reason}</div>
       ${rec.mm.primary.length ? `<div class="reco-tags">${[...new Set(rec.mm.primary.map((k) => MUSCLES[k].replace(/（.*?）/g, '')))].slice(0, 4).map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}</div></div>
       <button type="button" class="btn btn-primary btn-block btn-lg" style="margin-top:12px" ${rec.beg && rec.m.id === '__beg' ? 'data-a="begStart"' : `data-a="startMenu" data-id="${esc(rec.m.id)}"`}>${ICON.play}このメニューで開始</button></div>`;
+    // 今日の状態（消耗している筋肉・回復済みの筋肉）を1枚目に、おすすめを2枚目に。横にフリックで切り替え
+    const stateCard = IDX().sessions.length ? todayStateCard(rec) : '';
+    h += stateCard ? `<div class="reco-car"><div class="reco-track" aria-label="今日の状態とおすすめ（横にフリックで切り替え）">${stateCard}${recoCard}</div><div class="reco-dots" aria-hidden="true"><i class="on"></i><i></i></div></div>` : recoCard;
   }
   h += prStrip();
   if (!UI.reorder) h += quickStart();
@@ -8377,6 +8416,7 @@ function deleteMenu(m) {
   undoToast(`「${m.name}」を削除しました（記録は残ります）`, () => { if (DB.menus.some((x) => x.id === m.id)) return; DB.menus.splice(Math.min(i, DB.menus.length), 0, m); touch(); refreshAll(); });
 }
 Object.assign(ACT, {
+  recoNext: (el) => { const t = el.closest('.reco-car').querySelector('.reco-track'); t.scrollTo({ left: t.scrollWidth, behavior: 'smooth' }); },
   begStart: () => startWorkout(BEGINNER_MENU, 'はじめての全身（マシン中心）', null),
   begHide: () => { DB.ui.begHide = true; save(); renderTab(); toast('設定の「経験レベル」からいつでも戻せます'); },
   glossary: () => openGlossary(),
@@ -8493,6 +8533,13 @@ document.addEventListener('touchend', (e) => {
   if (swipeX == null) return; const dx = e.changedTouches[0].clientX - swipeX; swipeX = null;
   if (Math.abs(dx) > 60) ACT.calMove({ dataset: { d: dx < 0 ? '1' : '-1' } });
 }, { passive: true });
+
+/* 今日の状態／おすすめ：横にフリックしたら点の表示を合わせる */
+document.addEventListener('scroll', (e) => {
+  const t = e.target; if (!(t && t.classList && t.classList.contains('reco-track'))) return;
+  const i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+  t.parentElement.querySelectorAll('.reco-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+}, true);
 
 /* =====================================================================
    3. 分析
