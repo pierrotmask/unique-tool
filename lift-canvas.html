@@ -1722,6 +1722,12 @@ html[lang="en"] .wo-nav button span{word-break:normal;overflow-wrap:anywhere}
 .exc-tags.exc-row:has(.plan-add) .ic{display:inline-flex}
 @media (max-width:370px){.exc-tags.exc-row:has(.plan-add)>button{padding:2px 6px}.exc-tags.exc-row:has(.plan-add){gap:3px}.exc-tags .plan-add span{display:none}}
 
+/* 種目ごとの推移：種目名は切らずに折り返す。切り替えが多いので見出しは折り返してよい */
+.trend .m b{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}
+html[lang="en"] .trend .m b{word-break:normal}
+.trends>.card-h{flex-wrap:wrap;row-gap:6px}
+.trend .spark{width:36%}
+
 </style>
 </head>
 <body>
@@ -1745,7 +1751,7 @@ html[lang="en"] .wo-nav button span{word-break:normal;overflow-wrap:anywhere}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.11.29.5';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.11.29.6';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -8186,16 +8192,6 @@ function backupStale() {
 /* =====================================================================
    1. トレーニング
    ===================================================================== */
-function weekStreaks() {
-  const weeks = new Set(IDX().sessions.map((s) => weekStart(s.date)));
-  const sorted = [...weeks].sort();
-  let longest = 0, run = 0, prev = null;
-  for (const w of sorted) { run = prev && daysBetween(prev, w) === 7 ? run + 1 : 1; longest = Math.max(longest, run); prev = w; }
-  let cur = 0; let w = weekStart(ymd());
-  if (!weeks.has(w)) w = addDays(w, -7);
-  while (weeks.has(w)) { cur++; w = addDays(w, -7); }
-  return { longest, cur, total: IDX().sessions.length };
-}
 function menuMuscles(m) {
   const fills = {}; const set = new Set();
   for (const id of m.exerciseIds) { const e = getEx(id); if (e.missing) continue; for (const k of e.sub) if (!fills[k]) fills[k] = partColor(e.part) + '66'; }
@@ -8429,8 +8425,6 @@ function renderCal() {
   }
   h += `</div><div class="legend">${dataCats().map((c) => `<span><i class="pdot" style="background:${partColor(c)}"></i>${PART_SHORT[c]}</span>`).join('')}</div>
     <div class="stat4"><div><b>${mDays}<small>日</small></b><span>${mo}月の日数</span></div><div><b>${mSets}</b><span>セット</span></div><div><b>${fmtBig(mVol)}<small>kg</small></b><span>総負荷量</span></div><div><b>${mDur ? durHtml(mDur) : '-'}</b><span>合計時間</span></div></div></div>`;
-  const sk = weekStreaks();
-  h += `<button type="button" class="card tap streak-row" data-a="openStreak"><span class="sr-i">${ICON.layers}</span><span class="m"><b>積み重ね</b><span><b class="num">${sk.total}</b>回 ・ 連続<b class="num">${sk.cur}</b>週（最長${sk.longest}週）</span></span>${ICON.chevR}</button>`;
   const sel = UI.calSel; const ses = byDate.get(sel) || [];
   h += `<section class="sec"><div class="sec-h"><h2>${fmtDateLong(sel)}</h2>${sel <= ymd() ? `<button type="button" class="link" data-a="calAdd">${ICON.plus}記録を追加</button>` : ''}</div>`;
   if (!ses.length) h += `<div class="card empty"><p>${sel > ymd() ? '未来の日付です' : 'この日の記録はありません'}</p></div>`;
@@ -8551,13 +8545,14 @@ function prEvents() {
   }
   return out.sort((a, b) => (a.date < b.date ? 1 : -1));
 }
-function trendRows(limit) {
+/* mode：'e1rm'＝推定1RM、'w'＝実際に挙げた最高重量（自重・時間の種目はどちらでも回数・秒） */
+function trendRows(limit, mode = 'e1rm') {
   const from = addDays(ymd(), -90);
   const list = [...IDX().byEx.entries()].map(([id, recs]) => ({ id, recs, recent: recs.filter((r) => r.date >= from).length, last: recs[0].date }))
     .sort((a, b) => b.recent - a.recent || (a.last < b.last ? 1 : -1));
   return list.slice(0, limit).map(({ id, recs }) => {
     const ex = getEx(id); const key = mainMetricOf(ex, recs);
-    const series = dailySeries(id).map((p) => ({ ...p, y: key === 'e1rm' ? round1(p.stats.e1rm) : p.stats.maxR }));
+    const series = dailySeries(id).map((p) => ({ ...p, y: key === 'e1rm' ? (mode === 'w' ? p.stats.maxW : round1(p.stats.e1rm)) : p.stats.maxR }));
     const recent = series.slice(-16);
     // 比べるのは「4週間の中の最高」どうし：軽い日を1回入れただけで大きく下がったように見えないように
     const best4 = (from, to) => { const v = series.filter((p) => p.date >= from && p.date <= to).map((p) => p.y); return v.length ? Math.max(...v) : null; };
@@ -8568,12 +8563,12 @@ function trendRows(limit) {
     let best = -Infinity; const prIdx = [];
     series.forEach((p, i) => { if (p.y > best) { if (i > 0) prIdx.push(i); best = p.y; } });
     const offset = series.length - recent.length;
-    return { ex, key, cur, base: base3.y, recent, prIdx: prIdx.filter((i) => i >= offset).map((i) => i - offset), unit: key === 'e1rm' ? 'kg' : key === 'time' ? '秒' : '回' };
+    return { ex, key, mode, cur, base: base3.y, recent, prIdx: prIdx.filter((i) => i >= offset).map((i) => i - offset), unit: key === 'e1rm' ? 'kg' : key === 'time' ? '秒' : '回' };
   });
 }
 function trendRowHtml(t) {
-  return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${esc(t.ex.name)}</b><div class="v">${fmtNum(t.cur)}<small>${t.unit}</small></div>
-    <div class="d">3か月前から ${deltaHtml(t.cur, t.base, t.unit)} <span class="faint">${t.key === 'e1rm' ? '推定1RM' : t.key === 'time' ? '最長' : '最多回数'}・4週の最高どうし</span></div></div><div class="spark">${sparkSvg(t.recent.map((p) => p.y), { pr: t.prIdx, color: partColor(t.ex.part) })}</div></button>`;
+  return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtNum(t.cur)}<small>${t.unit}</small></div>
+    <div class="d">3か月前から ${deltaHtml(t.cur, t.base, t.unit)} <span class="faint">${t.key === 'e1rm' ? (t.mode === 'w' ? '最高重量' : '推定1RM') : t.key === 'time' ? '最長' : '最多回数'}</span></div></div><div class="spark">${sparkSvg(t.recent.map((p) => p.y), { pr: t.prIdx, color: partColor(t.ex.part) })}</div></button>`;
 }
 /* 分析画面のまとまりを開閉できるようにする（開閉はこの端末に覚える） */
 function foldOpen(k, def) { const f = (DB.ui && DB.ui.anaFold) || {}; return k in f ? !!f[k] : def; }
@@ -8620,11 +8615,11 @@ function renderReview() {
     ${!isVol ? `<div class="legend">${dataCats().map((c) => `<span><i class="pdot" style="background:${partColor(c)}"></i>${PART_SHORT[c]}</span>`).join('')}</div>` : ''}</section>`;
   // 1RM推移
   h += '\u0001trends\u0001';
-  const tr = trendRows(4);
-  const trV = UI.trMode === 'vol';
-  h += `${foldSec('trends', 'trends', '種目ごとの推移', true)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV}">1RM</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>${trV ? tr.map((t) => {
+  const trV = UI.trMode === 'vol', trW = UI.trMode === 'w';
+  const tr = trendRows(4, trW ? 'w' : 'e1rm');
+  h += `${foldSec('trends', 'trends', '種目ごとの推移', true)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV && !trW}">1RM</button><button type="button" data-a="trMode" data-v="w" aria-pressed="${trW}">重量</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>${trV ? tr.map((t) => {
     const ws = weeklyExVol(t.ex.id, 12); const cur = ws[ws.length - 1], prev = ws[ws.length - 2];
-    return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${esc(t.ex.name)}</b><div class="v">${fmtBig(cur)}<small>kg</small><span class="d">今週 ・ 先週 ${fmtBig(prev)}kg</span></div></div><div class="spark">${sparkSvg(ws, { bars: true, color: partColor(t.ex.part) })}</div></button>`;
+    return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtBig(cur)}<small>kg</small><span class="d">今週 ・ 先週 ${fmtBig(prev)}kg</span></div></div><div class="spark">${sparkSvg(ws, { bars: true, color: partColor(t.ex.part) })}</div></button>`;
   }).join('') : tr.map(trendRowHtml).join('')}
     <button type="button" class="btn btn-ghost btn-block btn-sm" data-a="openTrends">すべての種目（${IDX().byEx.size}）${ICON.chevR}</button></section>`;
   // 自己ベスト
@@ -8648,54 +8643,11 @@ function weeklyExVol(exId, weeks) {
   for (const r of exRecords(exId)) { const k = weeks - 1 - Math.round(daysBetween(weekStart(r.date), thisW) / 7); if (k >= 0 && k < weeks) out[k] += setsStats(work(r), ex).vol; }
   return out;
 }
-function streakGrid(weeks, mode, compact) {
-  const today = ymd(); const byDate = IDX().byDate;
-  const sun = addDays(today, -parseYmd(today).getDay());
-  let h = `<div class="streak" style="${compact ? 'grid-template-columns:repeat(7,1fr)' : ''}">${compact ? '' : '<div></div>'}${(isEn() ? WEEK_EN.map((w) => w.slice(0, 2)) : WEEK).map((w) => `<div class="wd">${w}</div>`).join('')}`;
-  let maxSets = 1;
-  for (const ses of byDate.values()) maxSets = Math.max(maxSets, ses.reduce((a, s) => a + s.sets, 0));
-  let lastMonth = null;
-  for (let wi = 0; wi < weeks; wi++) {
-    const ws = addDays(sun, -7 * wi);
-    if (!compact) { const m = parseYmd(ws).getMonth() + 1; h += `<div class="mo">${m !== lastMonth ? m + '月' : ''}</div>`; lastMonth = m; }
-    for (let k = 0; k < 7; k++) {
-      const d = addDays(ws, k); const ses = byDate.get(d) || [];
-      const fut = d > today;
-      let style = '';
-      if (ses.length) {
-        if (mode === 'parts') {
-          const parts = [...new Set(ses.flatMap((s) => s.parts))].filter((p) => CATEGORIES.includes(p));
-          const n = parts.length || 1;
-          style = `background:linear-gradient(180deg,${parts.map((p, i) => `${partColor(p)} ${i / n * 100}% ${(i + 1) / n * 100}%`).join(',')})`;
-        } else {
-          const sets = ses.reduce((a, s) => a + s.sets, 0); const lv = Math.ceil(sets / maxSets * 4);
-          style = `background:color-mix(in srgb,var(--accent) ${25 + lv * 18}%,transparent)`;
-        }
-      }
-      h += `<div class="c ${ses.length ? 'on' : ''} ${fut ? 'fut' : ''}" style="${style}" title="${d}">${parseYmd(d).getDate()}</div>`;
-    }
-  }
-  return h + '</div>';
-}
-function openStreak() {
-  const st = { mode: 'parts', weeks: 26 };
-  const p = openPage({
-    title: '積み重ね', state: st,
-    render: () => {
-      const s = weekStreaks(); let sets = 0, vol = 0;
-      for (const x of IDX().sessions) { sets += x.sets; vol += x.vol; }
-      return `<div class="card"><div class="big2"><div><b>${s.total}<small>回</small></b><span>トレーニング回数</span></div><div><b>${s.longest}<small>週</small></b><span>最長の連続（週）</span></div>
-        <div><b>${s.cur}<small>週</small></b><span>現在の連続</span></div><div><b>${fmtBig(sets)}</b><span>累計セット ・ ${fmtBig(vol / 1000)}トン</span></div></div>
-        <div class="seg pill"><button type="button" data-a="m" data-v="sets" aria-pressed="${st.mode === 'sets'}">セット数</button><button type="button" data-a="m" data-v="parts" aria-pressed="${st.mode === 'parts'}">部位</button></div>
-        ${st.mode === 'parts' ? `<div class="legend">${dataCats().map((c) => `<span><i class="pdot" style="background:${partColor(c)}"></i>${PART_SHORT[c]}</span>`).join('')}</div>` : ''}</div>
-        <div class="card">${streakGrid(st.weeks, st.mode, false)}</div>
-        <button type="button" class="btn btn-ghost btn-block" data-a="more">さらに前を表示</button>`;
-    },
-    actions: { m: (el) => { st.mode = el.dataset.v; p.render(); }, more: () => { st.weeks += 26; p.render(); } }
-  });
-}
 function openTrends() {
-  openPage({ title: '推定1RM・記録の推移', render: () => `<div class="card">${trendRows(999).map(trendRowHtml).join('')}</div>` });
+  const st = { mode: UI.trMode === 'w' ? 'w' : 'e1rm' };
+  const p = openPage({ title: '種目ごとの推移', state: st,
+    render: () => `<div class="seg pill" style="margin-bottom:10px"><button type="button" data-a="m" data-v="e1rm" aria-pressed="${st.mode === 'e1rm'}">推定1RM</button><button type="button" data-a="m" data-v="w" aria-pressed="${st.mode === 'w'}">最高重量</button></div><div class="card">${trendRows(999, st.mode).map(trendRowHtml).join('')}</div>`,
+    actions: { m: (el) => { st.mode = el.dataset.v; p.render(); } } });
 }
 function openBody() {
   const p = openPage({
@@ -8793,7 +8745,6 @@ Object.assign(ACT, {
   wkChart: (el) => { DB.ui.wkChart = el.dataset.v; save(); renderTab(); },
   trMode: (el) => { UI.trMode = el.dataset.v; renderTab(); },
   prMore: () => { UI.prMore = !UI.prMore; renderTab(); },
-  openStreak: () => openStreak(),
   openTrends: () => openTrends(),
   openBody: () => openBody(),
   openWl: () => openWl()
