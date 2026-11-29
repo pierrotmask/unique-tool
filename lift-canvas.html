@@ -1703,9 +1703,9 @@ html[data-theme="dark"] .done-btn{background:#1a2438}
 
 /* ---- 人体図：ネオンの縁取り・光彩・床のホログラムをやめ、解剖図調の落ち着いた塗りに ----
    体は同系色の面、筋肉は細い溝（背景色の線）で区切り、鍛えた部位だけ色を差す */
-html[data-theme="dark"]{--bd-skin:#232c3e;--bd-edge:#2c374c;--bd-idle:#313d55;--bd-sep:#161e2e}
+html[data-theme="dark"]{--bd-skin:#283247;--bd-edge:#6b7b9c;--bd-idle:#36435d;--bd-sep:#1a2335}
 html:not([data-theme="dark"]){--bd-skin:#e6eaf1;--bd-edge:#d3d9e3;--bd-idle:#cfd6e1;--bd-sep:#f5f7fa}
-.bodysvg .bd-sil,.bodysvg .bd-head{stroke-width:1.2}
+.bodysvg .bd-sil,.bodysvg .bd-head{stroke-width:1.5}
 .bodysvg .bd-m{stroke-width:1.5;filter:none}
 .bodysvg.mini .bd-sil,.bodysvg.mini .bd-head{stroke-width:1.6}
 .bodysvg.mini .bd-m{stroke-width:2.2}
@@ -1713,7 +1713,7 @@ html:not([data-theme="dark"]){--bd-skin:#e6eaf1;--bd-edge:#d3d9e3;--bd-idle:#cfd
 .stage{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 10%,var(--surface-2)) 0%,var(--surface-2) 70%);box-shadow:none;padding:14px 6px 10px}
 .stage::before,.stage::after,.reco-body::before,.reco-body::after{display:none}
 .stage .bodysvg,.reco-body .bodysvg{filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:none}
-.reco .bodysvg{--bd-skin:#26365c;--bd-edge:#2e4170;--bd-idle:#334878;--bd-sep:#152241}
+.reco .bodysvg{--bd-skin:#2a3b63;--bd-edge:#7d95cc;--bd-idle:#364c7e;--bd-sep:#17264a}
 .bodysvg .bd-sil,.bodysvg .bd-head{stroke:var(--bd-edge)}
 .bodysvg .bd-vol{stroke:none}
 html[lang="en"] .wo-nav button span{word-break:normal;overflow-wrap:anywhere}
@@ -1745,7 +1745,7 @@ html[lang="en"] .wo-nav button span{word-break:normal;overflow-wrap:anywhere}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.11.29.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.11.29.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -8578,20 +8578,23 @@ function renderReview() {
   }
   if (hasDemo()) h += `<div class="banner"><div class="m"><b>サンプル記録を表示中</b></div><button type="button" class="btn btn-sm" data-a="demoRemove">サンプルを削除</button></div>`;
   h += `<div class="fold-bar"><button type="button" class="link" data-a="foldAll" data-v="1">すべて開く</button><button type="button" class="link" data-a="foldAll" data-v="0">すべて閉じる</button></div>`;
-  h += analysisHtml();
-  const wk = weeklyAgg(12); const tw = wk[wk.length - 1], lw = wk[wk.length - 2];
+  const report = analysisHtml();
+  const wk = weeklyAgg(12);
+  h += '\u0001week\u0001'; const tw = wk[wk.length - 1], lw = wk[wk.length - 2];
   h += `${foldSec('week', 'wk-card', '今週の状況', true)}<span class="tiny faint">先週比</span></div><div class="stat4">
     <div><b>${tw.days.size}<small>日</small></b><span>日数</span>${deltaHtml(tw.days.size, lw.days.size, '日')}</div>
     <div><b>${tw.sets}</b><span>セット</span>${deltaHtml(tw.sets, lw.sets)}</div>
     <div><b>${fmtBig(tw.vol)}<small>kg</small></b><span>総負荷量</span>${deltaHtml(tw.vol, lw.vol, 'kg', true)}</div>
     <div><b>${tw.dur ? durHtml(tw.dur) : '-'}</b><span>時間</span>${tw.dur || lw.dur ? deltaHtml(Math.round(tw.dur / 60000), Math.round(lw.dur / 60000), '分') : ''}</div></div></section>`;
   // 筋肉マップ
+  h += '\u0001map\u0001';
   const mode = DB.ui.mapMode; const mf = mapFills(mode);
-  h += `${foldSec('map', 'sec', '筋肉マップ', false)}<button type="button" class="icon-btn" data-a="mapHelp" aria-label="説明" style="width:36px;height:36px">${ICON.info}</button></div>
+  h += `${foldSec('map', 'sec', '筋肉マップ', true)}<button type="button" class="icon-btn" data-a="mapHelp" aria-label="説明" style="width:36px;height:36px">${ICON.info}</button></div>
     <div class="seg pill">${[['sets', 'セット数'], ['last', '最後に鍛えた日'], ['rec', '回復状態']].map(([k, l]) => `<button type="button" data-a="mapMode" data-v="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
     <div class="mmap stage" style="margin-top:10px">${bodySvg(mf.fills, { tap: true, glow: true, sel: UI.mapSel, aria: '筋肉マップ（タップで詳細）' })}</div>
     <div class="heat-legend">${mf.legend}</div>${muscleInfo(UI.mapSel, mf.agg)}</section>`;
   // 週ごとのセット数
+  h += '\u0001wk\u0001';
   const isVol = DB.ui.wkChart === 'vol';
   const vals = wk.map((w) => (isVol ? w.vol : w.sets));
   const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -8602,23 +8605,29 @@ function renderReview() {
       : { type: 'bar', stacked: true, labels: wk.map((w) => { const d = parseYmd(w.week); return `${d.getMonth() + 1}/${d.getDate()}`; }), datasets: dataCats().map((c) => ({ label: c, data: wk.map((w) => w.parts[c]), color: partColor(c) })), unit: 'セット', avg: round1(avg), aria: '週ごとのセット数' }, 'sm')}
     ${!isVol ? `<div class="legend">${dataCats().map((c) => `<span><i class="pdot" style="background:${partColor(c)}"></i>${PART_SHORT[c]}</span>`).join('')}</div>` : ''}</section>`;
   // 1RM推移
+  h += '\u0001trends\u0001';
   const tr = trendRows(4);
   const trV = UI.trMode === 'vol';
-  h += `${foldSec('trends', 'trends', '種目ごとの推移', false)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV}">1RM</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>${trV ? tr.map((t) => {
+  h += `${foldSec('trends', 'trends', '種目ごとの推移', true)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV}">1RM</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>${trV ? tr.map((t) => {
     const ws = weeklyExVol(t.ex.id, 12); const cur = ws[ws.length - 1], prev = ws[ws.length - 2];
     return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${esc(t.ex.name)}</b><div class="v">${fmtBig(cur)}<small>kg</small><span class="d">今週 ・ 先週 ${fmtBig(prev)}kg</span></div></div><div class="spark">${sparkSvg(ws, { bars: true, color: partColor(t.ex.part) })}</div></button>`;
   }).join('') : tr.map(trendRowHtml).join('')}
     <button type="button" class="btn btn-ghost btn-block btn-sm" data-a="openTrends">すべての種目（${IDX().byEx.size}）${ICON.chevR}</button></section>`;
   // 自己ベスト
+  h += '\u0001pr\u0001';
   const prAll = prEvents().slice(0, 10); const prs = UI.prMore ? prAll : prAll.slice(0, 3);
-  h += `${foldSec('pr', '', `${ICON.trophy} 自己ベスト更新`, false)}</div>${prs.length ? prs.map((p) => `<button type="button" class="pr-row" data-a="exDetail" data-id="${esc(p.ex.id)}"><span class="pr-m"><b>${esc(p.ex.name)}</b><span>${fmtDate(p.date)} ・ ${p.top ? `推定1RM ${fmtNum(p.v)}kg ${deltaHtml(p.v, p.prev)}` : p.key === 'time' ? '最長' : '最多回数'}</span></span><span class="pr-v">${p.top ? `<b class="num">${fmtNum(p.top.w)}<small>kg</small>×${p.top.r}<small>回</small></b><em class="faint">実際に挙げた重さ</em>` : `<b class="num">${fmtNum(p.v)}<small>${p.key === 'time' ? '秒' : '回'}</small></b>${deltaHtml(p.v, p.prev)}`}</span></button>`).join('') : '<p class="empty-mini">記録を重ねると、自己ベストの更新がここに並びます。</p>'}
+  h += `${foldSec('pr', '', `${ICON.trophy} 自己ベスト更新`, true)}</div>${prs.length ? prs.map((p) => `<button type="button" class="pr-row" data-a="exDetail" data-id="${esc(p.ex.id)}"><span class="pr-m"><b>${esc(p.ex.name)}</b><span>${fmtDate(p.date)} ・ ${p.top ? `推定1RM ${fmtNum(p.v)}kg ${deltaHtml(p.v, p.prev)}` : p.key === 'time' ? '最長' : '最多回数'}</span></span><span class="pr-v">${p.top ? `<b class="num">${fmtNum(p.top.w)}<small>kg</small>×${p.top.r}<small>回</small></b><em class="faint">実際に挙げた重さ</em>` : `<b class="num">${fmtNum(p.v)}<small>${p.key === 'time' ? '秒' : '回'}</small></b>${deltaHtml(p.v, p.prev)}`}</span></button>`).join('') : '<p class="empty-mini">記録を重ねると、自己ベストの更新がここに並びます。</p>'}
     ${prAll.length > 3 ? `<button type="button" class="btn btn-ghost btn-block btn-sm" data-a="prMore">${UI.prMore ? '閉じる' : `もっと見る（${prAll.length - 3}）`}</button>` : ''}</section>`;
-  // WL分析
+  // WL分析（体重は Sinclair 係数に使うので、WL がオンのときだけ並べる）
+  h += '\u0001tiles\u0001';
   const bl = DB.bodylog;
-  h += `<div class="tiles">${wlOn() ? wlCard() : ''}<button type="button" class="card tap tile" data-a="openBody"><span class="tl-h">${ICON.body}体重${ICON.chevR}</span>${bl.length
+  if (wlOn()) h += `<div class="tiles">${wlCard()}<button type="button" class="card tap tile" data-a="openBody"><span class="tl-h">${ICON.body}体重${ICON.chevR}</span>${bl.length
     ? `<b class="num">${fmtNum(bl[bl.length - 1].kg)}<small>kg</small></b><span class="tl-d">${bl.length > 1 ? `前回から ${deltaHtml(bl[bl.length - 1].kg, bl[bl.length - 2].kg, 'kg')}` : fmtDate(bl[bl.length - 1].date)}</span><span class="spark">${sparkSvg(bl.slice(-20).map((b) => b.kg))}</span>`
     : '<span class="tl-d">記録すると推移がわかります</span>'}</button></div>`;
-  return h;
+  // 並び順：筋肉マップ・種目ごとの推移・自己ベストを上に、分析レポートは最後
+  const parts = {}; let head = '';
+  h.split('\u0001').forEach((x, k, a) => { if (k === 0) head = x; else if (k % 2 === 1) parts[x] = a[k + 1] || ''; });
+  return head + ['map', 'trends', 'pr', 'week', 'wk', 'tiles'].map((k) => parts[k] || '').join('') + report;
 }
 function weeklyExVol(exId, weeks) {
   const thisW = weekStart(ymd()); const out = new Array(weeks).fill(0); const ex = getEx(exId);
@@ -8965,7 +8974,7 @@ function anaWinsHtml(a) {
 function analysisHtml() {
   const a = anaCompute(); if (!a) return '';
   const g = goalOf(); const ins = anaInsights(a); const band = ANA_BAND[g];
-  let h = `${foldSec('ana', 'ana', `${ICON.info} 分析レポート`, true)}<span class="card-h-r"><button type="button" class="icon-btn ai-btn" data-a="aiPrompt" aria-label="AIに相談する文章を作る（迷ったとき用）" title="AIに相談"><span>AI</span></button><button type="button" class="btn btn-ghost btn-sm" data-a="anaRefs">根拠と研究</button></span></div>
+  let h = `${foldSec('ana', 'ana', `${ICON.info} 分析レポート`, false)}<span class="card-h-r"><button type="button" class="icon-btn ai-btn" data-a="aiPrompt" aria-label="AIに相談する文章を作る（迷ったとき用）" title="AIに相談"><span>AI</span></button><button type="button" class="btn btn-ghost btn-sm" data-a="anaRefs">根拠と研究</button></span></div>
     <div class="field" style="margin:0 0 8px"><span class="lbl">目的</span><div class="seg pill mini">${Object.entries(GOALS).map(([k, v]) => `<button type="button" data-a="anaGoal" data-v="${k}" aria-pressed="${g === k}">${v.label}</button>`).join('')}</div>
       <details class="lv-more goal-cmp"><summary>目的で何が変わる？${ICON.chevD}</summary><p class="goal-desc">${GOALS[g].desc}</p>${goalCompareHtml(g)}</details></div>
     ${anaWinsHtml(a)}
