@@ -1559,6 +1559,169 @@ button.plan-line>svg:last-child{width:13px;height:13px;flex:none;opacity:.7}
 .lang-card .card-h h3{display:flex;align-items:center;gap:6px}
 .lang-card .card-h h3 svg{width:18px;height:18px}
 
+/* =====================================================================
+   仕上げのレイヤー「静かなネイティブ調」（2026.11.29）
+   - 前のレイヤー（ホログラム・枠線・光彩）を、面の明度差と余白だけで整理する
+   - 強い色（青の塗り）は1画面1つの主役ボタンだけ。ほかは淡い面＋色文字
+   - 色の意味（青＝操作／緑＝完了／黄＝自己ベスト）は維持
+   ===================================================================== */
+
+/* ---- 背景：格子とにじみを消して落ち着いた単色寄りに ---- */
+body::before{display:none}
+body{background:var(--bg)}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#0b1120 0,#070b14 420px)}
+.page,.overlay{background:var(--bg)}
+
+/* ---- 面：上辺の光・外枠の線をやめ、明度差だけで区切る ---- */
+.card,.list,.kpi,.stat-tile,.exc{box-shadow:none;border:0}
+html[data-theme="dark"] .card,html[data-theme="dark"] .list,html[data-theme="dark"] .kpi,html[data-theme="dark"] .stat-tile,html[data-theme="dark"] .exc{background:#121a2a}
+html:not([data-theme="dark"]) .card,html:not([data-theme="dark"]) .list,html:not([data-theme="dark"]) .exc{box-shadow:0 1px 2px rgba(15,35,80,.06)}
+
+/* ---- ボタン：立体の影をやめて平らな面に ---- */
+.btn{box-shadow:none;background:var(--surface-2)}
+.btn:active:not(:disabled){transform:scale(.98);box-shadow:none;filter:brightness(.95)}
+.btn-ghost{background:transparent}
+.btn-line{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn-primary,.fab{background:#2f6bff;box-shadow:none}
+.btn-primary:active:not(:disabled),.fab:active{box-shadow:none}
+.fab{box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+/* メニュー一覧の「開始」は控えめ（主役はおすすめの「このメニューで開始」） */
+.btn-start,.menu-card .btn-start{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.btn-start:active{transform:scale(.97);box-shadow:none}
+
+/* ---- ホーム：おすすめカードの四隅の飾り・走査線を消す ---- */
+.hud{display:none}
+.reco{background:linear-gradient(160deg,#1b2b52 0%,#111a30 60%,#0d1424 100%);box-shadow:none;border-radius:20px}
+.reco::before,.reco::after{display:none}
+.reco .reco-kicker{color:#9db8ff;letter-spacing:.02em}
+.reco .reco-kicker .live{display:none}
+.reco-tags span{box-shadow:none;background:rgba(255,255,255,.08);color:#dbe4f7}
+.reco .btn-primary{background:#3b78ff}
+
+/* 最近の自己ベスト：横スクロールのカードをやめ、縦の行で名前を切らない */
+.pr-strip.pr-list{display:flex;flex-direction:column;gap:0;overflow:visible;padding:0;margin:0;border-radius:16px;background:var(--surface-solid)}
+html[data-theme="dark"] .pr-strip.pr-list{background:#121a2a}
+.pr-list .pr-chip{display:flex;flex-direction:row;align-items:center;gap:12px;min-width:0;max-width:none;width:100%;padding:12px 14px;border-radius:0;background:transparent;box-shadow:none}
+.pr-list .pr-chip+.pr-chip{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.pr-list .pr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr-list .pr-chip .pr-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:14px;font-weight:750;color:var(--text);line-height:1.35}
+.pr-list .pr-chip .pr-e{font-size:11.5px;color:var(--text-3)}
+.pr-list .pr-chip .pr-d{font-size:inherit;color:var(--text-3)}
+html[data-theme="dark"] .pr-list .pr-chip .pr-d{color:var(--text-3)}
+.pr-list .pr-chip b,.pr-list .pr-chip b.wr{flex:none;font-size:20px;color:var(--gold);text-shadow:none;white-space:nowrap}
+html[data-theme="dark"] .pr-list .pr-chip b{color:#ffd166}
+
+/* ---- 記録中：ヘッダーの「終了」は控えめ、主役は下の「トレーニングを終了」 ---- */
+.wo-finish{background:var(--accent-soft);color:var(--accent);box-shadow:none;font-weight:800}
+.wo-finish:active{filter:brightness(.92)}
+
+/* 種目カード：中の枠を消して面と余白で */
+.exc{border-radius:20px;margin-bottom:12px}
+.exc-h{padding:14px 4px 4px 14px;gap:8px}
+.exc-h .nm>button{font-size:18px;font-weight:850;line-height:1.3;text-wrap:balance;word-break:normal;line-break:strict}
+.exc-h .nm.long>button{font-size:15px}
+@media (max-width:370px){.exc-h .nm>button{font-size:16.5px}.exc-h .nm.long>button{font-size:15px}}
+.exc-h .icon-btn{width:40px;height:40px;color:var(--text-3)}
+.exc-h .memo-tg svg{width:19px;height:19px}
+.exc-h .memo-tg{position:relative}
+.exc-h .memo-tg.has{color:var(--accent)}
+.exc-h .memo-tg.has::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface-solid)}
+.exc-h .memo-tg[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+
+/* 目標・休憩・RPE・1RM：色の札をやめ、静かな文字の並びに */
+.exc-tags.exc-row{margin:0 12px 10px;gap:4px}
+.exc-tags.exc-row>button{background:transparent;color:var(--text-2);font-weight:650;font-size:12px;padding:2px 7px;min-height:26px;border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line-2) 55%,transparent)}
+.exc-tags.exc-row>button .lb{color:var(--text-3);font-weight:600}
+.exc-tags.exc-row .rpe-tg[aria-checked="false"]{background:transparent;color:var(--text-3)}
+.exc-tags.exc-row .rpe-tg[aria-checked="true"]{color:var(--accent)}
+.exc-tags .plan-add{display:inline-flex;width:auto;margin:0;min-height:26px;border:0;border-radius:999px;padding:2px 9px;gap:4px;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);box-shadow:none}
+.exc-tags .plan-add svg{width:13px;height:13px}
+
+/* 前回・次の目安・計画の行：枠なしの淡い面 */
+.recent2>summary,.sugg1,.plan-line{border:0}
+.sugg1 button{border:0;background:color-mix(in srgb,var(--ok-2) 14%,transparent)}
+.sugg1 button.rec,.sugg1 button.pri{background:var(--ok-btn);color:#fff}
+
+/* 初めての種目の目安：1行にまとめる */
+.rel-guess{display:flex;align-items:center;gap:10px;margin:2px 14px 8px;padding:8px 8px 8px 12px;border:0;border-radius:12px;background:var(--surface-2)}
+.rel-guess p{flex:1;min-width:0;margin:0;font-size:12px;line-height:1.45;color:var(--text-3)}
+.rel-guess p>b:first-child{display:block;font-size:12.5px;color:var(--text-2);margin:0}
+.rel-guess p>span{display:block;overflow-wrap:anywhere}
+.rel-guess button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:750;white-space:nowrap}
+.rel-guess button b{font-size:14px;margin-right:2px}
+.beg-hint{margin:2px 14px 8px;font-size:12.5px;color:var(--text-3)}
+
+/* セット表：入力欄の枠を消し、明度差だけ */
+.cell{border:0;box-shadow:none;background:var(--surface-2)}
+html[data-theme="dark"] .cell{background:#1a2438}
+.cell.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.done-btn{box-shadow:none;border:0;background:var(--surface-2)}
+html[data-theme="dark"] .done-btn{background:#1a2438}
+.set-r.done{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.set-r.done .done-btn{background:var(--ok-btn);color:#fff}
+
+/* セット追加・ウォームアップ：控えめな文字ボタン */
+.add-set{padding:6px 12px 12px}
+.add-set .btn{background:transparent;box-shadow:none;color:var(--accent);font-weight:750;min-height:40px}
+.add-set .btn-soft{background:var(--accent-soft)}
+.add-set .wu-btn{color:var(--text-2)}
+.add-set .wu-btn[aria-pressed="true"]{color:var(--danger);border:0}
+.exc-memo{margin:0 14px 14px}
+.exc-memo textarea{border:0;background:var(--surface-2)}
+
+/* 関連・代替種目のシート */
+.rel-list .rel-i{padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.rel-list .rel-i:last-child{border-bottom:0}
+
+/* ---- 分析：できたことを先に ---- */
+.ana-wins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.ana-wins>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 10%,var(--surface-2))}
+.ana-wins b{font-size:24px;font-weight:800;line-height:1.1;color:var(--head)}
+.ana-wins span{font-size:11.5px;font-weight:650;color:var(--text-2);white-space:nowrap}
+@media (max-width:370px){.ana-wins b{font-size:21px}.ana-wins span{font-size:11px}}
+.ins{border:0;background:var(--surface-2)}
+.ins-sub{margin:10px 2px 2px;font-size:12px;font-weight:750;color:var(--text-3)}
+.ins-warn .dot,.ins-info .dot{background:var(--text-3)}
+.ins-warn .m b,.ins-info .m b{font-weight:700;color:var(--text)}
+.ins:not(.ins-good) .ev{display:none}
+.ins:not(.ins-good)[open] .ev{display:inline-block}
+
+/* ---- 設定：見出しの札の線を消す ---- */
+.set-sec{box-shadow:none}
+
+/* 種目名は単語の切れ目（<wbr>）でだけ折り返す。入りきらない1語は最後の手段として途中で折る */
+.exc-h .nm-t,.wo-nav button span{word-break:keep-all;overflow-wrap:anywhere}
+.exc-h .nm>button{align-items:center}
+/* 改善の提案は、閉じているときは見出しだけ（押すと説明と根拠） */
+.ins:not(.ins-good):not([open]) .m>span{display:none}
+.ins:not(.ins-good)>summary{padding:9px 0}
+
+/* 選択中のチップ・切り替え：塗りの青をやめ、淡い面＋色文字（主役ボタンと区別する） */
+.chip[aria-pressed="true"],.seg.pill button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)}
+.chip{box-shadow:none}
+.seg button[aria-pressed="true"]{box-shadow:none}
+
+/* ---- 人体図：ネオンの縁取り・光彩・床のホログラムをやめ、解剖図調の落ち着いた塗りに ----
+   体は同系色の面、筋肉は細い溝（背景色の線）で区切り、鍛えた部位だけ色を差す */
+html[data-theme="dark"]{--bd-skin:#232c3e;--bd-edge:#2c374c;--bd-idle:#313d55;--bd-sep:#161e2e}
+html:not([data-theme="dark"]){--bd-skin:#e6eaf1;--bd-edge:#d3d9e3;--bd-idle:#cfd6e1;--bd-sep:#f5f7fa}
+.bodysvg .bd-sil,.bodysvg .bd-head{stroke-width:1.2}
+.bodysvg .bd-m{stroke-width:1.5;filter:none}
+.bodysvg.mini .bd-sil,.bodysvg.mini .bd-head{stroke-width:1.6}
+.bodysvg.mini .bd-m{stroke-width:2.2}
+.bodysvg .bd-m.on{stroke:var(--bd-sep)}
+.stage{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 10%,var(--surface-2)) 0%,var(--surface-2) 70%);box-shadow:none;padding:14px 6px 10px}
+.stage::before,.stage::after,.reco-body::before,.reco-body::after{display:none}
+.stage .bodysvg,.reco-body .bodysvg{filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:none}
+.reco .bodysvg{--bd-skin:#26365c;--bd-edge:#2e4170;--bd-idle:#334878;--bd-sep:#152241}
+.bodysvg .bd-sil,.bodysvg .bd-head{stroke:var(--bd-edge)}
+.bodysvg .bd-vol{stroke:none}
+html[lang="en"] .wo-nav button span{word-break:normal;overflow-wrap:anywhere}
+/* 札が5つ並ぶとき（上級・RPE ON）は「目標」「休憩」の文字を省いて1行に収める */
+.exc-tags.exc-row:has(.plan-add) .lb{display:none}
+.exc-tags.exc-row:has(.plan-add) .ic{display:inline-flex}
+@media (max-width:370px){.exc-tags.exc-row:has(.plan-add)>button{padding:2px 6px}.exc-tags.exc-row:has(.plan-add){gap:3px}.exc-tags .plan-add span{display:none}}
+
 </style>
 </head>
 <body>
@@ -1582,7 +1745,7 @@ button.plan-line>svg:last-child{width:13px;height:13px;flex:none;opacity:.7}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.11.28.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.11.29.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -4949,6 +5112,30 @@ const EN = {
   "*日分・*セット*": "* days · * sets*",
   "日分・*セット*": "days · * sets*",
   "月#%": "#% per month",
+  // 2026.11.29 見た目の整理
+  "メモあり（開く・閉じる）": "Has a note (open/close)",
+  "メモを書く": "Write a note",
+  "初めての目安": "Starting estimate",
+  "*の推定1RM #kg（*）から": "From * est. 1RM #kg (*)",
+  "*の推定1RM #kgから": "From * est. 1RM #kg",
+  "<b>*</b>を入れる": "Fill in <b>*</b>",
+  "#kg×#回を入れる（あと3回できるくらいの重さ）": "Fill in #kg×# reps (about 3 reps in reserve)",
+  "🔰 軽めの重さで、あと2〜3回できるくらいから": "🔰 Start light, with 2–3 reps in reserve",
+  "関連・代替種目（#）": "Related & alternative exercises (#)",
+  "関連・代替種目": "Related & alternative exercises",
+  "種目名・筋肉で検索": "Search by name or muscle",
+  "種目名で検索": "Search by name",
+  "推定1RM #kg（+#）・<span>*</span>": "Est. 1RM #kg (+#) · <span>*</span>",
+  "+#・<span>*</span>": "+# · <span>*</span>",
+  "ほかの端末とも同期": "Also syncs with your other devices",
+  "一度保存すると、以降は自動": "Save once, then it's automatic",
+  "準備中です。今は「ファイルで保存」をお使いください。": "Coming soon. For now, use “Save to a file”.",
+  "ファイルで保存": "Save to a file",
+  "次に試すなら": "Ideas to try next",
+  "トレーニング日": "Training days",
+  "鍛えた部位": "Muscles trained",
+  "直近#日にできたこと": "What you did in the last # days",
+  "帯は目安（週#〜#セット）": "Band = guideline (#–# sets/week)"
 };
 /* 種目の一言説明（英語）：exDesc() が英語のときに使う */
 const EX_DESC_EN = {
@@ -5401,6 +5588,7 @@ function bodyDefs() {
   for (const k of Object.keys(BODY_BACK.m)) h += g('bdB-' + k, BODY_BACK.m[k]);
   h += `<clipPath id="bd-clip"><path d="${BODY_OUTLINE}"/><path d="${BODY_OUTLINE}" transform="matrix(-1,0,0,1,200,0)"/><ellipse cx="100" cy="34" rx="20" ry="26"/><rect x="83" y="54" width="34" height="20"/></clipPath>
     <linearGradient id="bd-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+    <radialGradient id="bd-vol" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient>
     <filter id="bd-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${h}</defs></svg>`;
 }
@@ -5413,6 +5601,8 @@ function bodySvg(fills = {}, opts = {}) {
         const f = fills[k];
         h += `<use href="#${pre}-${k}" data-m="${k}" class="bd-m${f ? ' on' : ''}${opts.sel === k ? ' sel' : ''}"${f ? ` style="fill:${f}"` : ''}${f && opts.glow ? ' filter="url(#bd-glow)"' : ''}/>`;
       }
+      // 立体感：色を差した筋肉にだけ、光と陰のグラデーションを重ねる（押す操作の邪魔をしない）
+      if (!opts.mini) for (const k of Object.keys(def.m)) if (fills[k]) h += `<use href="#${pre}-${k}" class="bd-vol" fill="url(#bd-vol)" pointer-events="none"/>`;
       return mirror ? `<g transform="matrix(-1,0,0,1,200,0)">${h}</g>` : h;
     };
     const head = '<ellipse cx="100" cy="34" rx="20" ry="26" class="bd-head"/><path d="M89,55 C89,63 87,69 83,73 L117,73 C113,69 111,63 111,55 Z" class="bd-head"/>';
@@ -6749,7 +6939,7 @@ function renderWorkout() {
 <div class="wo-dock-row"><nav class="wo-nav" id="woNav" aria-label="種目へ移動">${ses.exerciseIds.map((id, i) => {
     const r = recs[i]; const total = r.sets.length, done = r.sets.filter((s) => s.done).length;
     const cls = total && done === total ? 'done' : i === curIdx ? 'cur' : '';
-    return `<button type="button" class="${cls}" data-a="woJump" data-i="${i}">${cls === 'done' ? ICON.check : ''}<small class="num">${done}/${total}${cls === 'done' ? '' : 'セット'}</small><span>${esc(getEx(id).name)}</span></button>`;
+    return `<button type="button" class="${cls}" data-a="woJump" data-i="${i}">${cls === 'done' ? ICON.check : ''}<small class="num">${done}/${total}${cls === 'done' ? '' : 'セット'}</small><span>${nameWbr(getEx(id).name)}</span></button>`;
   }).join('')}</nav><div class="wo-pin"><button type="button" class="add" data-a="woAddEx" aria-label="種目を追加">${ICON.plus}<span>種目</span></button><button type="button" class="qa-open" data-a="qaOpen" aria-label="音声で追加（押すと録音が始まります）">${ICON.mic}<span>音声</span></button></div></div>
   <div class="restbar" id="restbar" hidden></div></div>`;
   const navX = $('#woNav') ? $('#woNav').scrollLeft : null;
@@ -6779,6 +6969,23 @@ function ssGroups(ses) {
   for (const id of ses.exerciseIds) { const g = ses.supersets && ses.supersets[id]; if (g && !(g in map)) map[g] = String.fromCharCode(65 + (n++ % 26)); }
   return map;
 }
+/* 種目名に「単語の切れ目」だけ改行できる印（<wbr>）を入れる。カタカナの途中で折り返さないように（CSS は word-break:keep-all） */
+const NAME_WORDS = ('ダンベル バーベル ケトルベル ケーブル マシン スミス インクライン デクライン ルーマニアン デッドリフト スクワット ブルガリアン フロント バック オーバーヘッド ' +
+  'プレス ベンチ ショルダー レッグ カール エクステンション レイズ サイド リア フライ ロウ プル ダウン ラット チンニング ディップス プッシュアップ クリーン ジャーク スナッチ ' +
+  'ハング パワー ブロック トライセプス ハンマー プリーチャー コンセントレーション ヒップ スラスト グルート ブリッジ カーフ シーテッド スタンディング ライイング ワイド ナロー ' +
+  'グリップ リバース シングル アーム ワンハンド クロス オーバー ペック アブ クランチ プランク ツイスト ランジ ウォーキング ステップ ボックス ジャンプ グッドモーニング ' +
+  'シュラッグ アップライト アーノルド ミリタリー ベントオーバー スティッフ スモウ ゴブレット ハック ペンデュラム ベルト フェイス ローイング チェスト ドラッグ ゼルチャー ' +
+  'ポーズ バランス ジャック ホールド キャリー ファーマーズ ニーリング').split(' ').sort((a, b) => b.length - a.length);
+function nameWbr(name) {
+  if (isEn() || name.length < 8) return esc(name);
+  let out = '', i = 0, prevWord = false;
+  while (i < name.length) {
+    const w = NAME_WORDS.find((x) => name.startsWith(x, i));
+    if (w) { if (prevWord || (out && !/[・＆\s]$/.test(name.slice(0, i)))) out += '<wbr>'; out += esc(w); i += w.length; prevWord = true; }
+    else { const c = name[i]; out += esc(c); i++; prevWord = false; if (/[・＆\s]/.test(c)) out += '<wbr>'; }
+  }
+  return out;
+}
 function exCard(ses, i, rec, groups) {
   const exId = ses.exerciseIds[i];
   const ex = getEx(exId);
@@ -6793,11 +7000,13 @@ function exCard(ses, i, rec, groups) {
   let allMaxW = 0, allMaxR = 0;
   for (const r of prevs) { const st = setsStats(work(r), ex); allMaxW = Math.max(allMaxW, st.maxW); allMaxR = Math.max(allMaxR, st.maxR); }
   const g = ses.supersets && ses.supersets[exId];
+  const memoOpen = !!(UI.memoOpen && UI.memoOpen[exId]);
   let h = `<section class="exc ${g ? 'ss' : ''}" id="exc-${i}" aria-label="${esc(ex.name)}">`;
   if (g) h += `<div class="ss-tag" style="padding-top:10px">${ICON.link} スーパーセット ${groups[g]}</div>`;
-  h += `<div class="exc-h">${exIcon(ex)}<div class="nm"><button type="button" data-a="exDetail" data-id="${esc(exId)}">${esc(ex.name)}${ICON.chevR}</button></div>
+  h += `<div class="exc-h">${exIcon(ex)}<div class="nm${ex.name.length > 13 ? ' long' : ''}"><button type="button" data-a="exDetail" data-id="${esc(exId)}"><span class="nm-t">${nameWbr(ex.name)}</span>${ICON.chevR}</button></div>
+    <button type="button" class="icon-btn memo-tg${rec.memo ? ' has' : ''}" data-a="exMemoTg" data-i="${i}" aria-pressed="${memoOpen}" aria-label="${rec.memo ? 'メモあり（開く・閉じる）' : 'メモを書く'}">${ICON.note}</button>
     <button type="button" class="icon-btn" data-a="exMore" data-i="${i}" aria-label="${esc(ex.name)}の操作">${ICON.more}</button></div>
-    <div class="exc-tags exc-row${lv() === 'advanced' && !bw && exSummary(exId) && exSummary(exId).bestE1 ? ' n4' : ''}"><button type="button" data-a="${pl ? 'exPlanEdit' : 'exTarget'}" data-i="${i}" aria-label="目標 ${target}${unit}${pl ? '（計画）' : ''}"><span class="lb">目標 </span>${target}${unit}</button><button type="button" data-a="exRest" data-i="${i}" aria-label="休憩 ${fmtSec(restOf(ex))}"><span class="lb">休憩 </span><span class="ic">${ICON.timer}</span>${fmtSec(restOf(ex))}</button>${timed ? '' : `<button type="button" class="rpe-tg" role="switch" data-a="exRpe" data-i="${i}" aria-checked="${rpeOnFor(exId)}" aria-label="RPE（きつさ）の入力欄を${rpeOnFor(exId) ? '隠す' : '出す'}"><span>RPE</span><i class="tg" aria-hidden="true"></i></button>`}${lv() === 'advanced' && !bw && exSummary(exId) && exSummary(exId).bestE1 ? `<button type="button" data-a="exPct" data-i="${i}">${ICON.percent}${ex.part === '全身・WL' ? `最高 ${fmtNum(exSummary(exId).maxW)}` : `1RM ${fmtNum(round1(exSummary(exId).bestE1))}`}kg</button>` : ''}</div>`;
+    <div class="exc-tags exc-row${lv() === 'advanced' && !bw && exSummary(exId) && exSummary(exId).bestE1 ? ' n4' : ''}"><button type="button" data-a="${pl ? 'exPlanEdit' : 'exTarget'}" data-i="${i}" aria-label="目標 ${target}${unit}${pl ? '（計画）' : ''}"><span class="lb">目標 </span>${target}${unit}</button><button type="button" data-a="exRest" data-i="${i}" aria-label="休憩 ${fmtSec(restOf(ex))}"><span class="lb">休憩 </span><span class="ic">${ICON.timer}</span>${fmtSec(restOf(ex))}</button>${timed ? '' : `<button type="button" class="rpe-tg" role="switch" data-a="exRpe" data-i="${i}" aria-checked="${rpeOnFor(exId)}" aria-label="RPE（きつさ）の入力欄を${rpeOnFor(exId) ? '隠す' : '出す'}"><span>RPE</span><i class="tg" aria-hidden="true"></i></button>`}${lv() === 'advanced' && !bw && exSummary(exId) && exSummary(exId).bestE1 ? `<button type="button" data-a="exPct" data-i="${i}">${ICON.percent}${ex.part === '全身・WL' ? `最高 ${fmtNum(exSummary(exId).maxW)}` : `1RM ${fmtNum(round1(exSummary(exId).bestE1))}`}kg</button>` : ''}${!pl && !timed && !bw && rpeOnFor(exId) ? `<button type="button" class="plan-add" data-a="exPlanEdit" data-i="${i}" aria-label="MAXからRPEで重さを決める">${ICON.calc || ICON.edit}<span>計画</span></button>` : ''}</div>`;
   // 参考目安：①前回の通常セットが全て目標回数に到達 → +kg/+回　②RPE ON で前回までにRPE付きの記録あり → 今日の推奨重量
   // 計画がある種目は、計画の行が目安（「次の目安」は出さない：目安が食い違わないように）
   const reach = !pl && prevWork.length && prevWork.every((s) => s.r >= target);
@@ -6811,7 +7020,6 @@ function exCard(ses, i, rec, groups) {
       ${reach ? (timed ? `<button type="button" data-a="sugApply" data-i="${i}" data-m="r">+5秒</button>` : `<button type="button" class="${nx === 'over' ? 'warn' : ''}" data-a="sugApply" data-i="${i}" data-m="w">${bw ? '加重' : ''}${stepTxt}</button><button type="button" class="${nx === 'over' ? 'pri' : ''}" data-a="sugApply" data-i="${i}" data-m="r">+1回</button>`) : ''}<span class="why">${rec1 ? `1RM ${fmtNum(round1(rec1.one))}から` : nx === 'over' ? `${stepTxt}は限界を超える目安。まず+1回` : nx ? `${stepTxt}でRPE${fmtNum(nx)}前後` : '前回 全セット目標達成'}</span></div>`;
   }
   if (pl && !timed && !bw) { const mx = planMax(exId, pl); h += `<button type="button" class="plan-line" data-a="exPlanEdit" data-i="${i}" aria-label="計画を変える（MAXからRPEで重さ）">${ICON.calc || ''}<span>計画 <b class="num">${fmtNum(planWeight(ex, mx, pl.r, pl.rpe))}kg×${pl.r}</b> @${fmtNum(pl.rpe)}</span><span class="why">${esc(planMaxNote(exId, pl))}</span>${ICON.edit || ''}</button>`; }
-  else if (!timed && !bw && rpeOnFor(exId)) h += `<button type="button" class="plan-add" data-a="exPlanEdit" data-i="${i}">${ICON.calc || ''}MAXからRPEで重さを決める</button>`;
   if (prevs.length) {
     const ro = !!(UI.recOpen && UI.recOpen[exId]);
     h += `<details class="recent2" data-ex="${esc(exId)}"${ro ? ' open' : ''}><summary><span class="d">前回 ${fmtDate(prevs[0].date)}</span><span class="v">${esc(fmtSets(doneSets(prevs[0]), ex))}</span>${prevs[0].memo ? '<span class="mi" aria-label="メモあり">📝</span>' : ''}<span class="ch">${ICON.chevD}</span></summary>
@@ -6819,10 +7027,10 @@ function exCard(ses, i, rec, groups) {
       <div class="recent-act"><button type="button" class="btn btn-soft" data-a="copyPrev" data-i="${i}">${ICON.copy}前回をコピー</button><button type="button" class="btn" data-a="exHistory" data-id="${esc(exId)}">${ICON.chart}推移</button></div></details>`;
   } else {
     const rg = !bw ? relGuess(exId) : null; const rgW = rg ? planWeight(ex, rg.one, target, 7) : 0;
-    if (rgW > 0) h += `<div class="rel-guess" role="note"><p><b>近い種目からの目安</b>${esc(getEx(rg.srcId).name)}の推定1RM ${fmtNum(rg.srcMax)}kg${rg.old ? `（${fmtDate(rg.date)}・古い記録）` : ''}から換算すると、この種目は約<b class="num">${fmtNum(rg.one)}kg</b>（控えめに見積もり）。</p>
-      <button type="button" data-a="relApply" data-i="${i}" data-w="${rgW}" data-r="${target}">${fmtNum(rgW)}kg×${target}回 を入れる</button><span class="why">あと3回できる（RPE7）くらいの重さ。1セット目が軽すぎ・重すぎなら調整を</span></div>`;
-    h += lv() === 'beginner' ? `<p class="empty-mini beg-hint" style="margin:4px 12px 10px">🔰 初めての種目です。まずは<b>軽めの重さ</b>で、正しいフォームで余裕をもって${bw ? 'できる回数' : '10〜12回できる重さ'}を探しましょう。きつさは「あと2〜3回できる」くらいが目安です。</p>`
-      : rgW > 0 ? '' : `<p class="empty-mini" style="margin:4px 12px 10px">この種目は初めての記録です。がんばりましょう！</p>`;
+    if (rgW > 0) h += `<div class="rel-guess" role="note"><p><b>初めての目安</b><span>${esc(getEx(rg.srcId).name)}の推定1RM ${fmtNum(rg.srcMax)}kg${rg.old ? `（${fmtDate(rg.date)}）` : ''}から</span></p>
+      <button type="button" data-a="relApply" data-i="${i}" data-w="${rgW}" data-r="${target}" aria-label="${fmtNum(rgW)}kg×${target}回を入れる（あと3回できるくらいの重さ）"><b class="num">${fmtNum(rgW)}kg×${target}</b>を入れる</button></div>`;
+    h += lv() === 'beginner' ? `<p class="empty-mini beg-hint">🔰 軽めの重さで、あと2〜3回できるくらいから</p>`
+      : rgW > 0 ? '' : '';
   }
   // セット表
   const rpeOn = !timed && rpeOnFor(exId);
@@ -6867,16 +7075,17 @@ function exCard(ses, i, rec, groups) {
     }
   }
   const wuOn = rec.sets.some((s) => s.t === 'w' && !s.done);
-  h += `<div class="add-set"><button type="button" class="btn btn-soft" data-a="addSet" data-i="${i}">${ICON.plus}セットを追加</button><button type="button" class="btn wu-btn" data-a="warmup" data-i="${i}" aria-pressed="${wuOn}" aria-label="${wuOn ? 'ウォームアップを外す' : 'ウォームアップを追加'}">${wuOn ? `${ICON.close}ウォームアップ` : 'W ウォームアップ'}</button></div>`;
-  h += `<div class="exc-memo"><textarea class="input" data-in="recMemo" data-i="${i}" rows="1" maxlength="500" placeholder="メモ（フォーム・体調など）">${esc(rec.memo)}</textarea></div>`;
-  const rel = relatedOf(ex);
-  if (rel.length) {
-    h += `<details class="rel"><summary>${ICON.swap} 関連・代替種目候補（${rel.length}）</summary>${rel.map((id) => {
-      const rx = getEx(id); const sm = exSummary(id); const inS = ses.exerciseIds.includes(id);
-      return `<div class="rel-i"><div class="m"><b>${esc(rx.name)}</b><span>${sm ? `最終 ${fmtDate(sm.last)} ・ 最高 ${fmtNum(sm.maxW)}kg` : '未実施'}</span></div>${inS ? '<span class="badge">追加済み</span>' : `<button type="button" class="btn" data-a="relSwap" data-i="${i}" data-id="${esc(id)}">入替</button><button type="button" class="btn" data-a="relAdd" data-i="${i}" data-id="${esc(id)}">追加</button>`}</div>`;
-    }).join('')}</details>`;
-  }
+  h += `<div class="add-set"><button type="button" class="btn btn-soft" data-a="addSet" data-i="${i}">${ICON.plus}セットを追加</button><button type="button" class="btn wu-btn" data-a="warmup" data-i="${i}" aria-pressed="${wuOn}" aria-label="${wuOn ? 'ウォームアップを外す' : 'ウォームアップを追加'}">${wuOn ? `${ICON.close}ウォームアップを外す` : `${ICON.plus}ウォームアップ`}</button></div>`;
+  if (memoOpen) h += `<div class="exc-memo"><textarea class="input" data-in="recMemo" data-i="${i}" rows="1" maxlength="500" placeholder="メモ（フォーム・体調など）">${esc(rec.memo)}</textarea></div>`;
   return h + `</section>`;
+}
+/* 関連・代替種目（︙から開く） */
+function openRelated(i) {
+  const ses = woSes(); const ex = getEx(ses.exerciseIds[i]); const rel = relatedOf(ex);
+  openSheet({ title: '関連・代替種目', render: () => `<div class="rel-list">${rel.map((id) => {
+    const rx = getEx(id); const sm = exSummary(id); const inS = woSes().exerciseIds.includes(id);
+    return `<div class="rel-i"><div class="m"><b>${esc(rx.name)}</b><span>${sm ? `最終 ${fmtDate(sm.last)} ・ 最高 ${fmtNum(sm.maxW)}kg` : '未実施'}</span></div>${inS ? '<span class="badge">追加済み</span>' : `<button type="button" class="btn" data-a="relSwap" data-i="${i}" data-id="${esc(id)}">入替</button><button type="button" class="btn" data-a="relAdd" data-i="${i}" data-id="${esc(id)}">追加</button>`}</div>`;
+  }).join('')}</div>`, actions: { relSwap: (el, e, s) => { s.close(); ACT.relSwap(el); }, relAdd: (el, e, s) => { s.close(); ACT.relAdd(el); } } });
 }
 function phOf(i, j) { const el = $(`[data-ph="${i}-${j}"]`); return el ? { w: parseNum(el.dataset.w), r: parseNum(el.dataset.r) } : { w: null, r: null }; }
 
@@ -7522,6 +7731,7 @@ Object.assign(ACT, {
     const c = await choiceSheet({ title: ex.name, choices: [
       { key: 'detail', label: '種目の詳細・成長グラフ' },
       { key: 'video', label: 'フォームを動画で見る（YouTube）' },
+      ...(relatedOf(ex).length ? [{ key: 'rel', label: `関連・代替種目（${relatedOf(ex).length}）` }] : []),
       { key: 'warm', label: 'ウォームアップを自動作成' },
       ...(ex.equipment !== '自重' && !isTimed(ex) ? [{ key: 'rpew', label: 'MAXからRPEで重量を入力' }, { key: 'pct', label: '1RMの%で重量を入力' }, { key: 'rm', label: 'RM計算（重量と回数から推定1RM）' }] : []),
       ...(g ? [{ key: 'unss', label: 'スーパーセットを解除' }] : nextId ? [{ key: 'ss', label: `次の種目（${getEx(nextId).name}）とスーパーセットにする` }] : []),
@@ -7533,6 +7743,7 @@ Object.assign(ACT, {
     if (c === 'detail') openExerciseDetail(exId);
     else if (c === 'video') window.open(formVideoUrl(ex), '_blank', 'noopener');
     else if (c === 'warm') warmupFor(i);
+    else if (c === 'rel') openRelated(i);
     else if (c === 'pct') openPercent(i);
     else if (c === 'rpew') rpewFor(i);
     else if (c === 'rm') ACT.rmCalc({ dataset: { id: exId } });
@@ -7553,6 +7764,7 @@ Object.assign(ACT, {
       });
     }
   },
+  exMemoTg: (el) => { const i = Number(el.dataset.i); const id = woSes().exerciseIds[i]; UI.memoOpen = UI.memoOpen || {}; UI.memoOpen[id] = !UI.memoOpen[id]; renderWorkout(); if (UI.memoOpen[id]) setTimeout(() => { const t = $(`#exc-${i} .exc-memo textarea`); if (t) t.focus(); }, 30); },
   relSwap: (el) => swapEx(Number(el.dataset.i), el.dataset.id),
   relAdd: (el) => { const ses = woSes(); const i = Number(el.dataset.i); ses.exerciseIds.splice(i + 1, 0, el.dataset.id); ensureRec(ses, el.dataset.id); touch(); renderWorkout(); setTimeout(() => scrollToEx(i + 1), 80); toast(`「${getEx(el.dataset.id).name}」を追加しました`); },
   exHistory: (el) => openExerciseDetail(el.dataset.id),
@@ -8007,7 +8219,7 @@ function prStrip() {
   for (const x of list) { if (seen.has(x.ex.id)) continue; seen.add(x.ex.id); top.push(x); if (top.length >= 6) break; }
   if (!top.length) return '';
   return `<section class="sec"><div class="sec-h"><h2>${ICON.trophy || ICON.bolt} 最近の自己ベスト</h2><button type="button" class="link" data-a="tab" data-tab="review">すべて見る</button></div>
-    <div class="pr-strip">${top.map((x) => `<button type="button" class="pr-chip" data-a="exDetail" data-id="${esc(x.ex.id)}"><span class="pr-n">${esc(x.ex.name)}</span>${x.top ? `<b class="num wr">${fmtNum(x.top.w)}<small>kg</small>×${x.top.r}<small>回</small></b><span class="pr-e">推定1RM ${fmtNum(x.v)}kg（+${fmtNum(round1(x.v - x.prev))}）</span><span class="pr-d">${fmtRelDay(x.date)}</span>` : `<b class="num">${fmtNum(x.v)}<small>${unitOf(x.ex)}</small></b><span class="pr-d">+${fmtNum(round1(x.v - x.prev))} ・ ${fmtRelDay(x.date)}</span>`}</button>`).join('')}</div></section>`;
+    <div class="pr-strip pr-list">${top.slice(0, 4).map((x) => `<button type="button" class="pr-chip" data-a="exDetail" data-id="${esc(x.ex.id)}"><span class="pr-m"><span class="pr-n">${esc(x.ex.name)}</span>${x.top ? `<span class="pr-e">推定1RM ${fmtNum(x.v)}kg（+${fmtNum(round1(x.v - x.prev))}）・<span class="pr-d">${fmtRelDay(x.date)}</span></span></span><b class="num wr">${fmtNum(x.top.w)}<small>kg</small>×${x.top.r}<small>回</small></b>` : `<span class="pr-e">+${fmtNum(round1(x.v - x.prev))}・<span class="pr-d">${fmtRelDay(x.date)}</span></span></span><b class="num">${fmtNum(x.v)}<small>${unitOf(x.ex)}</small></b>`}</button>`).join('')}</div></section>`;
 }
 /* メニューを使わない開始方法（メニュー一覧の上に置く） */
 function quickStart() {
@@ -8015,7 +8227,7 @@ function quickStart() {
   return `<section class="sec quick-sec"><div class="quick">
     ${lastSes && !DB.active ? `<button type="button" class="card repeat tap" data-a="repeatLast"><span class="rp-i">${ICON.copy}</span><span class="m"><b>前回と同じ内容でもう一度</b><span class="small muted">${esc(lastSes.name)}（${fmtRelDay(lastSes.date)}）・${lastSes.recs.length}種目</span></span>${ICON.chevR}</button>` : ''}
     <button type="button" class="btn" data-a="startPick">${ICON.search}種目を選んで開始</button><button type="button" class="btn" data-a="startEmpty">${ICON.plus}空で開始</button>
-    ${hasRealData() ? '' : `<button type="button" class="btn btn-ghost btn-sm btn-block imp-cta" data-a="importWizard">${ICON.upload}これまでの記録を取り込む（他のアプリ・Excel・メモ）</button>`}</div>
+    ${hasRealData() ? '' : `<button type="button" class="btn btn-ghost btn-sm btn-block imp-cta" data-a="importWizard">${ICON.upload}これまでの記録を取り込む</button>`}</div>
 </section>`;
 }
 /* 初心者向けの案内（設定で「はじめて・初心者」のときだけ） */
@@ -8085,8 +8297,7 @@ function renderTrain() {
     h += `<div class="card reco${first ? ' intro' : ''}"><i class="hud${first ? ' scan' : ''}" aria-hidden="true"></i><div class="reco-top"><div class="reco-body">${bodySvg(glowFills, { labels: false, glow: true })}</div><div style="flex:1;min-width:0"><div class="reco-kicker"><i class="live" aria-hidden="true"></i>今日のおすすめ</div>
       <div class="reco-name">${esc(rec.m.name)}</div><div class="reco-why">${reason}</div>
       ${rec.mm.primary.length ? `<div class="reco-tags">${[...new Set(rec.mm.primary.map((k) => MUSCLES[k].replace(/（.*?）/g, '')))].slice(0, 4).map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}</div></div>
-      <button type="button" class="btn btn-primary btn-block btn-lg" style="margin-top:12px" ${rec.beg && rec.m.id === '__beg' ? 'data-a="begStart"' : `data-a="startMenu" data-id="${esc(rec.m.id)}"`}>${ICON.play}このメニューで開始</button>
-      <p class="reco-note">${rec.beg ? '記録が3回たまるまでは、このメニューをおすすめします' : '回復の目安と前回からの日数で選んでいます'}</p></div>`;
+      <button type="button" class="btn btn-primary btn-block btn-lg" style="margin-top:12px" ${rec.beg && rec.m.id === '__beg' ? 'data-a="begStart"' : `data-a="startMenu" data-id="${esc(rec.m.id)}"`}>${ICON.play}このメニューで開始</button></div>`;
   }
   h += prStrip();
   if (!UI.reorder) h += quickStart();
@@ -8722,8 +8933,10 @@ function anaInsights(a) {
   if (up.length) add('good', `${up.slice(0, 2).map((x) => x.ex.name).join('・')}が伸びています`, up.slice(0, 3).map((x) => `${x.ex.name} 月${x.pct > 0 ? '+' : ''}${fmtNum(x.pct)}%`).join('、') + '（推定1RM・直近12週の傾き）', ['e1rm']);
   // バランス
   if (a.push >= 6 && a.pull >= 1 && a.push / a.pull > 1.6) add('info', '押す種目が引く種目より多め', `押す種目 週${fmtNum(round1(a.push))}セット・引く種目 週${fmtNum(round1(a.pull))}セット。背中の種目を増やすと見た目と姿勢のバランスが整います（参考）。`, []);
-  if (short) out.unshift({ st: 'info', title: `記録が${a.span}日分のため参考値です`, detail: '4週間ほど記録がたまると、評価が安定します。', refs: [] });
-  return out;
+  // できていることを先に、改善の提案はそのあとに（並び順だけ変える。判定は同じ）
+  const res = [...out.filter((x) => x.st === 'good'), ...out.filter((x) => x.st !== 'good')];
+  if (short) res.push({ st: 'info', title: `記録が${a.span}日分のため参考値です`, detail: '4週間ほど記録がたまると、評価が安定します。', refs: [] });
+  return res;
 }
 function anaRefChips(refs) { return refs.map((k) => REFS[k]).filter(Boolean).map((r) => `<li><b>${esc(r.t)}</b><span class="ev ev-${r.lv}">${EV_LABEL[r.lv]}</span><br>${esc(r.s)}<br><span class="tiny faint">${esc(r.c)}</span></li>`).join(''); }
 function anaLevelOf(refs) { const lvls = refs.map((k) => REFS[k] && REFS[k].lv).filter(Boolean); return lvls.includes('h') ? 'h' : lvls.includes('m') ? 'm' : 'r'; }
@@ -8741,20 +8954,27 @@ function goalCompareHtml(cur) {
     ${GOAL_ROWS.map(([t, ...v]) => `<tr><td>${t}</td>${v.map((x, i) => `<td class="${ks[i] === cur ? 'on' : ''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <p class="lv-note">どれを選んでも記録は同じで、変わるのは比べる目安と助言だけです。迷ったら、見た目を変えたいなら「筋肉をつける」、ベンチプレスなどの重さを伸ばしたいなら「強くなる」を選んでください。実際はどちらでも筋肉も筋力も伸びますが、重点の置き方が違います。</p>`;
 }
+/* できたこと（分析レポートのいちばん上） */
+function anaWinsHtml(a) {
+  const from = addDays(ymd(), -a.span);
+  const prN = prEvents().filter((x) => x.date >= from).length;
+  const partN = a.groups.filter((x) => x.v > 0).length;
+  const it = (v, l) => `<div><b class="num">${v}</b><span>${l}</span></div>`;
+  return `<div class="ana-wins" aria-label="直近${a.span}日にできたこと">${it(a.days, 'トレーニング日')}${it(prN, '自己ベスト')}${it(partN, '鍛えた部位')}</div>`;
+}
 function analysisHtml() {
   const a = anaCompute(); if (!a) return '';
   const g = goalOf(); const ins = anaInsights(a); const band = ANA_BAND[g];
   let h = `${foldSec('ana', 'ana', `${ICON.info} 分析レポート`, true)}<span class="card-h-r"><button type="button" class="icon-btn ai-btn" data-a="aiPrompt" aria-label="AIに相談する文章を作る（迷ったとき用）" title="AIに相談"><span>AI</span></button><button type="button" class="btn btn-ghost btn-sm" data-a="anaRefs">根拠と研究</button></span></div>
     <div class="field" style="margin:0 0 8px"><span class="lbl">目的</span><div class="seg pill mini">${Object.entries(GOALS).map(([k, v]) => `<button type="button" data-a="anaGoal" data-v="${k}" aria-pressed="${g === k}">${v.label}</button>`).join('')}</div>
-      <p class="goal-desc">${GOALS[g].desc}</p>
-      <details class="lv-more goal-cmp"><summary>目的で何が変わる？${ICON.chevD}</summary>${goalCompareHtml(g)}</details></div>
-    <p class="tiny faint" style="margin:0 0 8px">直近${a.span}日の記録を、研究で示された目安と比べています（一般的な目安で、医学的な助言ではありません）。タップで根拠を表示。</p>
-    <div class="ins-list">${ins.map((x) => { const lvl = anaLevelOf(x.refs); return `<details class="ins ins-${x.st}"><summary><i class="dot"></i><span class="m"><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></span>${x.refs.length ? `<em class="ev ev-${lvl}">${EV_LABEL[lvl]}</em>` : ''}</summary>${x.more ? `<p class="tiny" style="margin:6px 0 0">${esc(x.more)}</p>` : ''}${x.refs.length ? `<ul class="ins-refs">${anaRefChips(x.refs)}</ul>` : '<p class="tiny faint" style="margin:6px 0 0">研究による目安ではなく、記録から計算した参考情報です。</p>'}</details>`; }).join('')}</div></section>`;
+      <details class="lv-more goal-cmp"><summary>目的で何が変わる？${ICON.chevD}</summary><p class="goal-desc">${GOALS[g].desc}</p>${goalCompareHtml(g)}</details></div>
+    ${anaWinsHtml(a)}
+    <div class="ins-list">${ins.map((x, k) => { const lvl = anaLevelOf(x.refs); return `${x.st !== 'good' && (k === 0 || ins[k - 1].st === 'good') ? '<div class="ins-sub">次に試すなら</div>' : ''}<details class="ins ins-${x.st}"><summary><i class="dot"></i><span class="m"><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></span>${x.refs.length ? `<em class="ev ev-${lvl}">${EV_LABEL[lvl]}</em>` : ''}</summary>${x.more ? `<p class="tiny" style="margin:6px 0 0">${esc(x.more)}</p>` : ''}${x.refs.length ? `<ul class="ins-refs">${anaRefChips(x.refs)}</ul>` : '<p class="tiny faint" style="margin:6px 0 0">研究による目安ではなく、記録から計算した参考情報です。</p>'}</details>`; }).join('')}</div></section>`;
   // 筋肉別の量
   const mx = Math.max(band[1] + 5, ...a.groups.map((x) => x.v));
   const pos = (v) => `${Math.min(100, v / mx * 100).toFixed(1)}%`;
   h += `${foldSec('anaVol', '', '筋肉別の量（週平均）', true)}<button type="button" class="icon-btn" data-a="anaVolHelp" aria-label="説明" style="width:36px;height:36px">${ICON.info}</button></div>
-    <p class="tiny faint" style="margin:0 0 8px">直近${a.span}日・協働筋は0.5セットで計算。帯は「${GOALS[g].label}」の目安（週${band[0]}〜${band[1]}セット）</p>
+    <p class="tiny faint" style="margin:0 0 8px">帯は目安（週${band[0]}〜${band[1]}セット）</p>
     <div class="vbars">${a.groups.map((x) => { const cls = x.v < band[0] ? (x.v < band[0] / 2 ? 'lo' : 'mid') : x.v > band[1] ? 'hi' : 'ok'; return `<div class="vb"><span class="n">${esc(x.name)}</span><span class="tr"><i class="band" style="left:${pos(band[0])};width:calc(${pos(band[1])} - ${pos(band[0])})"></i><i class="bar ${cls}" style="width:${pos(x.v)}"></i></span><span class="v num">${fmtNum(x.v)}<small>・週${fmtNum(x.freq)}日</small></span></div>`; }).join('')}</div></section>`;
   // 回数帯
   if (a.lifted) {
@@ -8845,12 +9065,19 @@ function accordionHtml(list, rowFn, openSet, { act, allOpen = false, recent = []
 function toggleAcc(set, k) { if (k === '__recent') { if (set.has('!__recent')) set.delete('!__recent'); else set.add('!__recent'); } else if (set.has(k)) set.delete(k); else set.add(k); }
 function recentEx(filterFn) { return [...IDX().exStat.entries()].sort((a, b) => (a[1].last < b[1].last ? 1 : a[1].last > b[1].last ? -1 : 0)).map(([id]) => getEx(id)).filter((e) => !e.missing && filterFn(e)).slice(0, 5); }
 /* 一覧の2行目：器具と、どんな動きかの一言（1行に収め、はみ出しは…。全文は詳細に） */
+/* 記録のある種目の2行目：通称の札があるときは器具を省き、日付は曜日なしで（狭い画面でも切れないように） */
+function libMeta(e, sm) {
+  const b = commonBadge(e.id); const d = parseYmd(sm.last);
+  const dt = isEn() ? fmtDate(sm.last) : `${d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : ''}${d.getMonth() + 1}/${d.getDate()}`;
+  if (b) return `<div class="s meta-row">${b}<span>${dt}</span><span><b class="num">${fmtNum(sm.maxW)}</b>kg</span></div>`;
+  return `<div class="s meta-row"><span>${esc(e.equipment)}</span><span>最終 ${dt}</span><span>最高 <b class="num">${fmtNum(sm.maxW)}</b>kg</span></div>`;
+}
 function exDescLine(e) { const d = exDesc(e); return `<div class="s ex-desc"${d ? ` title="${esc(d)}"` : ''}>${commonBadge(e.id)}<span class="eq">${esc(e.equipment)}</span>${d ? `・${esc(d)}` : `・${esc(e.muscles.slice(0, 2).map((m) => MUSCLES[m].replace(/（.*?）/, '')).join('、'))}`}</div>`; }
 function exRow(e, attrs, extra = '') {
   const sm = exSummary(e.id);
   const fav = DB.favorites.includes(e.id);
   return `<button type="button" class="li" ${attrs}>${exIcon(e)}<div class="m"><div class="t">${fav ? `<span style="color:#f5b301">${ICON.starF}</span>` : ''}${esc(e.name)}${e.custom ? '<span class="badge custom">自分で追加</span>' : ''}${extra}</div>
-    ${sm ? `<div class="s meta-row">${commonBadge(e.id)}<span>${esc(e.equipment)}</span><span>最終 ${fmtDate(sm.last)}</span><span>最高 <b class="num">${fmtNum(sm.maxW)}</b>kg</span></div>` : exDescLine(e)}</div>${ICON.chevR}</button>`;
+    ${sm ? libMeta(e, sm) : exDescLine(e)}</div>${ICON.chevR}</button>`;
 }
 function libList() {
   const L = UI.lib;
@@ -8869,7 +9096,7 @@ function libList() {
 }
 function renderLib() {
   const L = UI.lib;
-  return topbar(`種目 <span class="small faint">${allEx().length}</span>`) + `<div class="search">${ICON.search}<input type="search" class="input" data-in="libQ" placeholder="種目名・英名・筋肉で検索（例：スナッチ、bench、もも裏）" value="${esc(L.q)}" aria-label="種目を検索"></div>
+  return topbar(`種目 <span class="small faint">${allEx().length}</span>`) + `<div class="search">${ICON.search}<input type="search" class="input" data-in="libQ" placeholder="種目名・筋肉で検索" value="${esc(L.q)}" aria-label="種目を検索"></div>
     <div class="chips" style="margin-top:10px">${libCats().map((c) => `<button type="button" class="chip" data-a="libCat" data-v="${esc(c)}" aria-pressed="${L.cat === c}">${CATEGORIES.includes(c) ? `<i class="dot" style="background:${partColor(c)}"></i>` : ''}${esc(c)}</button>`).join('')}</div>
     <div class="chips">${['', ...EQUIPMENTS].map((q) => `<button type="button" class="chip" data-a="libEquip" data-v="${q}" aria-pressed="${(L.equip || '') === q}">${q || '器具：すべて'}</button>`).join('')}</div>
     <div class="seg pill" style="margin:4px 0 6px">${[['part', '部位順'], ['recent', '最近'], ['count', 'よく使う'], ['name', '名前']].map(([k, l]) => `<button type="button" data-a="libSort" data-v="${k}" aria-pressed="${L.sort === k}">${l}</button>`).join('')}</div>
@@ -8886,7 +9113,7 @@ function pickExercises({ title = '種目を選ぶ', multi = false, exclude = [],
     const row = (e) => {
       const ex = exclude.includes(e.id); const on = st.sel.includes(e.id); const sm = exSummary(e.id);
       return `<button type="button" class="li ${on ? 'sel' : ''}" data-a="pick" data-id="${esc(e.id)}" ${ex ? 'disabled' : ''}>${multi ? `<span class="check">${ICON.check}</span>` : ''}${exIcon(e)}<div class="m"><div class="t">${esc(e.name)}${ex ? '<span class="badge">追加済み</span>' : ''}${e.custom ? '<span class="badge custom">自分</span>' : ''}</div>
-        ${sm ? `<div class="s meta-row">${commonBadge(e.id)}<span>${esc(e.equipment)}</span><span>最終 ${fmtDate(sm.last)}</span><span>最高 <b class="num">${fmtNum(sm.maxW)}</b>kg</span></div>` : exDescLine(e)}</div></button>`;
+        ${sm ? libMeta(e, sm) : exDescLine(e)}</div></button>`;
     };
     if (st.cat === '記録あり') return `<div class="list">${list.sort((a, b) => (exSummary(a.id).last < exSummary(b.id).last ? 1 : -1)).map(row).join('')}</div>`;
     const ids = new Set(list.map((e) => e.id));
@@ -8895,7 +9122,7 @@ function pickExercises({ title = '種目を選ぶ', multi = false, exclude = [],
   };
   openSheet({
     title, state: st, cls: 'sheet-pick',
-    render: () => `<div class="picker-top"><div class="search">${ICON.search}<input type="search" class="input" data-in="q" placeholder="種目名・よく言う名前で検索（例：スクワット）" value="${esc(st.q)}"></div>
+    render: () => `<div class="picker-top"><div class="search">${ICON.search}<input type="search" class="input" data-in="q" placeholder="種目名で検索" value="${esc(st.q)}"></div>
       <div class="chips" style="margin-top:8px">${cats.map((c) => `<button type="button" class="chip" data-a="cat" data-v="${esc(c)}" aria-pressed="${st.cat === c}">${esc(c)}</button>`).join('')}</div>
       <div class="chips chips-eq">${['', ...EQUIPMENTS].map((q) => `<button type="button" class="chip" data-a="eq" data-v="${q}" aria-pressed="${st.equip === q}">${q || '器具：すべて'}</button>`).join('')}</div></div>
       <div class="pk-list">${listHtml()}</div><div style="height:12px"></div><button type="button" class="btn btn-line btn-block" data-a="create">${ICON.plus}リストにない種目を新しく作る</button>`,
@@ -9503,26 +9730,30 @@ function renderSettings() {
   const stale = backupStale();
   const isFile = location.protocol === 'file:';
   let h = topbar('設定');
-  // 言語：どちらの言語の人にも見つけやすいよう、いちばん上に両方の言葉で出す（折りたたまない）
+  // 言語：両方の言葉で出す（折りたたまない。並び順は最後の order で決める）
+  h += '\u0001lang\u0001';
   h += `<div class="card lang-card" translate="no"><div class="card-h"><h3>${ICON.globe || ''}言語 / Language</h3></div><div class="seg">${[['ja', '日本語'], ['en', 'English']].map(([k, l]) => `<button type="button" data-a="setLang" data-v="${k}" aria-pressed="${LANG === k}" lang="${k}">${l}</button>`).join('')}</div></div>`;
+  h += '\u0001share\u0001';
   h += `<button type="button" class="card tap share-card" data-a="shareApp"><span class="ic">${ICON.share}</span><span class="m"><b>このアプリを人に教える</b><span>LINE・メール・QRコードで共有</span></span>${ICON.chevR}</button>`;
+  h += '\u0001guide\u0001';
   h += `${setSecHead('guide', false, `${ICON.info} 使い方ガイド`, s.tipsOff ? 'ヒントOFF' : '')}
     <div class="stack"><button type="button" class="btn btn-block" data-a="guideIntro">${ICON.info}アプリの特徴を見る</button><button type="button" class="btn btn-block" data-a="guideWelcome">${ICON.play}はじめの案内をもう一度見る</button>
     <button type="button" class="btn btn-block" data-a="guideReset">各画面のヒントをもう一度表示する</button>
     <button type="button" class="btn btn-ghost btn-block" data-a="glossary">用語の説明（RPE・1RMなど）</button></div>
     <div class="sw-row" style="margin-top:6px"><div class="t"><b>はじめて開いた画面でヒントを出す</b><span>記録画面・カレンダー・分析などの使い方を、その場で1回だけ案内します</span></div><label class="switch"><input type="checkbox" data-ch="guideTips" ${s.tipsOff ? '' : 'checked'}><span></span></label></div></details>`;
+  h += '\u0001backup\u0001';
   h += `${setSecHead('backup', false, `${ICON.cloud} バックアップ`, s.lastBackupAt ? fmtRelDay(ymd(new Date(s.lastBackupAt))) : '未実施', stale || !s.lastBackupAt)}
     <div class="banner ${stale || s.drivePending ? '' : 'info'}" style="margin-bottom:12px"><div class="m"><b>${s.lastBackupAt ? `最終バックアップ：${fmtDateTime(s.lastBackupAt)}` : 'まだバックアップしていません'}</b><br><span class="small">${s.lastBackupAt ? `方法：${esc(s.lastBackupVia)}` : ''}${s.drivePending ? ' ・ ドライブへの自動保存が未完了です' : stale && s.lastBackupAt ? ' ・ 前回のバックアップ以降に記録が増えています' : ''}</span></div></div>
     <div class="small muted" style="margin-bottom:12px">記録した日 ${days}日 ・ 記録 ${recN}件 ・ メニュー ${DB.menus.length} ・ 自分の種目 ${DB.customExercises.length}</div>
 `;
     let dh = '';
   if (cid) {
-    dh += `<div class="sw-row" style="border:0"><div class="t"><b>トレーニング終了時に自動保存</b><span>${s.lastDriveAt ? '終わるたびに自分のGoogleドライブと同期します（ほかの端末の記録も取り込みます）' : '下のボタンで一度保存（Googleにログイン）すると、以降は自動になります'}</span></div><label class="switch"><input type="checkbox" data-ch="autoDrive" ${s.autoDrive ? 'checked' : ''}><span></span></label></div>
+    dh += `<div class="sw-row" style="border:0"><div class="t"><b>トレーニング終了時に自動保存</b><span>${s.lastDriveAt ? 'ほかの端末とも同期' : '一度保存すると、以降は自動'}</span></div><label class="switch"><input type="checkbox" data-ch="autoDrive" ${s.autoDrive ? 'checked' : ''}><span></span></label></div>
       <div class="stack">${s.lastDriveAt ? `<button type="button" class="btn btn-primary btn-block" data-a="driveSyncNow">${ICON.cloud || ICON.upload}ほかの端末と今すぐ同期</button>` : ''}<button type="button" class="btn ${s.lastDriveAt ? 'btn-line' : 'btn-primary'} btn-block" data-a="driveBackup">${ICON.upload}今すぐGoogleドライブに保存</button>
       <button type="button" class="btn btn-line btn-block" data-a="driveRestore">${ICON.download}Googleドライブから復元</button></div>
-      <p class="hint">初回だけGoogleのログイン画面が出ます。保存先はあなたのマイドライブの「${DRIVE_FOLDERS.join(' / ')}」フォルダで、他の人（アプリの提供者を含む）からは見えません。${s.lastDriveAt ? `<br>最終ドライブ保存：${fmtDateTime(s.lastDriveAt)}` : ''}</p>`;
+      ${s.lastDriveAt ? `<p class="hint">最終ドライブ保存：${fmtDateTime(s.lastDriveAt)}</p>` : ''}`;
   } else {
-    dh += `<p class="small muted" style="margin:0 2px 8px">Googleドライブへの自動保存は、<b>アプリの提供者がGoogleの登録を済ませると</b>使えるようになります。それまでは「ファイルで保存」をお使いください（共有メニューからGoogleドライブに保存することもできます）。</p>`;
+    dh += `<p class="small muted" style="margin:0 2px 8px">準備中です。今は「ファイルで保存」をお使いください。</p>`;
   }
   if (!GOOGLE_CLIENT_ID || s.googleClientId) dh += `<details class="card flat cid" style="padding:0 14px;margin:8px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;font-weight:750;font-size:14px;color:var(--text-2);cursor:pointer">提供者向け：GoogleクライアントIDの設定</summary>
       <label class="field"><span class="lbl">クライアントID（〜.apps.googleusercontent.com）</span><input class="input" id="clientId" value="${esc(s.googleClientId)}" placeholder="${GOOGLE_CLIENT_ID ? '（アプリに設定済み）' : 'xxxxxxxx.apps.googleusercontent.com'}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
@@ -9533,18 +9764,22 @@ function renderSettings() {
         <li>「認証情報」→「OAuthクライアントID」→ 種類<b>「ウェブアプリケーション」</b>。「承認済みのJavaScript生成元」に <code>${esc(isFile ? 'https://（公開URLのドメイン）' : location.origin)}</code> を追加</li>
         <li>発行されたIDを、コード内の <code>GOOGLE_CLIENT_ID</code> に書く（全員で使える）か、ここに入力（この端末のみ）</li></ol>
       <p class="tiny faint" style="margin:0 0 12px">権限は <code>drive.file</code>（このアプリが作ったファイルだけ）です。1つのIDを全員で使っても、保存先は各自のGoogleドライブです。</p></details>`;
-  const fileH = `    ${cid ? '<div class="grp">② ファイルで保存（設定不要・誰でもすぐ使える）</div>' : ''}
+  const fileH = `    ${cid ? '<div class="grp">ファイルで保存</div>' : ''}
     <div class="stack"><button type="button" class="btn btn-primary btn-block" data-a="exportShare">${ICON.share}バックアップファイルを書き出す</button>
       <div class="row"><button type="button" class="btn" data-a="exportDownload">${ICON.download}ダウンロード</button><button type="button" class="btn" data-a="importOpen">${ICON.upload}復元する</button></div>
       <button type="button" class="btn btn-ghost btn-block" data-a="exportCsv">表計算用（CSV）で書き出す</button></div>`;
-  h += cid ? `<div class="grp" style="margin-top:4px">① Googleドライブ（自分のドライブに保存）</div>${dh}${fileH}`
+  h += cid ? `<div class="grp" style="margin-top:4px">Googleドライブ</div>${dh}${fileH}`
     : `${fileH}<details class="sub-acc"><summary>${ICON.cloud}Googleドライブに自動保存（準備中）</summary>${dh}</details>`;
   h += `    <details style="margin-top:6px"><summary class="small" style="min-height:44px;display:flex;align-items:center;font-weight:750;color:var(--accent);cursor:pointer">機種変更のときの手順</summary>
       <ol class="small" style="padding-left:18px;line-height:1.8;margin:0 0 8px"><li><b>古いスマホ</b>：「Googleドライブに保存」または「バックアップファイルを書き出す」（共有メニューで「ドライブに保存」を選ぶ）</li>
       <li><b>新しいスマホ</b>：同じURLでこのアプリを開き、「Googleドライブから復元」または「ファイルから復元」</li><li>「上書き復元」を選べば完了です（新しいスマホで記録済みなら「統合」）</li></ol></details></details>`;
+  h += '\u0001import\u0001';
   h += importSettingsHtml();
+  h += '\u0001pwa\u0001';
   h += pwaSettingsCard();
+  h += '\u0001display\u0001';
   h += `${setSecHead('display', false, `${ICON.moon} 表示`, s.theme === 'light' ? 'ライト' : s.theme === 'dark' ? 'ダーク' : '端末に合わせる')}<div class="seg">${[['light', 'ライト'], ['dark', 'ダーク'], ['auto', '端末に合わせる']].map(([k, l]) => `<button type="button" data-a="theme" data-v="${k}" aria-pressed="${s.theme === k}">${l}</button>`).join('')}</div></details>`;
+  h += '\u0001training\u0001';
   h += `${setSecHead('training', false, `${ICON.timer} トレーニング`, LEVELS[s.level].short + (s.wl ? '・WL' : ''))}
     <div class="field" style="margin-bottom:8px"><span class="lbl">経験レベル（表示の詳しさ）</span><div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button type="button" data-a="setLevel" data-v="${k}" aria-pressed="${s.level === k}">${v.short}</button>`).join('')}</div><p class="hint" style="margin:6px 2px 0">${LEVELS[s.level].desc}</p><button type="button" class="link" style="margin:4px 2px 0;font-size:13px" data-a="lvCompare">レベルで変わる表示を比べる</button></div>
     <div class="sw-row" id="wlRow"><div class="t"><b>ウェイトリフティング機能</b><span>スナッチ・クリーン＆ジャークなどのWL種目、WLメニュー、リフト比率・Sinclair分析を表示します。OFFでも記録は消えません</span></div><label class="switch"><input type="checkbox" data-ch="setWl" ${s.wl ? 'checked' : ''}><span></span></label></div>
@@ -9553,18 +9788,25 @@ function renderSettings() {
     <div class="sw-row"><div class="t"><b>タイマー終了時に音を鳴らす</b></div><label class="switch"><input type="checkbox" data-ch="setSound" ${s.sound ? 'checked' : ''}><span></span></label></div>
     <div class="sw-row"><div class="t"><b>振動（バイブ）</b><span>対応端末のみ</span></div><label class="switch"><input type="checkbox" data-ch="setVib" ${s.vib ? 'checked' : ''}><span></span></label></div>
     <div class="sw-row"><div class="t"><b>トレーニング中は画面を消さない</b><span>${'wakeLock' in navigator ? 'セットの合間に画面が暗くならないようにします' : 'このブラウザは未対応です（ホーム画面に追加すると使える場合があります）'}</span></div><label class="switch"><input type="checkbox" data-ch="setWake" ${s.wake ? 'checked' : ''}><span></span></label></div></details>`;
+  h += '\u0001plate\u0001';
   h += `${setSecHead('plate', false, `${ICON.plate} バーの重さ`, `${s.barKg}kg`)}
     <div class="field" style="margin-bottom:6px"><span class="lbl">ウォームアップの自動作成とRM計算に使います</span><div class="chip-wrap">${[20, 15, 10, 7].map((b) => `<button type="button" class="chip" data-a="barKg" data-v="${b}" aria-pressed="${s.barKg === b}">${b}kg</button>`).join('')}</div></div></details>`;
+  h += '\u0001profile\u0001';
   h += `${setSecHead('profile', false, `${ICON.body} プロフィール`, `${s.sex === 'f' ? '女性' : '男性'}${DB.bodylog.length ? ` ・ ${fmtNum(DB.bodylog[DB.bodylog.length - 1].kg)}kg` : ''}`)}
     <div class="field" style="margin-bottom:10px"><span class="lbl">性別（Sinclair計算に使用）</span><div class="seg"><button type="button" data-a="sex" data-v="m" aria-pressed="${s.sex === 'm'}">男性</button><button type="button" data-a="sex" data-v="f" aria-pressed="${s.sex === 'f'}">女性</button></div></div>
     <button type="button" class="btn btn-line btn-block" data-a="openBody">${ICON.weight}体重を記録・推移を見る${DB.bodylog.length ? `（最新 ${fmtNum(DB.bodylog[DB.bodylog.length - 1].kg)}kg）` : ''}</button></details>`;
+  h += '\u0001data\u0001';
   h += `${setSecHead('data', false, `${ICON.trash} データ`, `約${fmtNum(Math.round(JSON.stringify(DB).length / 1024))}KB`)}<div class="stack">
     ${hasDemo() ? '<button type="button" class="btn btn-block" data-a="demoRemove">サンプル記録を削除</button>' : '<button type="button" class="btn btn-block" data-a="demoAdd">サンプル記録を追加（グラフのお試し）</button>'}
     ${HAS_BROKEN ? `<button type="button" class="btn btn-block" data-a="brokenDl">${ICON.download}前に読めなかったデータをファイルに保存</button>` : ''}
     <button type="button" class="btn btn-danger-line btn-block" data-a="resetAll">${ICON.trash}すべてのデータを削除して初期化</button></div>
     <p class="hint">保存容量の目安：約${fmtNum(round1(JSON.stringify(DB).length / 1024))}KB（保存先：${storeKind === 'IndexedDB' ? 'ブラウザのIndexedDB。30年分でも入る大きさです' : 'ブラウザのlocalStorage（約5MBまで）'}）。ブラウザの「サイトデータ削除」を行うとこの端末の記録は消えますが、Googleドライブかファイルに保存してあれば「復元」で戻せます。</p></details>
     <p class="center tiny faint" style="margin:18px 0 8px">LiftCanvas v${APP_VERSION} ・ 種目 ${allEx().length} ・ 保存キー ${STORAGE_KEY}<br>データはこの端末の中だけに保存され、外部に送信されません（Googleドライブ保存を除く）。</p>`;
-  return h;
+  // 並び順：よく使う設定を上に、案内（使い方・人に教える）は下に
+  const parts = {}; let head = '';
+  h.split('\u0001').forEach((x, k, a) => { if (k === 0) head = x; else if (k % 2 === 1) parts[x] = a[k + 1] || ''; });
+  const order = ['training', 'plate', 'profile', 'backup', 'import', 'display', 'lang', 'pwa', 'guide', 'share', 'data'];
+  return head + order.map((k) => parts[k] || '').join('');
 }
 
 /* ---------- アプリを人に教える ---------- */
