@@ -1,5 +1,5 @@
 /* ツミコミ3D サービスワーカー（担当は /tsumikomi… のファイルだけ） */
-const VERSION = '2026.11.30.2';
+const VERSION = '2026.11.30.3';
 const CACHE = 'tsumikomi-' + VERSION;
 const CORE = ['./tsumikomi.html', './tsumikomi-three.module.min.js', './tsumikomi.webmanifest', './tsumikomi-icon-192.png', './tsumikomi-icon-512.png', './tsumikomi-apple-touch-icon.png'];
 

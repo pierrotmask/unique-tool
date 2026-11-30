@@ -129,7 +129,10 @@ svg{display:block}
 .cmp button small{font-weight:600}
 .repImg{width:100%;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);display:block}
 .seatBar{position:relative}
-.seatBar .pop{position:absolute;left:calc(100% + 6px);top:0;display:flex;gap:2px;padding:4px;border-radius:14px}
+#view .leftCol{z-index:6}
+.seatBar .pop{position:absolute;left:calc(100% + 6px);top:0;display:flex;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 140px);gap:2px;padding:4px;border-radius:14px}
+.seatBar .pop button{width:auto;min-width:48px;height:auto;padding:5px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.seatBar .pop button em{position:static;white-space:nowrap}
 .seatBar{border-radius:14px;padding:4px;display:flex;flex-direction:column;gap:2px}
 .seatBar .cap{font-size:10px;font-weight:700;color:var(--ink3);text-align:center;padding:2px 0 1px}
 .seatBar button{width:46px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--ink2);position:relative}
@@ -499,7 +502,7 @@ body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.11.30.2';
+const APP_VERSION = '2026.11.30.3';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -683,6 +686,18 @@ const ov3 = (p,q) => ovXY(p,q) && ov1(p.z0,p.z1,q.z0,q.z1);
 const areaXY = (p,q) => { const w=Math.min(p.x1,q.x1)-Math.max(p.x0,q.x0), d=Math.min(p.y1,q.y1)-Math.max(p.y0,q.y0); return (w>0&&d>0)?w*d:0; };
 
 function seatSplit(cfg){ return cfg.split>0 && cfg.split<100 ? cfg.W*cfg.split/100 : 0; }
+// 後席の区切り：mid>0 は中央席だけ倒せる3分割（4:2:4 など。mid＝中央の幅%）、それ以外は split の2分割
+function seatSegs(c){
+  if(c.mid > 0){ const a = c.W*(100 - c.mid)/200; return [['L', 0, a], ['C', a, c.W - a], ['R', c.W - a, c.W]]; }
+  const xs = seatSplit(c); return xs ? [['L', 0, xs], ['R', xs, c.W]] : [['A', 0, c.W]];
+}
+const SEAT_FOLD = {up:'', L:'L', R:'R', C:'C', LC:'LC', CR:'CR', all:'LCRA'};
+const seatFolded = (mode, side) => (SEAT_FOLD[mode] || '').includes(side);
+function seatModes(c){ return !(c.ext > 0) ? ['up'] : c.mid > 0 ? ['up','C','L','R','LC','CR','all'] : seatSplit(c) ? ['up','L','R','all'] : ['up','all']; }
+// 今の車で使えない座席アレンジは近いものへ
+function fixSeat(car){ const ms = seatModes(car.cfg); if(!ms.includes(car.seat)) car.seat = ms.includes('all') ? 'all' : 'up'; }
+// 「入らないとき」に試す順（倒す範囲が小さい順）
+const seatTries = (c, cur) => seatModes(c).filter(m => m !== 'up' && m !== cur);
 function buildSpace(mode, P){
   const sp = {mode, obs:[], k:0, z0:0, yMin:0, windows:[], doors:[]};
   if(mode === 'car'){
@@ -690,9 +705,7 @@ function buildSpace(mode, P){
     Object.assign(sp, {W:c.W, D:c.D, H:c.H, k:Math.tan(c.slope*Math.PI/180), z0:c.z0, slope:c.slope, pay:c.pay, vis:c.vis > 0 && c.vis < c.H ? c.vis : 0});
     sp.yMin = seat === 'up' ? 0 : -c.ext;
     sp.Dtop = sp.D - sp.k*Math.max(0, sp.H - sp.z0);
-    const xs = seatSplit(c);
-    const regions = xs ? [{side:'L', x0:0, x1:xs}, {side:'R', x0:xs, x1:c.W}] : [{side:'A', x0:0, x1:c.W}];
-    sp.regions = regions.map(r => ({...r, folded: seat === 'all' || seat === r.side}));
+    sp.regions = seatSegs(c).map(([side, x0, x1]) => ({side, x0, x1, folded: seatFolded(seat, side)}));
     for(const r of sp.regions){
       if(r.folded && c.step > 0) sp.obs.push({id:'step'+r.side, kind:'step', support:true, label:'倒した座席に干渉', x0:r.x0, x1:r.x1, y0:-c.ext, y1:0, z0:0, z1:c.step});
       if(!r.folded && sp.yMin < 0) sp.obs.push({id:'seat'+r.side, kind:'seat', support:false, label:'起きている座席に干渉', x0:r.x0, x1:r.x1, y0:sp.yMin, y1:0, z0:0, z1:c.H});
@@ -1058,7 +1071,7 @@ async function packConcept(concept, items, sp, onTick){
 /* =====================================================================
    状態と保存
    ===================================================================== */
-const vehCfg = id => { const v = VEHICLES.find(x => x.id === id) || VEHICLES[3]; const {W,D,H,slope,z0,whW,whH,whY0,whY1,ext,step,split,pay,vis} = v; return {W,D,H,slope,z0,whW,whH,whY0,whY1,ext,step,split,pay,vis}; };
+const vehCfg = id => { const v = VEHICLES.find(x => x.id === id) || VEHICLES[3]; const {W,D,H,slope,z0,whW,whH,whY0,whY1,ext,step,split,pay,vis} = v; return {W,D,H,slope,z0,whW,whH,whY0,whY1,ext,step,split,mid:v.mid || 0,pay,vis}; };
 const roomCfg = id => { const r = ROOMS.find(x => x.id === id) || ROOMS[0]; return {W:r.W, D:r.D, H:r.H, open:r.open.map(o => ({id:uid(), ...o}))}; };
 function DEFAULT_STATE(){
   return {v:1, mode:'car', theme:'auto',
@@ -1066,7 +1079,7 @@ function DEFAULT_STATE(){
     room:{preset:'r6', cfg:roomCfg('r6'), items:[]},
     customs:[], saves:[], photos:{}, sound:true, launches:0, installHide:0};
 }
-const CAR_CFG_RANGE = {W:[60,250],D:[20,400],H:[40,220],slope:[0,60],z0:[0,200],whW:[0,50],whH:[0,80],whY0:[0,400],whY1:[0,400],ext:[0,200],step:[0,40],split:[0,90],pay:[0,5000],vis:[0,220]};
+const CAR_CFG_RANGE = {W:[60,250],D:[20,400],H:[40,220],slope:[0,60],z0:[0,200],whW:[0,50],whH:[0,80],whY0:[0,400],whY1:[0,400],ext:[0,200],step:[0,40],split:[0,90],mid:[0,60],pay:[0,5000],vis:[0,220]};
 const ROOM_CFG_RANGE = {W:[100,2000],D:[100,2000],H:[180,500]};
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;   // HTML の属性に入れる ID は英数字・_・- だけ（取り込みデータからのスクリプト実行を防ぐ）
 const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
@@ -1109,8 +1122,8 @@ function sanitizeState(s){
   for(const k in CAR_CFG_RANGE) cc[k] = clamp(num(cc[k], vehCfg('mid_suv')[k]), ...CAR_CFG_RANGE[k]);
   if(cc.whY1 < cc.whY0) cc.whY1 = cc.whY0;
   car.cfg = cc;
-  if(!['up','L','R','all'].includes(car.seat)) car.seat = 'up';
-  if(!seatSplit(cc) && (car.seat === 'L' || car.seat === 'R')) car.seat = 'all';
+  if(!Object.keys(SEAT_FOLD).includes(car.seat)) car.seat = 'up';
+  fixSeat(car);
   if(cc.ext <= 0) car.seat = 'up';
   car.items = sanitizeItems(car.items);
   S.car = car;
@@ -1200,12 +1213,11 @@ const ICON = {
   rot1: ic('<path d="M7 7h10v10"/><path d="M17 7 7 17"/>'),
   win: ic('<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16"/>'),
 };
-function seatIcon(mode, split){
-  const r = split ? split/100 : 1, segs = split ? [['L',0,r],['R',r,1]] : [['A',0,1]];
-  let s = '';
-  for(const [side,a,b] of segs){
-    const folded = mode === 'all' || mode === side, x = 2 + a*26 + 0.8, w = (b-a)*26 - 1.6;
-    s += folded ? `<rect x="${x}" y="15" width="${w}" height="4" rx="1.2" fill="currentColor"/>` : `<rect x="${x}" y="2" width="${w}" height="17" rx="2.2" fill="currentColor" opacity=".9"/>`;
+function seatIcon(mode){
+  const c = S.car.cfg; let s = '';
+  for(const [side, x0, x1] of seatSegs(c)){
+    const a = x0/c.W, b = x1/c.W, x = 2 + a*26 + 0.8, w = (b-a)*26 - 1.6;
+    s += seatFolded(mode, side) ? `<rect x="${x}" y="15" width="${w}" height="4" rx="1.2" fill="currentColor"/>` : `<rect x="${x}" y="2" width="${w}" height="17" rx="2.2" fill="currentColor" opacity=".9"/>`;
   }
   return `<svg viewBox="0 0 30 22"><path d="M1 20.5h28" stroke="currentColor" stroke-width="1.4" opacity=".5"/>${s}</svg>`;
 }
@@ -1420,8 +1432,7 @@ function buildShell(){
         }
       }
     }
-    const xs = seatSplit(c);
-    if(xs){ const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xs,y0,0.3), new THREE.Vector3(xs,0,0.3)]), new THREE.LineDashedMaterial({color:C.edge, dashSize:3, gapSize:2, transparent:true, opacity:0.6})); l.computeLineDistances(); shellG.add(l); }
+    for(const xs of seatSegs(c).slice(1).map(g => g[1])){ const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xs,y0,0.3), new THREE.Vector3(xs,0,0.3)]), new THREE.LineDashedMaterial({color:C.edge, dashSize:3, gapSize:2, transparent:true, opacity:0.6})); l.computeLineDistances(); shellG.add(l); }
     // タイヤハウスと車外のタイヤ
     const whM = new THREE.MeshStandardMaterial({color:C.wh, map:carpet, roughness:0.95});
     for(const o of sp.obs) if(o.kind === 'wh'){
@@ -2286,7 +2297,8 @@ function spaceDims(){
       if(F === 'whY0') dimLine([(x + x2)/2, 0, 1], [(x + x2)/2, c.whY0, 1], 'focus', fmt(c.whY0), 'cm');
       if(F === 'whY1') dimLine([(x + x2)/2, 0, 1], [(x + x2)/2, c.whY1, 1], 'focus', fmt(c.whY1), 'cm');
     }
-    if(F === 'split' && seatSplit(c)) dimLine([0, sp.yMin + 3, 1], [seatSplit(c), sp.yMin + 3, 1], 'focus', fmt(c.split), '%');
+    if(F === 'mid' && c.mid > 0){ const a = c.W*(100 - c.mid)/200; dimLine([a, sp.yMin + 3, 1], [c.W - a, sp.yMin + 3, 1], 'focus', fmt(c.mid), '%'); }
+    if(F === 'split' && seatSplit(c) && !(c.mid > 0)) dimLine([0, sp.yMin + 3, 1], [seatSplit(c), sp.yMin + 3, 1], 'focus', fmt(c.split), '%');
   } else {
     if(show('D')) dimLine([xs, 0, 0], [xs, sp.D, 0], kd('D'), fmt(c.D), 'cm', [[[xe, 0, 0], [xs + nx*off*0.3, 0, 0]], [[xe, sp.D, 0], [xs + nx*off*0.3, sp.D, 0]]]);
     if(!use2D && show('H')){ const yy = ny > 0 ? sp.D : 0; dimLine([xe + nx*off*0.6, yy, 0], [xe + nx*off*0.6, yy, sp.H], kd('H'), fmt(c.H), 'cm', [[[xe, yy, sp.H], [xe + nx*off*0.8, yy, sp.H]]]); }
@@ -2345,7 +2357,7 @@ function renderTop(){
   $('#camBar [data-v=front]').setAttribute('aria-label', S.mode === 'car' ? 'リア開口部正面' : '正面');
   $('#undoBtn').disabled = !UNDO[S.mode].length;
 }
-function seatOpts(){ const c = S.car.cfg, sp = seatSplit(c) ? c.split : 0; return [['up','通常']].concat(sp ? [['L', seatLabel('L')], ['R', seatLabel('R')]] : []).concat([['all', seatLabel('all')]]); }
+function seatOpts(){ return seatModes(S.car.cfg).map(m => [m, m === 'up' ? '通常' : seatLabel(m)]); }
 function renderSeatBar(){
   const bar = $('#seatBar');
   if(S.mode !== 'car' || !(S.car.cfg.ext > 0)){ bar.style.display = 'none'; return; }
@@ -2454,7 +2466,7 @@ function addDef(def, qty){
   if(okN === n) toast(n > 1 ? `「${def.name}」を${n}個配置しました` : `「${def.name}」を配置しました`);
   else {
     let sug = null;
-    if(S.mode === 'car' && S.car.cfg.ext > 0){ const env = envParts(P().items, new Set()); for(const m of ['L','R','all'].filter(m => m !== S.car.seat && (seatSplit(S.car.cfg) || m === 'all'))){ const sp2 = buildSpace('car', {...S.car, seat:m}); if(findBest(def, env, sp2, CONCEPTS.car[0])){ sug = m; break; } } }
+    if(S.mode === 'car' && S.car.cfg.ext > 0){ const env = envParts(P().items, new Set()); for(const m of seatTries(S.car.cfg, S.car.seat)){ const sp2 = buildSpace('car', {...S.car, seat:m}); if(findBest(def, env, sp2, CONCEPTS.car[0])){ sug = m; break; } } }
     toast(okN ? `${n - okN}個は入らず「未配置」へ` : '入らないため「未配置」へ', true, sug ? {label:`${seatLabel(sug)}なら入る`, act:'seatTry', v:sug} : null);
   }
   refresh(); save(); if(last){ flashItem(last.id); sfx('drop'); }
@@ -2553,7 +2565,7 @@ async function runAuto(){
   const bestN = Math.max(...plans.map(x => x.n));
   if(S.mode === 'car' && bestN < chosen.length && S.car.cfg.ext > 0){
     busy(true, '座席アレンジを検討中…'); await frame();
-    const modes = ['up','L','R','all'].filter(m => m !== S.car.seat && (seatSplit(S.car.cfg) || m === 'up' || m === 'all'));
+    const modes = ['up', ...seatTries(S.car.cfg, S.car.seat)].filter(m => m !== S.car.seat);
     for(const m of modes){ const sp2 = buildSpace('car', {...S.car, seat:m}); const r = await packConcept(CONCEPTS.car[0], chosen, sp2); if(r.n > (tip ? tip.n : bestN)) tip = {seat:m, n:r.n}; }
   }
   busy(false);
@@ -2577,7 +2589,12 @@ function renderPlanBar(){
   pb.classList.remove('hidden'); placePlanBar();
   const ch = pb.querySelector('.chips'), upd = () => ch.classList.toggle('more', ch.scrollLeft + ch.clientWidth < ch.scrollWidth - 4); upd(); ch.addEventListener('scroll', upd, {passive:true});
 }
-function seatLabel(m){ const c = S.car.cfg, sp = seatSplit(c) ? c.split : 0, lp = Math.round(c.split/10); return m === 'up' ? '座席を起こす' : m === 'all' ? '全倒し' : m === 'L' ? (sp === 50 ? '左倒し' : `左${lp}倒し`) : (sp === 50 ? '右倒し' : `右${10-lp}倒し`); }
+function seatLabel(m){
+  const c = S.car.cfg, sp = seatSplit(c) ? c.split : 0, lp = Math.round(c.split/10);
+  if(m === 'up') return '座席を起こす'; if(m === 'all') return '全倒し';
+  if(c.mid > 0) return {L:'左倒し', R:'右倒し', C:'中央倒し', LC:'左＋中央倒し', CR:'中央＋右倒し'}[m] || '全倒し';
+  return m === 'L' ? (sp === 50 ? '左倒し' : `左${lp}倒し`) : (sp === 50 ? '右倒し' : `右${10-lp}倒し`);
+}
 function closePlans(silent){ if(!PLANS) return; PLANS = null; renderPlanBar(); if(!silent) toast('この配置で確定しました'); }
 
 /* =====================================================================
@@ -2656,7 +2673,7 @@ function openSheet(kind, title, body, foot){
   $('#sheet').classList.add('on'); $('#sheet').inert = false; $('#backdrop').classList.add('on'); document.body.classList.add('sheetOn');
   if(!matchMedia('(pointer: coarse)').matches){ const x = $('#sheet .sh .x'); if(x && !$('#sheet').contains(document.activeElement)) x.focus({preventScroll:true}); }
 }
-function closeSheet(){ sheetKind = ''; sheetPrev = ''; dirty = true; $('#sheet').classList.remove('on'); $('#sheet').inert = true; document.body.classList.remove('sheetOn'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+function closeSheet(){ sheetKind = ''; sheetPrev = ''; DIMF = ''; dirty = true; $('#sheet').classList.remove('on'); $('#sheet').inert = true; document.body.classList.remove('sheetOn'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 function toast(msg, bad, act){ const t = $('#toast'); t.textContent = msg; if(act){ const b = document.createElement('button'); b.className = 'tAct'; b.dataset.act = act.act; if(act.v) b.dataset.v = act.v; b.textContent = act.label; t.appendChild(b); } t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 5000 : 2400); }
 function busy(on, txt){ $('#busy').classList.toggle('on', on); if(txt) $('#busyText').textContent = txt; }
 let mdRes = null;
@@ -2763,9 +2780,20 @@ function carDetailRearDg(){
     const yy = Y(c.whH) - 10; s += exl(X(c.whW), Y(c.whH), X(c.whW), yy - 5, 'whW') + dl(X(0), yy, X(c.whW), yy, 'whW');
     F.push({k:'whW', x:Math.max(44, X(c.whW/2)), y:yy - 20, val:c.whW, label:'タイヤハウスの幅'});
   }
-  const xs = c.split > 0 && c.split < 100 ? X(c.W*c.split/100) : X(c.W/2);
-  s += `<g class="dl" data-k="split"><line x1="${f1(xs)}" y1="${f1(Y(c.H) - 6)}" x2="${f1(xs)}" y2="${f1(Y(0))}" stroke-dasharray="5 4" opacity="${c.split > 0 ? 1 : .35}"/></g>` + dl(X(0), Y(c.H) - 12, xs, Y(c.H) - 12, 'split');
-  F.push({k:'split', x:clamp((X(0) + xs)/2, 44, vw - 44), y:Y(c.H) - 26, val:c.split, label:'座席の分割位置（左から、0で分割なし）', unit:'%'});
+  // 中央席だけ倒せる3分割（mid＝中央の幅%）。0なら左右2分割（split）
+  const cut = x => `<line x1="${f1(x)}" y1="${f1(Y(c.H) - 6)}" x2="${f1(x)}" y2="${f1(Y(0))}" stroke-dasharray="5 4"/>`;
+  if(c.mid > 0){
+    const a = c.W*(100 - c.mid)/200;
+    s += `<g class="dl" data-k="mid">${cut(X(a))}${cut(X(c.W - a))}</g>` + dl(X(a), Y(c.H) - 12, X(c.W - a), Y(c.H) - 12, 'mid');
+    F.push({k:'mid', x:vw/2, y:Y(c.H) - 26, val:c.mid, label:'中央席の幅（0で中央なし）', unit:'%'});
+  } else {
+    const xs = c.split > 0 && c.split < 100 ? X(c.W*c.split/100) : X(c.W/2);
+    s += `<g class="dl" data-k="split"><line x1="${f1(xs)}" y1="${f1(Y(c.H) - 6)}" x2="${f1(xs)}" y2="${f1(Y(0))}" stroke-dasharray="5 4" opacity="${c.split > 0 ? 1 : .35}"/></g>` + dl(X(0), Y(c.H) - 12, xs, Y(c.H) - 12, 'split');
+    F.push({k:'split', x:clamp((X(0) + xs)/2, 44, vw - 90), y:Y(c.H) - 26, val:c.split, label:'座席の分割位置（左から、0で分割なし）', unit:'%'});
+    // 中央席の入力（4:2:4 などは中央の幅を入れる）
+    const mx = X(c.W) - 8; s += `<g class="dl" data-k="mid" opacity=".45"><rect x="${f1(X(c.W/2) - 10)}" y="${f1(Y(c.H) + 4)}" width="20" height="${f1(c.H*sc - 8)}" rx="3" fill="none" stroke="currentColor" stroke-dasharray="3 3"/></g>`;
+    F.push({k:'mid', x:Math.min(vw - 40, mx), y:Y(c.H) - 26, val:0, label:'中央席の幅（4:2:4 など。0で中央なし）', unit:'%'});
+  }
   return dgBox(vw, vh, s, F, 'carDRear');
 }
 const ICONTXT = {seat:'座席', gate:'ゲート'};
@@ -2878,7 +2906,8 @@ function syncDgs(){
     const html = dgHtml(el.dataset.dg); if(!html) return;
     const tmp = document.createElement('div'); tmp.innerHTML = html; const nu = tmp.firstElementChild;
     const keys = e => [...e.querySelectorAll('.dgIn')].map(l => l.dataset.k).join();
-    if(keys(el) !== keys(nu)){ const f = el.dataset.f; el.replaceWith(nu); if(f) nu.dataset.f = f; return; }
+    if(!el.isConnected || !el.parentNode) return;
+    if(keys(el) !== keys(nu)){ const f = el.dataset.f; try{ el.parentNode.replaceChild(nu, el); }catch(_){ return; } if(f) nu.dataset.f = f; return; }
     el.querySelector('svg').replaceWith(nu.querySelector('svg')); el.style.aspectRatio = nu.style.aspectRatio;
     const nl = [...nu.querySelectorAll('.dgIn')];
     el.querySelectorAll('.dgIn').forEach((l, i) => { const n = nl[i]; l.style.left = n.style.left; l.style.top = n.style.top; const inp = l.querySelector('input'); if(inp !== document.activeElement) inp.value = n.querySelector('input').value; });
@@ -2926,7 +2955,7 @@ function setCfg(k, v){
     const R = CAR_CFG_RANGE[k]; if(!R) return; cfgUndo();
     const c = S.car.cfg; c[k] = clamp(Math.round(num(v, c[k])*10)/10, ...R);
     if(k === 'whY0' && c.whY1 < c.whY0) c.whY1 = c.whY0; if(k === 'whY1' && c.whY1 < c.whY0) c.whY0 = c.whY1;
-    if(!seatSplit(c) && (S.car.seat === 'L' || S.car.seat === 'R')) S.car.seat = 'all';
+    fixSeat(S.car);
     if(c.ext <= 0) S.car.seat = 'up';
   } else {
     const R = ROOM_CFG_RANGE[k]; if(!R) return; cfgUndo();
@@ -3006,7 +3035,7 @@ function saveDraft(place){
 function unplacedHint(it){
   if(S.mode === 'car' && S.car.cfg.ext > 0){
     const env = envParts(P().items, new Set([it.id]));
-    for(const m of ['L','R','all','up'].filter(m => m !== S.car.seat && (seatSplit(S.car.cfg) || m === 'all' || m === 'up'))){
+    for(const m of [...seatTries(S.car.cfg, S.car.seat), 'up'].filter(m => m !== S.car.seat)){
       if(findBest(it.def, env, buildSpace('car', {...S.car, seat:m}), CONCEPTS.car[0], itemRots(it))) return `<span class="st-no">入らない</span><button class="tipBtn" data-act="seatTry" data-v="${m}">${seatLabel(m)}なら入る</button>`;
     }
   }
@@ -3407,7 +3436,7 @@ const ACT = {
   cam: v => { closePops(); camPreset(v); },
   camMenu: () => togglePop('camPop'), layerMenu: () => togglePop('layerPop'),
   seatMenu: () => { $('#seatBar').classList.toggle('open'); renderSeatBar(); },
-  seat: v => { $('#seatBar').classList.remove('open'); renderSeatBar(); if(!seatSplit(S.car.cfg) && (v === 'L' || v === 'R')) v = 'all'; if(S.car.seat === v) return; pushUndo(); S.car.seat = v; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(true); save(); camPreset(cam.view || 'iso'); },
+  seat: v => { $('#seatBar').classList.remove('open'); renderSeatBar(); if(!seatModes(S.car.cfg).includes(v)) return; if(S.car.seat === v) return; pushUndo(); S.car.seat = v; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(true); save(); camPreset(cam.view || 'iso'); },
   deselect: () => select(null),
   selMore: () => { const m = $('#selMore'); if(m){ const lp = $('#lockPop'); if(lp) lp.classList.remove('open'); m.classList.toggle('open'); } },
   lockMenu: () => { const m = $('#lockPop'); if(m){ $('#selMore').classList.remove('open'); m.classList.toggle('open'); } },
@@ -3416,7 +3445,7 @@ const ACT = {
     save(); renderSel(); toast(['向き自由（最適配置で回転・横倒しOK）', '天地無用（今の上下を保って配置）', '向き固定（最適配置でも回転しない）'][nx]); },
   rotY: () => rotateSel('yaw'), tip: () => rotateSel('tip'), stack: () => stackSel(), dup: () => dupSel(), tray: () => traySel(), del: () => delItem(SEL),
   plan: v => applyPlan(+v), planClose: () => closePlans(),
-  veh: v => { pushUndo(); S.car.veh = v; S.car.cfg = vehCfg(v); if(!seatSplit(S.car.cfg) && (S.car.seat === 'L' || S.car.seat === 'R')) S.car.seat = 'all'; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(); save(); sheetSpace(); },
+  veh: v => { pushUndo(); S.car.veh = v; S.car.cfg = vehCfg(v); fixSeat(S.car); closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(); save(); sheetSpace(); },
   roomPreset: v => { pushUndo(); S.room.preset = v; S.room.cfg = roomCfg(v); closePlans(true); rebuildSpace(); save(); sheetSpace(); },
   step: (v, el) => {
     const k = el.dataset.k, d = +el.dataset.d;
@@ -3523,7 +3552,7 @@ function readNum(t, lo, hi, unit, cur){
 }
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.dataset.cfg){ const k = t.dataset.cfg, R = (S.mode === 'car' ? CAR_CFG_RANGE : ROOM_CFG_RANGE)[k]; if(!R) return; const v = readNum(t, R[0], R[1], {slope:'°', split:'%', pay:'kg'}[k] || 'cm', P().cfg[k]); if(v !== null) setCfg(k, v); }
+  if(t.dataset.cfg){ const k = t.dataset.cfg, R = (S.mode === 'car' ? CAR_CFG_RANGE : ROOM_CFG_RANGE)[k]; if(!R) return; const v = readNum(t, R[0], R[1], {slope:'°', split:'%', mid:'%', pay:'kg'}[k] || 'cm', P().cfg[k]); if(v !== null) setCfg(k, v); }
   else if(t.dataset.mv){ const k = t.dataset.mv; S.room.move[k] = k === 'memo' ? String(t.value).slice(0, 300) : clamp(Math.round(num(String(t.value).replace(/[^0-9]/g,''), S.room.move[k])), 0, k === 'boxes' ? 999 : 80); save(); if(k !== 'memo'){ const y = $('#shBody').scrollTop; sheetMove(); $('#shBody').scrollTop = y; } }
   else if(t.id === 'phW' && PH){ PH.manualW = clamp(num(t.value, 50), 1, 1000); const y = $('#shBody').scrollTop; sheetPhoto(); $('#shBody').scrollTop = y; }
   else if(t.dataset.op){ const o = S.room.cfg.open.find(x => x.id === t.dataset.id), k = t.dataset.op, H = S.room.cfg.H, lim = {off:[0,2000], w:[30,600], h:[20,H], sill:[0,H-10]}[k]; if(!o || !lim) return; const v = readNum(t, lim[0], lim[1], 'cm', o[k]); if(v !== null) setOp(o.id, k, v); }
