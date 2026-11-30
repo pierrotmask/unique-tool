@@ -13,9 +13,6 @@
 <meta name="apple-mobile-web-app-title" content="LiftCanvas">
 <link rel="manifest" href="lift-canvas.webmanifest">
 <link rel="apple-touch-icon" href="lift-canvas-apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <title>LiftCanvas（リフトキャンバス）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231e3a8a'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpolyline points='12,44 25,32 35,37 52,18' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='18' r='5' fill='%23fbbf24'/%3E%3C/svg%3E">
 <style>
@@ -1746,6 +1743,64 @@ html[lang="en"] .trend .m b{word-break:normal}
 .tstate .ts-next span{margin-right:auto}
 .tstate .ts-next svg{width:18px;height:18px;flex:none}
 
+/* =====================================================================
+   静かで端正な文字組み（2026.11.30）
+   - 端末の文字（iPhone なら SF Pro・ヒラギノ）を使い、太さを抑える。数字も同じ書体で等幅に
+   - 見出しの上の英字の飾り（TRAINING など）はやめる
+   ===================================================================== */
+:root{--f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+body{font-family:var(--f-ui);-webkit-font-smoothing:antialiased;font-feature-settings:"palt"}
+.num,.kpi b,.big2 b,.cell,.set-no,.set-prev,.restbar .tm,.kp-lbl b,.trend .v,.ring .ring-t b,.stepper .val,.pr-chip b,.ana-wins b{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.topbar .kick{display:none}
+.topbar h1{font-size:clamp(22px,calc(8vw - 2px),30px);font-weight:700;letter-spacing:-.02em}
+h2,h3,.sec-h h2,.card-h h3{font-weight:700;letter-spacing:-.01em}
+.sec-h h2{font-size:20px}
+.sec-h h2::before,.sec-h::before{display:none}
+.btn{font-weight:600}
+.btn-lg{font-weight:650}
+.exc-h .nm>button{font-weight:700}
+.cell{font-weight:600}
+.reco .reco-name{font-weight:700;letter-spacing:-.02em}
+.kpi b,.big2 b,.trend .m .v{font-weight:650}
+.pr-list .pr-chip b,.pr-list .pr-chip b.wr{font-weight:650}
+.tab{font-weight:600}
+html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="dark"] .trend .v,html[data-theme="dark"] .pr-chip b,.reco .reco-stats b{text-shadow:none}
+
+/* ---- 今日の状態（人体図＋ひとこと＋部位のリング。詳しくは押してから） ---- */
+.tstate{display:flex;flex-direction:column}
+.tstate .ts-open{display:block;width:100%;text-align:left;color:inherit;font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.tstate .ts-r{flex:1;min-width:0;display:flex;flex-direction:column}
+.tstate .ts-head{font-size:21px;font-weight:700;line-height:1.3;color:#fff;letter-spacing:-.01em;margin:4px 0 12px;text-wrap:balance}
+.tstate .ts-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px}
+.tstate .ts-ring{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tstate .ts-ring svg{width:34px;height:34px}
+.tstate .ts-ring em{font-style:normal;font-size:11px;font-weight:600;color:#aebbd6}
+.tstate .ts-next{margin-top:auto}
+.tstate .ts-next span{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:#aebbd6}
+.tstate .ts-next b{font-size:15px;color:#fff;font-weight:650}
+.tstate .reco-top{align-items:center}
+@media (max-width:370px){.tstate .ts-head{font-size:18px}.tstate .ts-ring svg{width:30px;height:30px}}
+/* おすすめの理由は1行 */
+.reco .reco-why{font-size:13.5px;color:#aebbd6}
+.reco .reco-why b{font-size:inherit;color:#fff}
+/* 今日の状態の詳しい内容（シート） */
+.sd-list{display:flex;flex-direction:column;gap:14px}
+.sd-h{display:flex;justify-content:space-between;align-items:baseline}
+.sd-h b{font-size:15px;font-weight:650;color:var(--head)}
+.sd-h span{font-size:15px;font-weight:600;color:var(--text-2)}
+.sd-bar{height:6px;border-radius:3px;background:var(--surface-3);margin:6px 0 4px;overflow:hidden}
+.sd-bar i{display:block;height:100%;border-radius:3px}
+.sd-s{font-size:12px;color:var(--text-3)}
+/* メニューの一覧：名前と、種目数・前回だけ */
+.menu-card .mt h3{font-weight:650}
+.muscle-info.empty-hint{display:none}
+/* 端末の書体は少し幅が広いので、札は小さめに。札が多い行は「目標」「休憩」の文字を省く */
+.exc-tags.exc-row>button{font-size:11.5px;padding:2px 6px}
+.exc-tags.exc-row.n4 .lb{display:none}
+.exc-tags.exc-row.n4 .ic{display:inline-flex}
+@media (max-width:370px){.exc-tags.exc-row.n4>button{padding:2px 4px}.exc-tags.exc-row.n4{gap:2px;margin-left:10px;margin-right:10px}.exc-tags.exc-row.n4 .rpe-tg{gap:3px}}
+
 </style>
 </head>
 <body>
@@ -1769,7 +1824,7 @@ html[lang="en"] .trend .m b{word-break:normal}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.11.29.7';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.11.30.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -5164,6 +5219,19 @@ const EN = {
   "全身しっかり回復しています": "Your whole body is well recovered",
   "今日のおすすめ：<b>*</b>": "Today's pick: <b>*</b>",
   "今日の状態とおすすめ（横にフリックで切り替え）": "Today's condition and pick (swipe to switch)",
+  "*と*は休ませたい日": "Rest your * and * today",
+  "*は休ませたい日": "Rest your * today",
+  "全身、よく回復しています": "Your whole body is well recovered",
+  "*と*が狙いどき": "Good day for * and *",
+  "*が狙いどき": "Good day for *",
+  "多くの部位が狙いどき": "Most areas are ready",
+  "今日の状態の詳しい内容": "Details of today's condition",
+  "記録なし": "No records",
+  "前回 * ・ *": "Last * · *",
+  "鍛えたセット数と経過時間から見積もった目安です。": "An estimate from the sets you did and the time since.",
+  "今日のおすすめ<b>*</b>": "Today's pick<b>*</b>",
+  "回復 <b>#</b>% ・ 前回 *": "Recovery <b>#</b>% · last *",
+  "回復 <b>#</b>% ・ はじめて": "Recovery <b>#</b>% · first time",
   "帯は目安（週#〜#セット）": "Band = guideline (#–# sets/week)"
 };
 /* 種目の一言説明（英語）：exDesc() が英語のときに使う */
@@ -8222,18 +8290,38 @@ function menuMuscles(m) {
   return { fills, primary: [...set] };
 }
 /* 初心者で、まだ記録が3回未満のうちは、マシン中心の「はじめての全身」を勧める（最初のメニューを1つにそろえる） */
-/* 今日の状態：回復度から、休養したい・回復中・回復済みの筋肉を人体図と名前で */
+/* 今日の状態：部位ごとの回復度（筋肉ごとの回復度の平均。記録のない筋肉は除く）
+   見た目は「人体図＋ひとこと＋部位のリング」だけ。数値や筋肉名は、押したときのシートで */
+const STATE_PARTS = { '胸': ['chest'], '背中': ['lats', 'upback', 'lowback', 'traps'], '肩': ['delt_f', 'delt_s', 'delt_r'], '腕': ['biceps', 'triceps', 'forearm'], '脚': ['quads', 'hams', 'glutes', 'adduct', 'calves'], '腹筋': ['abs', 'oblique'] };
+function partRecovery() {
+  const agg = muscleAgg(28); const out = [];
+  for (const [p, ks] of Object.entries(STATE_PARTS)) {
+    const tr = ks.filter((k) => agg.last[k]);
+    const last = tr.map((k) => agg.last[k]).sort().pop() || null;
+    const v = tr.length ? tr.reduce((a, k) => a + (1 - Math.min(1, agg.fatigue[k] / 6)), 0) / tr.length : null;
+    out.push({ p, v, last, ks });
+  }
+  return { parts: out, agg };
+}
+const recCol = (v) => (v == null ? 'var(--line-2)' : v >= 0.85 ? '#30d158' : v >= 0.5 ? '#ffd60a' : '#ff453a');
 function todayStateCard(rec) {
-  const mf = mapFills('rec'); const agg = mf.agg;
-  const grp = { 2: [], 1: [], 0: [] };
-  for (const k of MUSCLE_KEYS) { if (!agg.last[k]) continue; grp[recoveryLevel(agg.fatigue[k])].push(MUSCLES[k].replace(/（.*?）/g, '')); }
-  for (const n of [...grp[2]]) { grp[1] = grp[1].filter((x) => x !== n); grp[0] = grp[0].filter((x) => x !== n); }
-  for (const n of [...grp[1]]) grp[0] = grp[0].filter((x) => x !== n);
-  const row = (lv, label, col) => grp[lv].length ? `<div class="ts-row"><span class="ts-h"><i style="background:${col}"></i>${label}</span><span class="ts-m">${[...new Set(grp[lv])].map(esc).join('・')}</span></div>` : '';
-  return `<div class="card reco tstate"><div class="reco-top"><div class="reco-body">${bodySvg(mf.fills, { labels: false })}</div><div style="flex:1;min-width:0"><div class="reco-kicker">今日の状態</div>
-    ${row(2, '休養したい', '#ef4444')}${row(1, '回復中', '#f59e0b')}${row(0, '回復済み', '#22c55e')}
-    ${!grp[2].length && !grp[1].length ? '<p class="ts-ok">全身しっかり回復しています</p>' : ''}</div></div>
-    <button type="button" class="ts-next" data-a="recoNext"><span>今日のおすすめ：<b>${esc(rec.m.name)}</b></span>${ICON.chevR}</button></div>`;
+  const { parts } = partRecovery(); const mf = mapFills('rec');
+  const tired = parts.filter((x) => x.v != null && x.v < 0.5).map((x) => x.p);
+  const ready = parts.filter((x) => x.v != null && x.v >= 0.85).map((x) => x.p);
+  const head = tired.length ? `${tired.slice(0, 2).join('と')}は休ませたい日` : ready.length >= 4 ? '全身、よく回復しています' : `${ready.slice(0, 2).join('と') || '多くの部位'}が狙いどき`;
+  return `<div class="card reco tstate"><button type="button" class="ts-open" data-a="stateDetail" aria-label="今日の状態の詳しい内容"><div class="reco-top"><div class="reco-body">${bodySvg(mf.fills, { labels: false })}</div><div class="ts-r"><div class="reco-kicker">今日の状態</div>
+    <div class="ts-head">${esc(head)}</div>
+    <div class="ts-rings">${parts.map((x) => `<span class="ts-ring" title="${esc(x.p)}">${ringSvg(x.v == null ? 0 : Math.max(0.04, x.v), recCol(x.v), 'rgba(255,255,255,.12)', 10)}<em>${esc(PART_SHORT[x.p])}</em></span>`).join('')}</div></div></div></button>
+    <button type="button" class="ts-next" data-a="recoNext"><span>今日のおすすめ<b>${esc(rec.m.name)}</b></span>${ICON.chevR}</button></div>`;
+}
+function openStateDetail() {
+  const { parts, agg } = partRecovery();
+  openSheet({ title: '今日の状態', render: () => `<div class="sd-list">${parts.map((x) => {
+    const pct = x.v == null ? null : Math.round(x.v * 100);
+    return `<div class="sd-row"><div class="sd-h"><b>${esc(x.p)}</b><span class="num">${pct == null ? '記録なし' : pct + '%'}</span></div>
+      <div class="sd-bar"><i style="width:${pct || 0}%;background:${recCol(x.v)}"></i></div>
+      ${x.last ? `<div class="sd-s">前回 ${fmtRelDay(x.last)}</div>` : ''}</div>`;
+  }).join('')}</div><p class="tiny faint" style="margin:12px 2px 0">鍛えたセット数と経過時間から見積もった目安です。</p>` });
 }
 function begFirst() { return lv() === 'beginner' && DB.sessions.filter((s) => !isDemoSes(s)).length < 3; }
 function recommendMenu() {
@@ -8265,7 +8353,7 @@ function prStrip() {
   for (const x of list) { if (seen.has(x.ex.id)) continue; seen.add(x.ex.id); top.push(x); if (top.length >= 6) break; }
   if (!top.length) return '';
   return `<section class="sec"><div class="sec-h"><h2>${ICON.trophy || ICON.bolt} 最近の自己ベスト</h2><button type="button" class="link" data-a="tab" data-tab="review">すべて見る</button></div>
-    <div class="pr-strip pr-list">${top.slice(0, 4).map((x) => `<button type="button" class="pr-chip" data-a="exDetail" data-id="${esc(x.ex.id)}"><span class="pr-m"><span class="pr-n">${esc(x.ex.name)}</span>${x.top ? `<span class="pr-e">推定1RM ${fmtNum(x.v)}kg（+${fmtNum(round1(x.v - x.prev))}）・<span class="pr-d">${fmtRelDay(x.date)}</span></span></span><b class="num wr">${fmtNum(x.top.w)}<small>kg</small>×${x.top.r}<small>回</small></b>` : `<span class="pr-e">+${fmtNum(round1(x.v - x.prev))}・<span class="pr-d">${fmtRelDay(x.date)}</span></span></span><b class="num">${fmtNum(x.v)}<small>${unitOf(x.ex)}</small></b>`}</button>`).join('')}</div></section>`;
+    <div class="pr-strip pr-list">${top.slice(0, 4).map((x) => `<button type="button" class="pr-chip" data-a="exDetail" data-id="${esc(x.ex.id)}"${x.top ? ` title="推定1RM ${fmtNum(x.v)}kg（+${fmtNum(round1(x.v - x.prev))}）"` : ''}><span class="pr-m"><span class="pr-n">${esc(x.ex.name)}</span>${x.top ? `<span class="pr-e"><span class="pr-d">${fmtRelDay(x.date)}</span></span></span><b class="num wr">${fmtNum(x.top.w)}<small>kg</small>×${x.top.r}<small>回</small></b>` : `<span class="pr-e">+${fmtNum(round1(x.v - x.prev))}・<span class="pr-d">${fmtRelDay(x.date)}</span></span></span><b class="num">${fmtNum(x.v)}<small>${unitOf(x.ex)}</small></b>`}</button>`).join('')}</div></section>`;
 }
 /* メニューを使わない開始方法（メニュー一覧の上に置く） */
 function quickStart() {
@@ -8336,13 +8424,13 @@ function renderTrain() {
   const rec = !DB.active && recommendMenu();
   if (rec && !UI.reorder) {
     const parts = [...new Set(rec.m.exerciseIds.map((id) => getEx(id).part))].filter((p) => CATEGORIES.includes(p));
-    const reason = rec.beg ? 'マシン中心の5種目。フォームが安定しやすく、はじめての方に向いています' : !IDX().sessions.length ? 'まずはこのメニューから始めてみましょう' : `${parts.map((p) => PART_SHORT[p]).join('と')}の回復度 <b class="num">${Math.round(rec.ready * 100)}</b>%<br>${rec.last ? `前回は${fmtRelDay(rec.last)}` : 'まだ実施していません'}`;
+    const reason = rec.beg ? 'マシン中心の5種目。フォームが安定しやすく、はじめての方に向いています' : !IDX().sessions.length ? 'まずはこのメニューから始めてみましょう' : `回復 <b class="num">${Math.round(rec.ready * 100)}</b>% ・ ${rec.last ? `前回 ${fmtRelDay(rec.last)}` : 'はじめて'}`;
     const glowFills = {}; for (const k of Object.keys(rec.mm.fills)) glowFills[k] = rec.mm.fills[k].length > 7 ? '#ffb54799' : '#ffb547';
     for (const k of rec.mm.primary) glowFills[k] = '#ff7a3d';
     const first = !UI.scanned && DB.ui.onboarded; if (first) UI.scanned = true;
     const recoCard = `<div class="card reco${first ? ' intro' : ''}"><i class="hud${first ? ' scan' : ''}" aria-hidden="true"></i><div class="reco-top"><div class="reco-body">${bodySvg(glowFills, { labels: false, glow: true })}</div><div style="flex:1;min-width:0"><div class="reco-kicker"><i class="live" aria-hidden="true"></i>今日のおすすめ</div>
       <div class="reco-name">${esc(rec.m.name)}</div><div class="reco-why">${reason}</div>
-      ${rec.mm.primary.length ? `<div class="reco-tags">${[...new Set(rec.mm.primary.map((k) => MUSCLES[k].replace(/（.*?）/g, '')))].slice(0, 4).map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}</div></div>
+      </div></div>
       <button type="button" class="btn btn-primary btn-block btn-lg" style="margin-top:12px" ${rec.beg && rec.m.id === '__beg' ? 'data-a="begStart"' : `data-a="startMenu" data-id="${esc(rec.m.id)}"`}>${ICON.play}このメニューで開始</button></div>`;
     // 今日の状態（消耗している筋肉・回復済みの筋肉）を1枚目に、おすすめを2枚目に。横にフリックで切り替え
     const stateCard = IDX().sessions.length ? todayStateCard(rec) : '';
@@ -8363,8 +8451,8 @@ function renderTrain() {
       <div class="mt"><h3>${esc(m.name)}${presetUnchanged(m) ? '<span class="tag-preset" title="例のメニュー（編集できます）">例</span>' : ''}</h3>${UI.reorder
         ? `<button type="button" class="icon-btn" data-a="menuMove" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(m.name)}を上へ">${ICON.up}</button><button type="button" class="icon-btn" data-a="menuMove" data-i="${i}" data-d="1" ${i === DB.menus.length - 1 ? 'disabled' : ''} aria-label="${esc(m.name)}を下へ">${ICON.down}</button>`
         : `<button type="button" class="icon-btn" data-a="menuMore" data-id="${esc(m.id)}" aria-label="${esc(m.name)}の操作" style="margin:-8px -10px -8px 0">${ICON.more}</button>`}</div>
-      <div class="ex">${ids.map((id) => esc(getEx(id).name)).join('、') || '<span class="faint">種目がありません</span>'}</div>
-      <div class="mfoot"><div class="meta meta-row"><span><b class="num">${ids.length}</b>種目</span><span><b class="num">${totalSets}</b>セット</span><span>${last ? fmtRelDay(last) : '未実施'}</span></div>
+      ${ids.length ? '' : '<div class="ex"><span class="faint">種目がありません</span></div>'}
+      <div class="mfoot"><div class="meta meta-row"><span><b class="num">${ids.length}</b>種目</span><span>${last ? fmtRelDay(last) : '未実施'}</span></div>
       ${UI.reorder ? '' : `<button type="button" class="btn-start" data-a="startMenu" data-id="${esc(m.id)}" ${ids.length ? '' : 'disabled'}>${ICON.play}開始</button>`}</div></div></article>`;
   }).join('');
   if (hidden > 0 && !UI.reorder) h += `<p class="hidden-note">ウェイトリフティングのメニュー ${hidden}件を非表示にしています。<button type="button" class="link" data-a="goWlSetting">表示する</button></p>`;
@@ -8416,6 +8504,7 @@ function deleteMenu(m) {
   undoToast(`「${m.name}」を削除しました（記録は残ります）`, () => { if (DB.menus.some((x) => x.id === m.id)) return; DB.menus.splice(Math.min(i, DB.menus.length), 0, m); touch(); refreshAll(); });
 }
 Object.assign(ACT, {
+  stateDetail: () => openStateDetail(),
   recoNext: (el) => { const t = el.closest('.reco-car').querySelector('.reco-track'); t.scrollTo({ left: t.scrollWidth, behavior: 'smooth' }); },
   begStart: () => startWorkout(BEGINNER_MENU, 'はじめての全身（マシン中心）', null),
   begHide: () => { DB.ui.begHide = true; save(); renderTab(); toast('設定の「経験レベル」からいつでも戻せます'); },
@@ -8569,7 +8658,7 @@ function mapFills(mode) {
   return { fills, legend, agg };
 }
 function muscleInfo(k, agg) {
-  if (!k) return `<div class="muscle-info faint small center">人体図の筋肉をタップすると詳細を表示します</div>`;
+  if (!k) return `<div class="muscle-info empty-hint" aria-hidden="true"></div>`;
   const last = agg.last[k];
   const lv = recoveryLevel(agg.fatigue[k]);
   const exs = {};
@@ -8672,7 +8761,7 @@ function renderReview() {
   // 自己ベスト
   h += '\u0001pr\u0001';
   const prAll = prEvents().slice(0, 10); const prs = UI.prMore ? prAll : prAll.slice(0, 3);
-  h += `${foldSec('pr', '', `${ICON.trophy} 自己ベスト更新`, true)}</div>${prs.length ? prs.map((p) => `<button type="button" class="pr-row" data-a="exDetail" data-id="${esc(p.ex.id)}"><span class="pr-m"><b>${esc(p.ex.name)}</b><span>${fmtDate(p.date)} ・ ${p.top ? `推定1RM ${fmtNum(p.v)}kg ${deltaHtml(p.v, p.prev)}` : p.key === 'time' ? '最長' : '最多回数'}</span></span><span class="pr-v">${p.top ? `<b class="num">${fmtNum(p.top.w)}<small>kg</small>×${p.top.r}<small>回</small></b><em class="faint">実際に挙げた重さ</em>` : `<b class="num">${fmtNum(p.v)}<small>${p.key === 'time' ? '秒' : '回'}</small></b>${deltaHtml(p.v, p.prev)}`}</span></button>`).join('') : '<p class="empty-mini">記録を重ねると、自己ベストの更新がここに並びます。</p>'}
+  h += `${foldSec('pr', '', `${ICON.trophy} 自己ベスト更新`, true)}</div>${prs.length ? prs.map((p) => `<button type="button" class="pr-row" data-a="exDetail" data-id="${esc(p.ex.id)}"><span class="pr-m"><b>${esc(p.ex.name)}</b><span>${fmtDate(p.date)} ・ ${p.top ? `推定1RM ${fmtNum(p.v)}kg ${deltaHtml(p.v, p.prev)}` : p.key === 'time' ? '最長' : '最多回数'}</span></span><span class="pr-v">${p.top ? `<b class="num">${fmtNum(p.top.w)}<small>kg</small>×${p.top.r}<small>回</small></b>` : `<b class="num">${fmtNum(p.v)}<small>${p.key === 'time' ? '秒' : '回'}</small></b>${deltaHtml(p.v, p.prev)}`}</span></button>`).join('') : '<p class="empty-mini">記録を重ねると、自己ベストの更新がここに並びます。</p>'}
     ${prAll.length > 3 ? `<button type="button" class="btn btn-ghost btn-block btn-sm" data-a="prMore">${UI.prMore ? '閉じる' : `もっと見る（${prAll.length - 3}）`}</button>` : ''}</section>`;
   // WL分析（体重は Sinclair 係数に使うので、WL がオンのときだけ並べる）
   h += '\u0001tiles\u0001';
