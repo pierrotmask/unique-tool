@@ -1824,7 +1824,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.11.30.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.11.30.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -2026,6 +2026,9 @@ const MASTER_EXERCISES = [
   { id: "chest_49", name: "クラップ腕立て伏せ", en: "Clap Push-up", part: "胸", equipment: "自重", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["chest_08",  "chest_09",  "chest_23",  "chest_24"], muscles: ["chest"], sub: ["triceps",  "delt_f"] },
   { id: "chest_50", name: "リングディップス", en: "Ring Dips", part: "胸", equipment: "自重", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["chest_08",  "chest_09",  "chest_23",  "chest_24"], muscles: ["chest",  "triceps"], sub: ["delt_f",  "abs"] },
   { id: "chest_51", name: "チューブ・チェストプレス", en: "Band Chest Press", part: "胸", equipment: "その他", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["chest_25",  "chest_01",  "chest_02",  "chest_03"], muscles: ["chest"], sub: ["triceps",  "delt_f"] },
+  { id: "chest_52", name: "プッシュアッププラス", en: "Push-up Plus", part: "胸", equipment: "自重", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["chest_08", "chest_46", "chest_23", "chest_24"], muscles: ["chest"], sub: ["delt_f", "triceps", "abs"] },
+  { id: "chest_53", name: "デフィシット・プッシュアップ", en: "Deficit Push-up", part: "胸", equipment: "自重", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["chest_08", "chest_46", "chest_23", "chest_52"], muscles: ["chest"], sub: ["triceps", "delt_f"] },
+  { id: "chest_54", name: "TRX・チェストプレス", en: "Suspension Chest Press", part: "胸", equipment: "その他", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["chest_08", "chest_43", "chest_51", "chest_52"], muscles: ["chest"], sub: ["triceps", "delt_f", "abs"] },
   { id: "back_01", name: "デッドリフト", en: "Deadlift", part: "背中", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 5, relatedIds: ["leg_03", "back_04", "wl_08", "back_08"], muscles: ["hams", "glutes", "lowback"], sub: ["quads", "traps", "upback", "forearm", "lats"] },
   { id: "back_02", name: "懸垂（チンニング）", en: "Pull-up", part: "背中", equipment: "自重", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["back_03", "back_05", "back_06"], muscles: ["lats"], sub: ["biceps", "upback", "delt_r", "forearm"] },
   { id: "back_03", name: "ラットプルダウン", en: "Lat Pulldown", part: "背中", equipment: "マシン", stepKg: 2.5, defaultTargetReps: 10, relatedIds: ["back_02", "back_06", "back_05"], muscles: ["lats"], sub: ["biceps", "upback", "delt_r", "forearm"] },
@@ -2080,6 +2083,7 @@ const MASTER_EXERCISES = [
   { id: "back_52", name: "ワンアーム・マシンロウ", en: "Single-arm Machine Row", part: "背中", equipment: "マシン", stepKg: 5.0, defaultTargetReps: 10, relatedIds: ["back_14",  "back_24",  "back_37",  "back_41"], muscles: ["lats",  "upback"], sub: ["biceps",  "delt_r"] },
   { id: "back_53", name: "ロープ・シーテッドロウ", en: "Rope Seated Row", part: "背中", equipment: "ケーブル", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["back_45",  "back_33",  "back_38",  "back_51"], muscles: ["upback",  "lats"], sub: ["delt_r",  "biceps"] },
   { id: "back_54", name: "スキャプラ・プルアップ", en: "Scapular Pull-up", part: "背中", equipment: "自重", stepKg: 2.5, defaultTargetReps: 10, relatedIds: ["back_33",  "back_38",  "back_45",  "back_51"], muscles: ["upback",  "lats"], sub: ["traps"] },
+  { id: "back_55", name: "TRXロウ", en: "Suspension Row", part: "背中", equipment: "その他", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["back_21", "back_51", "back_06", "back_02"], muscles: ["lats", "upback"], sub: ["biceps", "delt_r", "forearm"] },
   { id: "shoulder_01", name: "バーベルショルダープレス", en: "Overhead Press", part: "肩", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["shoulder_02", "shoulder_08", "wl_07"], muscles: ["delt_f", "triceps"], sub: ["delt_s", "traps", "upback", "abs"] },
   { id: "shoulder_02", name: "ダンベルショルダープレス", en: "Dumbbell Shoulder Press", part: "肩", equipment: "ダンベル", stepKg: 2.0, defaultTargetReps: 10, relatedIds: ["shoulder_01", "shoulder_08", "shoulder_03"], muscles: ["delt_f", "triceps"], sub: ["delt_s", "traps", "upback", "abs"] },
   { id: "shoulder_03", name: "サイドレイズ", en: "Lateral Raise", part: "肩", equipment: "ダンベル", stepKg: 1.0, defaultTargetReps: 15, relatedIds: ["shoulder_06", "shoulder_04", "shoulder_05"], muscles: ["delt_s"], sub: ["traps", "delt_f"] },
@@ -2128,6 +2132,7 @@ const MASTER_EXERCISES = [
   { id: "shoulder_46", name: "チューブ・サイドレイズ", en: "Band Lateral Raise", part: "肩", equipment: "その他", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["shoulder_03",  "shoulder_06",  "shoulder_11",  "shoulder_12"], muscles: ["delt_s"], sub: ["traps"] },
   { id: "shoulder_47", name: "ケトルベル・プレス", en: "Kettlebell Press", part: "肩", equipment: "その他", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["shoulder_01",  "shoulder_02",  "shoulder_08",  "shoulder_10"], muscles: ["delt_f",  "triceps"], sub: ["delt_s",  "abs"] },
   { id: "shoulder_48", name: "トラップバー・シュラッグ", en: "Trap-bar Shrug", part: "肩", equipment: "その他", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["shoulder_09",  "shoulder_18",  "shoulder_37",  "shoulder_41"], muscles: ["traps"], sub: ["forearm"] },
+  { id: "shoulder_49", name: "フルカン・レイズ", en: "Full Can Raise", part: "肩", equipment: "ダンベル", stepKg: 1.0, defaultTargetReps: 15, relatedIds: ["shoulder_03", "shoulder_04", "shoulder_23", "shoulder_32"], muscles: ["delt_s", "delt_f"], sub: ["traps"] },
   { id: "leg_01", name: "バックスクワット", en: "Back Squat", part: "脚", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["wl_05", "leg_02", "leg_04", "leg_07"], muscles: ["quads", "glutes"], sub: ["adduct", "lowback", "hams", "abs"] },
   { id: "leg_02", name: "レッグプレス", en: "Leg Press", part: "脚", equipment: "マシン", stepKg: 5.0, defaultTargetReps: 10, relatedIds: ["leg_01", "leg_04", "leg_05"], muscles: ["quads", "glutes"], sub: ["adduct", "hams"] },
   { id: "leg_03", name: "ルーマニアンデッドリフト", en: "Romanian Deadlift", part: "脚", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 8, relatedIds: ["back_01", "leg_06", "leg_09"], muscles: ["hams", "glutes"], sub: ["lowback", "upback", "forearm"] },
@@ -2215,6 +2220,12 @@ const MASTER_EXERCISES = [
   { id: "leg_85", name: "スレッドプル", en: "Sled Pull", part: "脚", equipment: "その他", stepKg: 10.0, defaultTargetReps: 20, relatedIds: ["leg_82",  "leg_01",  "leg_02",  "leg_04"], muscles: ["quads",  "glutes"], sub: ["hams",  "calves",  "forearm"] },
   { id: "leg_86", name: "デフィシット・リバースランジ", en: "Deficit Reverse Lunge", part: "脚", equipment: "ダンベル", stepKg: 2.0, defaultTargetReps: 10, relatedIds: ["leg_51",  "leg_16",  "leg_83",  "leg_04"], muscles: ["glutes",  "quads"], sub: ["hams",  "adduct"] },
   { id: "leg_87", name: "バーベル・ステップアップ", en: "Barbell Step-up", part: "脚", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 10, relatedIds: ["leg_01",  "leg_13",  "leg_14",  "leg_15"], muscles: ["quads",  "glutes"], sub: ["hams"] },
+  { id: "leg_88", name: "ドンキー・カーフレイズ", en: "Donkey Calf Raise", part: "脚", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["leg_08", "leg_47", "leg_55", "leg_78"], muscles: ["calves"], sub: [] },
+  { id: "leg_89", name: "ラテラル・ステップアップ", en: "Lateral Step-up", part: "脚", equipment: "自重", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["leg_17", "leg_87", "leg_50", "leg_04"], muscles: ["quads", "glutes"], sub: ["adduct"] },
+  { id: "leg_90", name: "ファイヤーハイドラント", en: "Fire Hydrant", part: "脚", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["leg_74", "leg_81", "leg_24", "leg_80"], muscles: ["glutes"], sub: ["abs"] },
+  { id: "leg_91", name: "ニーリング・レッグカール（マシン）", en: "Kneeling Leg Curl Machine", part: "脚", equipment: "マシン", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["leg_06", "leg_22", "leg_58", "leg_21"], muscles: ["hams"], sub: ["calves"] },
+  { id: "leg_92", name: "フロントフット・エレベイテッド・スプリットスクワット", en: "Front-foot-elevated Split Squat", part: "脚", equipment: "ダンベル", stepKg: 2.0, defaultTargetReps: 10, relatedIds: ["leg_52", "leg_04", "leg_84", "leg_44"], muscles: ["quads", "glutes"], sub: ["hams", "adduct"] },
+  { id: "leg_93", name: "フィートエレベイテッド・グルートブリッジ", en: "Feet-elevated Glute Bridge", part: "脚", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["leg_26", "leg_72", "leg_09", "leg_42"], muscles: ["glutes", "hams"], sub: ["abs"] },
   { id: "arm_01", name: "バーベルカール", en: "Barbell Curl", part: "腕", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 10, relatedIds: ["arm_02", "arm_03", "arm_04"], muscles: ["biceps"], sub: ["forearm"] },
   { id: "arm_02", name: "ダンベルカール", en: "Dumbbell Curl", part: "腕", equipment: "ダンベル", stepKg: 1.0, defaultTargetReps: 10, relatedIds: ["arm_01", "arm_03", "arm_04"], muscles: ["biceps"], sub: ["forearm"] },
   { id: "arm_03", name: "ハンマーカール", en: "Hammer Curl", part: "腕", equipment: "ダンベル", stepKg: 1.0, defaultTargetReps: 10, relatedIds: ["arm_02", "arm_01", "arm_04"], muscles: ["biceps", "forearm"], sub: [] },
@@ -2270,6 +2281,8 @@ const MASTER_EXERCISES = [
   { id: "arm_53", name: "プレートピンチ", en: "Plate Pinch", part: "腕", equipment: "その他", stepKg: 1.0, defaultTargetReps: 30, relatedIds: ["arm_51",  "arm_52",  "arm_14",  "arm_23"], muscles: ["forearm"], sub: [], timed: true },
   { id: "arm_54", name: "ナロー腕立て伏せ", en: "Close-grip Push-up", part: "腕", equipment: "自重", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["arm_22",  "arm_08",  "arm_21",  "arm_40"], muscles: ["triceps",  "chest"], sub: ["delt_f"] },
   { id: "arm_55", name: "ダンベル・リバースカール", en: "Dumbbell Reverse Curl", part: "腕", equipment: "ダンベル", stepKg: 2.0, defaultTargetReps: 12, relatedIds: ["arm_14",  "arm_44",  "arm_03",  "arm_25"], muscles: ["forearm",  "biceps"], sub: [] },
+  { id: "arm_56", name: "ダンベル・クローズグリッププレス", en: "Dumbbell Close-grip Press", part: "腕", equipment: "ダンベル", stepKg: 2.0, defaultTargetReps: 10, relatedIds: ["arm_08", "arm_35", "arm_36", "arm_22"], muscles: ["triceps"], sub: ["chest", "delt_f"] },
+  { id: "arm_57", name: "トライセプス・ディップス（平行棒）", en: "Parallel Bar Triceps Dip", part: "腕", equipment: "自重", stepKg: 2.5, defaultTargetReps: 10, relatedIds: ["arm_18", "arm_26", "chest_09", "arm_05"], muscles: ["triceps"], sub: ["chest", "delt_f"] },
   { id: "abs_01", name: "クランチ", en: "Crunch", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 20, relatedIds: ["abs_02", "abs_06", "abs_08"], muscles: ["abs"], sub: ["oblique"] },
   { id: "abs_02", name: "シットアップ", en: "Sit-up", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 20, relatedIds: ["abs_01", "abs_08", "abs_03"], muscles: ["abs"], sub: ["oblique"] },
   { id: "abs_03", name: "レッグレイズ", en: "Leg Raise", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["abs_04", "abs_02", "abs_05"], muscles: ["abs"], sub: ["oblique", "quads"] },
@@ -2317,7 +2330,12 @@ const MASTER_EXERCISES = [
   { id: "abs_45", name: "キャプテンズチェア・レッグレイズ", en: "Captain's Chair Leg Raise", part: "腹筋", equipment: "マシン", stepKg: 5.0, defaultTargetReps: 12, relatedIds: ["abs_22",  "abs_01",  "abs_02",  "abs_03"], muscles: ["abs"], sub: ["oblique",  "quads"] },
   { id: "abs_46", name: "ベンチ・ニーアップ", en: "Bench Knee Tuck", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["abs_01",  "abs_02",  "abs_03",  "abs_04"], muscles: ["abs"], sub: ["quads"] },
   { id: "abs_47", name: "Vシット", en: "V-sit Hold", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 20, relatedIds: ["abs_01",  "abs_02",  "abs_03",  "abs_04"], muscles: ["abs"], sub: ["quads"], timed: true },
-  { id: "abs_48", name: "ホロー・ロック", en: "Hollow Rock", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["abs_01",  "abs_02",  "abs_03",  "abs_04"], muscles: ["abs"], sub: ["quads"] }
+  { id: "abs_48", name: "ホロー・ロック", en: "Hollow Rock", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 15, relatedIds: ["abs_01",  "abs_02",  "abs_03",  "abs_04"], muscles: ["abs"], sub: ["quads"] },
+  { id: "abs_49", name: "ケトルベル・ウインドミル", en: "Kettlebell Windmill", part: "腹筋", equipment: "その他", stepKg: 2.0, defaultTargetReps: 8, relatedIds: ["abs_38", "abs_10", "abs_31", "abs_43"], muscles: ["oblique"], sub: ["delt_s", "hams", "glutes"] },
+  { id: "abs_50", name: "ランドマイン180", en: "Landmine 180", part: "腹筋", equipment: "バーベル", stepKg: 2.5, defaultTargetReps: 10, relatedIds: ["abs_07", "abs_15", "abs_16", "abs_49"], muscles: ["oblique"], sub: ["abs", "delt_f"] },
+  { id: "abs_51", name: "ケーブル・ローテーション", en: "Cable Rotation", part: "腹筋", equipment: "ケーブル", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["abs_15", "abs_16", "abs_07", "abs_50"], muscles: ["oblique"], sub: ["abs"] },
+  { id: "abs_52", name: "プランクジャック", en: "Plank Jack", part: "腹筋", equipment: "自重", stepKg: 2.5, defaultTargetReps: 20, relatedIds: ["abs_09", "abs_13", "abs_33", "abs_37"], muscles: ["abs"], sub: ["glutes", "delt_f"] },
+  { id: "abs_53", name: "バランスボール・ニータック", en: "Stability Ball Knee Tuck", part: "腹筋", equipment: "その他", stepKg: 2.5, defaultTargetReps: 12, relatedIds: ["abs_17", "abs_46", "abs_13", "abs_09"], muscles: ["abs"], sub: ["delt_f"] }
 ];
 /* ---------- よく呼ばれる名前（通称）→ 正式名 ----------
    ids の先頭が「ふつうそう呼ぶもの」。検索のいちばん上に出し、一覧では「通称」を付ける（nl：部位名などで札は付けない）
@@ -2614,7 +2632,25 @@ const EX_DESC = {
   abs_37: '四つんばいでひざを少し浮かせて保つ', abs_38: 'ダンベルを片手に下げ、体を横へ倒す', abs_39: 'プレートを胸に抱えてクランチ',
   abs_40: 'バランスボールの上で行うクランチ', abs_41: '重りを片手だけに持って歩く', abs_42: 'バーベルを転がして行う腹筋ローラー',
   abs_43: 'ケーブルを片手に持ち、体を横へ倒す', abs_44: '立って上のケーブルを持ち、背中を丸める', abs_45: '台にひじをのせ、脚を上げる',
-  abs_46: 'ベンチに座り、ひざを胸へ引き寄せる', abs_47: '座ったまま手足を上げてV字を保つ', abs_48: '丸めた姿勢でゆりかごのように揺れる'
+  abs_46: 'ベンチに座り、ひざを胸へ引き寄せる', abs_47: '座ったまま手足を上げてV字を保つ', abs_48: '丸めた姿勢でゆりかごのように揺れる',
+  chest_52: '腕立ての上で背中を丸め、肩甲骨を前へ押し出す',
+  chest_53: '台や持ち手に手を置き、胸を深く沈める腕立て',
+  chest_54: '吊りベルトを握り、前傾した体を押し戻す',
+  back_55: '吊りベルトを握り、後ろに傾いた体を引き寄せる',
+  shoulder_49: '親指を上にして、斜め前へ腕を上げる',
+  leg_88: '上体を前に倒して台に手をつき、かかとを上げ下げする',
+  leg_89: '台の横に立ち、横向きに片脚で上る',
+  leg_90: '四つんばいで、ひざを曲げたまま脚を横へ開く',
+  leg_91: 'マシンに片ひざをつき、かかとをお尻へ引き寄せる',
+  leg_92: '前足を低い台に乗せ、深く沈むスプリットスクワット',
+  leg_93: '足をベンチに乗せて、お尻を持ち上げる',
+  arm_56: 'ダンベル2つをくっつけたまま胸の上で押す',
+  arm_57: '平行棒で体を立てたまま沈んで押し上げる',
+  abs_49: 'ケトルベルを頭上に保ち、体を横に倒して床へ手を伸ばす',
+  abs_50: '床に差したバーの先を、左右に弧を描いて振る',
+  abs_51: '腕を伸ばしたまま、ケーブルを横へひねって引く',
+  abs_52: '腕立ての姿勢のまま、両足を開いて閉じる',
+  abs_53: '足をボールに乗せた腕立て姿勢で、ひざを胸へ引く'
 };
 const exDesc = (e) => (e && isEn() && typeof EX_DESC_EN === 'object' && EX_DESC_EN[e.id]) || (e && EX_DESC[e.id]) || (e && e.desc) || '';
 /* =====================================================================
@@ -5637,6 +5673,24 @@ const EX_DESC_EN = {
   abs_46: "Seated on a bench, pull the knees to the chest",
   abs_47: "Seated, hands and feet up, hold a V",
   abs_48: "In a curled position, rock like a cradle",
+  chest_52: "At the top of a push-up, push your shoulder blades apart",
+  chest_53: "Push-up with hands on blocks or handles for a deeper stretch",
+  chest_54: "Lean into suspension straps and press your body back up",
+  back_55: "Lean back on suspension straps and pull your chest up",
+  shoulder_49: "Raise your arms diagonally forward with thumbs up",
+  leg_88: "Bend forward with hands on a support and raise your heels",
+  leg_89: "Stand beside a box and step up sideways on one leg",
+  leg_90: "On all fours, lift a bent leg out to the side",
+  leg_91: "Kneel on the machine and curl one heel toward your glutes",
+  leg_92: "Split squat with the front foot raised for a deeper range",
+  leg_93: "Feet on a bench, drive your hips up",
+  arm_56: "Press two dumbbells held together over your chest",
+  arm_57: "Dip on parallel bars with an upright torso",
+  abs_49: "Hold a kettlebell overhead and hinge sideways to reach the floor",
+  abs_50: "Swing the end of a landmine bar side to side in an arc",
+  abs_51: "Arms straight, rotate the cable across your body",
+  abs_52: "In a push-up position, jump your feet apart and together",
+  abs_53: "Feet on a ball in a plank, pull your knees to your chest",
 };
 /* ---------- 人体図（筋肉マップ）SVG ----------
    座標系：1体あたり 幅200 × 高さ440（中心線 x=100）。左半身だけを定義し、中心線で反転して左右対称にする。
@@ -9133,10 +9187,10 @@ const SUBGROUPS = {
   '全身・WL': [['スナッチ系', /スナッチ|ソッツ/], ['クリーン系', /クリーン/], ['ジャーク・プレス系', /ジャーク|プレス|スラスター/], ['スクワット系', /スクワット/], ['コンディショニング・その他', /./]],
   '胸': [['フライ系', /フライ|クロスオーバー|ペックデック|プルオーバー|スヴェンド|スクイーズ/], ['自重（腕立て・ディップス）', /腕立て|ディップ|プッシュアップ/], ['インクライン・デクライン', /インクライン|デクライン|ギロチン/], ['プレス（フラット）', /./]],
   '背中': [['デッドリフト・腰', /デッド|ラックプル|グッドモーニング|エクステンション|スーパーマン|ハイパー/], ['懸垂・プルダウン', /懸垂|チンアップ|チンニング|プルダウン|プルアップ|マッスルアップ/], ['ロウ（引く）', /ロウ|ロー$|ローイング/], ['プルオーバー', /./]],
-  '肩': [['僧帽筋（シュラッグ）', /シュラッグ/], ['後部（リア）', /リア|フェイスプル|外旋|プルアパート/], ['横（サイドレイズ）', /サイド|ラテラル|アップライト|Yレイズ/], ['前（フロントレイズ）', /フロント/], ['プレス', /./]],
-  '脚': [['ふくらはぎ', /カーフ/], ['内もも', /アダクション|コペンハーゲン/], ['もも前', /エクステンション|シシー|リバースノルディック|ウォールシット/], ['もも裏・ヒンジ', /デッド|RDL|カール|ノルディック|グルートハム/], ['お尻', /ヒップ|グルート|ブリッジ|キックバック|アブダクション|サイドレッグ|プルスルー|ドンキー|フロッグ|クラムシェル|モンスター/], ['ランジ・片脚', /ランジ|ステップ|ブルガリアン|スプリット|ピストル|シングルレッグ/], ['ジャンプ・スレッド', /ジャンプ|スレッド/], ['スクワット・レッグプレス', /./]],
-  '腕': [['三頭筋', /トライセプス|エクステンション|プレスダウン|キックバック|ディップ|JM|ナロー|ダイヤモンド|テイト|腕立て/], ['前腕・握力', /リスト|グリップ|ピンチ|ハング|ローラー|リバースカール/], ['二頭筋', /./]],
-  '腹筋': [['ひねり・脇腹', /ツイスト|ウッドチョップ|ロータリー|バイシクル|ワイパー|パロフ|オブリーク|サイド|ヒールタッチ|スーツケース/], ['下腹・脚上げ', /レッグレイズ|ニーレイズ|ニーアップ|トゥーズ|リバースクランチ|Vアップ|Vシット|ドラゴン|Lシット|シザーズ|フラッター|ジャックナイフ/], ['体幹・プランク', /プランク|ホロー|デッドバグ|ローラー|ロールアウト|マウンテン|バードドッグ|ベア/], ['上部・クランチ', /./]]
+  '肩': [['僧帽筋（シュラッグ）', /シュラッグ/], ['後部（リア）', /リア|フェイスプル|外旋|プルアパート/], ['横（サイドレイズ）', /サイド|ラテラル|アップライト|Yレイズ|フルカン/], ['前（フロントレイズ）', /フロント/], ['プレス', /./]],
+  '脚': [['ふくらはぎ', /カーフ/], ['内もも', /アダクション|コペンハーゲン/], ['もも前', /エクステンション|シシー|リバースノルディック|ウォールシット/], ['もも裏・ヒンジ', /デッド|RDL|カール|ノルディック|グルートハム/], ['お尻', /ヒップ|グルート|ブリッジ|キックバック|アブダクション|サイドレッグ|プルスルー|ドンキー|フロッグ|クラムシェル|モンスター|ハイドラント/], ['ランジ・片脚', /ランジ|ステップ|ブルガリアン|スプリット|ピストル|シングルレッグ/], ['ジャンプ・スレッド', /ジャンプ|スレッド/], ['スクワット・レッグプレス', /./]],
+  '腕': [['三頭筋', /トライセプス|エクステンション|プレスダウン|キックバック|ディップ|JM|ナロー|ダイヤモンド|テイト|腕立て|クローズグリッププレス/], ['前腕・握力', /リスト|グリップ|ピンチ|ハング|ローラー|リバースカール/], ['二頭筋', /./]],
+  '腹筋': [['ひねり・脇腹', /ツイスト|ウッドチョップ|ロータリー|ウインドミル|ランドマイン|ローテーション|バイシクル|ワイパー|パロフ|オブリーク|サイド|ヒールタッチ|スーツケース/], ['下腹・脚上げ', /レッグレイズ|ニーレイズ|ニーアップ|トゥーズ|リバースクランチ|Vアップ|Vシット|ドラゴン|Lシット|シザーズ|フラッター|ジャックナイフ|ニータック/], ['体幹・プランク', /プランク|ホロー|デッドバグ|ローラー|ロールアウト|マウンテン|バードドッグ|ベア/], ['上部・クランチ', /./]]
 };
 /* 表示する順番（よく使うものから） */
 const SUB_ORDER = {
