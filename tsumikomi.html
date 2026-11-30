@@ -147,6 +147,7 @@ svg{display:block}
 .selHead{display:flex;align-items:center;gap:8px;padding:2px 4px 4px}
 .selInfo{display:flex;gap:10px;padding:0 4px 6px;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:20px;align-items:center}
 .selInfo::-webkit-scrollbar{display:none}
+.selInfo:empty{display:none}
 .selInfo b{color:var(--ink2);margin-left:2px;font-weight:800}
 .selInfo .bad,.selInfo .bad b{color:var(--danger);font-weight:800;display:inline-flex;align-items:center;gap:3px}
 .selInfo .wn{color:var(--warn);font-weight:800}
@@ -243,6 +244,13 @@ svg{display:block}
 .card b{font-size:13px;line-height:1.3;display:block}
 .card small{display:block;font-size:11px;color:var(--ink3);line-height:1.3}
 .card .dims{font-size:12px;color:var(--ink2);font-weight:600}
+.dims{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 0}
+.dcs{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.dc{display:inline-flex;align-items:center;gap:2px;color:var(--ink2)}
+.dc svg{width:15px;height:15px;flex:none;color:var(--ink3)}
+.dc b{font-weight:800;color:var(--ink)}.dc i{font-style:normal;font-size:.85em}
+#spDim .dcs{gap:3px}#spDim .dc{gap:1px}#spDim .dc svg{width:11px;height:11px}#spDim .dc b{font-weight:700;color:inherit}
+.dims .kg{margin-left:8px;color:var(--ink2);font-weight:700}
 .card .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .card .mini{position:absolute;top:6px;right:6px;display:flex;gap:2px}
 .card .mini button{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--ink3);background:var(--surface)}
@@ -311,6 +319,15 @@ svg{display:block}
 .adv summary::-webkit-details-marker{display:none}
 .adv summary svg{width:16px;height:16px}
 .adv[open] summary{color:var(--accent)}
+.dg{position:relative;width:100%;background:var(--surface2);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.dg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dg .dl{color:var(--ink2)}.dg .dl line{stroke:currentColor;stroke-width:1.4}.dg .dl path{fill:currentColor}
+.dg .ex{stroke:var(--ink3);stroke-width:1}
+.dg .dl.hot{color:var(--accent)}.dg .dl.hot line{stroke-width:2.6}.dg .ex.hot{stroke:var(--accent)}
+.dgIn{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:1px;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1.5px var(--line2),0 2px 6px rgba(0,0,0,.08);padding:6px 7px 5px;cursor:text}
+.dgIn input{width:3em;border:0;background:transparent;font-weight:800;font-size:16px;line-height:1.15;text-align:center;outline:none;padding:0;color:var(--ink)}
+.dgIn i{font-style:normal;font-size:10px;color:var(--ink2);font-weight:700}
+.dgIn:focus-within,.dgIn.hot{box-shadow:0 0 0 2.5px var(--accent)}
 .profile{background:var(--surface2);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:8px;margin-bottom:10px}
 .profile svg{width:100%;height:120px}
 .menuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -405,6 +422,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
       <div class="glass pop" id="layerPop">
       <button data-act="bodyVis" id="bodyBtn" aria-label="車体の表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5V12l2.2-5.2A2 2 0 0 1 7 5.5h7.6a2 2 0 0 1 1.5.7L20 11v4.5a1 1 0 0 1-1 1h-1.5M6.5 16.5H15M3 15.5a1 1 0 0 0 1 1h.5"/><circle cx="6.5" cy="16.5" r="2"/><circle cx="16" cy="16.5" r="2"/></svg><span id="bodyLbl">車体</span><i class="lvl" id="bodyLvl"></i></button>
       <button data-act="labels" id="lblBtn" aria-label="名前ラベル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>名前</span></button>
+      <button data-act="dims" id="dimBtn" aria-label="寸法線"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v6M20 7v6M4 10h16"/><path d="m7 7.5-3 2.5 3 2.5M17 7.5l3 2.5-3 2.5"/><path d="M6 20h12" opacity=".5"/></svg><span>寸法</span></button>
       <button data-act="stepStart" id="stepBtn" aria-label="積み込み順を再生"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/><path d="M9 5l3-2v4z" fill="currentColor"/></svg><span>手順</span></button>
       </div>
     </div>
@@ -444,7 +462,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.11.29.5';
+const APP_VERSION = '2026.11.30.1';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -1065,7 +1083,7 @@ function sanitizeState(s){
   S.photos = {}; for(const k of used) if(typeof ph[k] === 'string' && ph[k].startsWith('data:image/') && ph[k].length < 120000) S.photos[k] = ph[k];
   const mv = S.room.move && typeof S.room.move === 'object' ? S.room.move : {};
   S.room.move = {floor:clamp(Math.round(num(mv.floor, 1)), 0, 80), elev:!!mv.elev, boxes:clamp(Math.round(num(mv.boxes, 10)), 0, 999), memo:String(mv.memo || '').slice(0, 300)};
-  S.labels = !!S.labels; S.showCog = !!S.showCog; if(![0,1,2].includes(S.body)) S.body = 0; S.sound = S.sound !== false;
+  S.labels = !!S.labels; S.dims = S.dims !== false; S.showCog = !!S.showCog; if(![0,1,2].includes(S.body)) S.body = 0; S.sound = S.sound !== false;
   S.saves = (Array.isArray(S.saves) ? S.saves : []).filter(x => x && (x.mode === 'car' || x.mode === 'room') && x.data && typeof x.data === 'object')
     .map(x => ({id: typeof x.id === 'string' ? x.id : uid(), name: String(x.name || '保存した配置').slice(0, 40), mode: x.mode, at: num(x.at, Date.now()), data: x.data})).slice(0, 50);
   S.installHide = num(S.installHide, 0);
@@ -1149,6 +1167,20 @@ function glyph(df){
 }
 const strengthBadge = df => df.fragile ? `<span class="badge ng">${ICON.soft}上積みNG</span>` : `<span class="badge st">${ICON.hard}頑丈</span>`;
 const dimTxt = (a,b,c) => `${fmt(a)}×${fmt(b)}×${fmt(c)}`;
+// 寸法の表示：どの辺の長さかを示す小さな立方体アイコン＋数字（文字を読ませない）
+const DIC = (() => {
+  const cube = '<path d="M2 6h8v8H2zM2 6l4-4h8v8l-4 4M10 6l4-4" fill="none" stroke="currentColor" stroke-width="1" opacity=".45" stroke-linejoin="round"/>';
+  const e = d => `<svg viewBox="0 0 16 16" aria-hidden="true">${cube}<path d="${d}" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  return {w:e('M2.5 14h7'), d:e('M10.5 13.5l3-3'), h:e('M2 6.5v7'),
+    dia:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><path d="M2.5 8h11" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    ang:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14V2M3 14l8-11" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><path d="M3 8a6 6 0 0 0 3.4-1.4" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+})();
+const DLB = {w:'幅', d:'奥行', h:'高さ', dia:'直径', ang:'傾き'};
+const dc = (k, v, u='') => `<span class="dc" aria-label="${DLB[k]} ${fmt(v)}${u || 'cm'}">${DIC[k]}<b class="num">${fmt(v)}</b>${u ? `<i>${u}</i>` : ''}</span>`;
+const dimHtml = (a, b, c) => `<span class="dcs">${dc('w', a)}${dc('d', b)}${c !== undefined ? dc('h', c) : ''}</span>`;
+const defDimHtml = df => df.shape === 'cyl'
+  ? `<span class="dcs">${dc('dia', df.axis === 'z' ? Math.min(df.w, df.d) : Math.min(df.d, df.h))}${df.axis === 'z' ? dc('h', df.h) : dc('w', df.w)}</span>`
+  : dimHtml(df.w, df.d, df.h);
 const defDimTxt = df => df.shape === 'cyl' ? (df.axis === 'z' ? `直径${fmt(Math.min(df.w,df.d))}×高さ${fmt(df.h)}` : `直径${fmt(Math.min(df.d,df.h))}×長さ${fmt(df.w)}`) : dimTxt(df.w, df.d, df.h);
 
 /* =====================================================================
@@ -1885,7 +1917,7 @@ function markBody(){
   const lv = S.body === 0 ? 2 : S.body === 1 ? 1 : 0; $('#bodyLvl').innerHTML = [0,1].map(i => `<b class="${i < lv ? 'on' : ''}"></b>`).join('');
   b.classList.toggle('on', S.body !== 2); b.setAttribute('aria-label', ['車体：表示','車体：薄く','車体：非表示'][S.body]);
 }
-function markCam(){ markBody(); const cb = $('#camMenuBtn'), src = document.querySelector(`#camPop [data-v="${cam.view || 'iso'}"] svg`); if(cb && src) cb.innerHTML = src.outerHTML; cb && cb.classList.toggle('on', !!cam.view); document.querySelectorAll('#camBar button[data-act=cam]').forEach(b => b.classList.toggle('on', b.dataset.v === cam.view)); const l = $('#lblBtn'); if(l) l.classList.toggle('on', !!S.labels); }
+function markCam(){ markBody(); const cb = $('#camMenuBtn'), src = document.querySelector(`#camPop [data-v="${cam.view || 'iso'}"] svg`); if(cb && src) cb.innerHTML = src.outerHTML; cb && cb.classList.toggle('on', !!cam.view); document.querySelectorAll('#camBar button[data-act=cam]').forEach(b => b.classList.toggle('on', b.dataset.v === cam.view)); const l = $('#lblBtn'); if(l) l.classList.toggle('on', !!S.labels); const dm = $('#dimBtn'); if(dm) dm.classList.toggle('on', !!S.dims); }
 function resize(){
   const w = view.clientWidth, h = view.clientHeight; if(!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); applyCam();
@@ -2092,6 +2124,133 @@ function cogMarker(){
   const ring = new THREE.Mesh(new THREE.RingGeometry(5, 7, 32), new THREE.MeshBasicMaterial({color:C.accent, transparent:true, opacity:0.6, depthWrite:false})); ring.position.set(c[0], c[1], 0.5); cogG.add(ring);
   world.add(cogG); dirty = true;
 }
+/* ---------- 3D 寸法線（引き出し線つき）：選んだ荷物の幅・奥行・高さとすき間、未選択時は空間の寸法 ---------- */
+const dimG = new THREE.Group(); world.add(dimG);
+let dimSig = '', DIMF = '', dimPx = 1;   // dimPx：画面1pxあたりの長さ(cm)   // DIMF：入力中の寸法（シートの入力欄にフォーカス中）
+const dimTexC = new Map();
+const DIMK = {item:['#2f62ff','#fff'], space:['#2b3442','#fff'], focus:['#2f62ff','#fff'], gap:['#ffffff','#08795c'], neg:['#ff3b4a','#fff']};
+function dimTex(num, unit, kind){
+  const key = kind + ':' + num + unit; let t = dimTexC.get(key); if(t) return t;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), F1 = '800 50px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif', F2 = '700 30px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+  g.font = F1; const w1 = Math.ceil(g.measureText(num).width); g.font = F2; const w2 = unit ? Math.ceil(g.measureText(unit).width) + 4 : 0;
+  cv.width = w1 + w2 + 40; cv.height = 74;
+  const [bg, fg] = DIMK[kind] || DIMK.item;
+  g.fillStyle = bg; roundRect(g, 3, 3, cv.width - 6, cv.height - 6, 34); g.fill();
+  if(kind === 'gap'){ g.lineWidth = 5; g.strokeStyle = '#10a37f'; g.stroke(); }
+  if(kind === 'focus'){ g.lineWidth = 6; g.strokeStyle = '#ffffff'; g.stroke(); }
+  g.fillStyle = fg; g.textBaseline = 'alphabetic'; g.font = F1; g.fillText(num, 20, 55); if(unit){ g.font = F2; g.globalAlpha = 0.85; g.fillText(unit, 20 + w1 + 4, 55); }
+  t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.userData = {w:cv.width, h:cv.height, keep:true};
+  dimTexC.set(key, t); return t;
+}
+function dimBase(){ return SP ? Math.hypot(SP.W, SP.lenY) : 200; }
+function dimMat(kind){
+  const dark = isDark(), col = {item:0x2f62ff, focus:0x2f62ff, space: dark ? 0xd7dde8 : 0x2b3442, gap:0x10a37f, neg:0xff3b4a}[kind] ?? 0x2f62ff;
+  return new THREE.MeshBasicMaterial({color:col, depthTest:false, depthWrite:false, transparent:true, opacity: kind === 'gap' ? 0.95 : 1});
+}
+// a→b の寸法線（両端矢印）、ext：引き出し線 [[p,q],…]、ラベルは中央
+function dimLine(a, b, kind, num, unit='cm', ext=[], sc=1){
+  const r = dimPx*(kind === 'gap' ? 1.1 : 1.45), mat = dimMat(kind);
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
+  if(L > 0.01){
+    const ah = Math.min(r*6.5, L*0.3), dir = B.clone().sub(A).normalize();
+    const add = (m) => { m.renderOrder = 22; dimG.add(m); return m; };
+    const shaft = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.01, L - ah*2), 6), mat));
+    shaft.position.copy(A).add(B).multiplyScalar(0.5); shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
+    for(const [P, d] of [[A, dir.clone().negate()], [B, dir]]){
+      const c = add(new THREE.Mesh(new THREE.ConeGeometry(r*2.7, ah, 10), mat));
+      c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d); c.position.copy(P).addScaledVector(d, -ah/2);
+    }
+  }
+  for(const [p, q] of ext){
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r*0.45, r*0.45, 1, 5), mat); const P0 = new THREE.Vector3(...p), Q = new THREE.Vector3(...q), l = P0.distanceTo(Q); if(l < 0.01) continue;
+    m.scale.y = l; m.position.copy(P0).add(Q).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), Q.clone().sub(P0).normalize()); m.renderOrder = 21; dimG.add(m);
+  }
+  if(num !== null && num !== undefined){
+    const tex = dimTex(num, unit, kind), sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, depthWrite:false, transparent:true, sizeAttenuation:false}));
+    // 画面上で一定の大きさ（約24px、すき間は20px）
+    const px = (kind === 'gap' ? 20 : 24)*sc, vh = Math.max(200, canvas.clientHeight || 600);
+    const hgt = use2D ? px*(ortho.top - ortho.bottom)/vh : px*2/vh/camera.projectionMatrix.elements[5];
+    sp.scale.set(hgt*tex.userData.w/tex.userData.h, hgt, 1);
+    sp.position.copy(A).add(B).multiplyScalar(0.5); sp.renderOrder = 23; dimG.add(sp);
+  }
+}
+function dimLabel(p, kind, num, unit){ dimLine(p, p, kind, num, unit); }
+function camD(){ const v = world.worldToLocal(curCam().position.clone()); return [v.x, v.y, v.z]; }
+// 選んだ荷物：幅・奥行・高さ（カメラ側の辺に引き出す）＋すき間
+function itemDims(it){
+  const b = itemBox(it), cd = camD(), off = Math.max(4, dimPx*30);
+  const nx = cd[0] >= (b.x0 + b.x1)/2 ? 1 : -1, ny = cd[1] >= (b.y0 + b.y1)/2 ? 1 : -1;
+  const xs = nx > 0 ? b.x1 : b.x0, ys = ny > 0 ? b.y1 : b.y0, z = b.z1;
+  const W = b.x1 - b.x0, D = b.y1 - b.y0, H = b.z1 - b.z0;
+  const yl = ys + ny*off, xl = xs + nx*off;
+  dimLine([b.x0, yl, z], [b.x1, yl, z], 'item', fmt(W), 'cm', [[[b.x0, ys, z], [b.x0, yl + ny*off*0.3, z]], [[b.x1, ys, z], [b.x1, yl + ny*off*0.3, z]]]);
+  dimLine([xl, b.y0, z], [xl, b.y1, z], 'item', fmt(D), 'cm', [[[xs, b.y0, z], [xl + nx*off*0.3, b.y0, z]], [[xs, b.y1, z], [xl + nx*off*0.3, b.y1, z]]]);
+  if(!use2D){
+    const hx = xs + nx*off*0.75, hy = ys + ny*off*0.75;
+    dimLine([hx, hy, b.z0], [hx, hy, b.z1], 'item', fmt(H), 'cm', [[[xs, ys, b.z0], [hx + nx*off*0.2, hy + ny*off*0.2, b.z0]], [[xs, ys, b.z1], [hx + nx*off*0.2, hy + ny*off*0.2, b.z1]]]);
+  }
+  // すき間：壁・座席（奥）・ゲート（手前）・天井まで
+  // 寸法ラベル（各辺の中央）と重ならないよう、すき間の線はカメラから遠い側へずらす
+  const sp = SP, g = gapsOf(it), cx = b.x0 + W*(nx > 0 ? 0.3 : 0.7), cy = b.y0 + D*(ny > 0 ? 0.3 : 0.7), cz = (b.z0 + b.z1)/2;
+  const gz = Math.min(cz, b.z0 + 4);
+  const seg = [[[b.x0 - g[0][1], cy, gz], [b.x0, cy, gz]], [[b.x1, cy, gz], [b.x1 + g[1][1], cy, gz]],
+    [[cx, b.y0 - g[2][1], gz], [cx, b.y0, gz]], [[cx, b.y1, z - 0.5], [cx, b.y1 + g[3][1], z - 0.5]], [[cx, cy, b.z1], [cx, cy, b.z1 + g[4][1]]]];
+  g.forEach(([, v], i) => { if(v < 0.5 || (i === 4 && use2D)) return; dimLine(seg[i][0], seg[i][1], 'gap', fmt(v), ''); });
+}
+// 空間：幅・奥行・高さ（＋入力中の項目）
+function spaceDims(){
+  const sp = SP, c = P().cfg, cd = camD(), off = Math.max(8, dimPx*36), F = DIMF;
+  const kd = k => F === k ? 'focus' : 'space';
+  const nx = cd[0] >= sp.W/2 ? 1 : -1, xs = nx > 0 ? sp.W + off : -off, xe = nx > 0 ? sp.W : 0;
+  const ny = cd[1] >= (sp.yMin + sp.D)/2 ? 1 : -1, ys = ny > 0 ? sp.D + off : sp.yMin - off, ye = ny > 0 ? sp.D : sp.yMin;
+  const show = k => !F || F === k || !/^(W|D|H)$/.test(F);
+  if(show('W')) dimLine([0, ys, 0], [sp.W, ys, 0], kd('W'), fmt(c.W), 'cm', [[[0, ye, 0], [0, ys + ny*off*0.3, 0]], [[sp.W, ye, 0], [sp.W, ys + ny*off*0.3, 0]]]);
+  if(sp.mode === 'car'){
+    if(show('D')) dimLine([xs, 0, 0], [xs, sp.D, 0], kd('D'), fmt(c.D), 'cm', [[[xe, 0, 0], [xs + nx*off*0.3, 0, 0]], [[xe, sp.D, 0], [xs + nx*off*0.3, sp.D, 0]]]);
+    if(sp.yMin < 0 || F === 'ext') dimLine([xs, -c.ext, 0], [xs, 0, 0], kd('ext'), fmt(c.ext), 'cm', [[[xe, -c.ext, 0], [xs + nx*off*0.3, -c.ext, 0]]]);
+    if(!use2D){
+      const hy = sp.yMin - off*0.8;
+      if(show('H')) dimLine([xe + nx*off*0.6, sp.yMin, 0], [xe + nx*off*0.6, sp.yMin, sp.H], kd('H'), fmt(c.H), 'cm', [[[xe, sp.yMin, sp.H], [xe + nx*off*0.8, sp.yMin, sp.H]]]);
+      if(c.slope > 0 && (!F || F === 'slope' || F === 'z0')) dimLabel([xe, (sp.D + sp.Dtop)/2, (Math.min(sp.z0, sp.H) + sp.H)/2], kd('slope'), fmt(c.slope), '°');
+      if(F === 'z0') dimLine([xe + nx*off*0.6, sp.D + 2, 0], [xe + nx*off*0.6, sp.D + 2, Math.min(c.z0, sp.H)], 'focus', fmt(c.z0), 'cm', [[[xe, sp.D, Math.min(c.z0, sp.H)], [xe + nx*off*0.8, sp.D + 2, Math.min(c.z0, sp.H)]]]);
+      if(F === 'vis' && c.vis > 0) dimLine([0, sp.D + 2, c.vis], [sp.W, sp.D + 2, c.vis], 'focus', fmt(c.vis), 'cm');
+      if(F === 'step' && c.step > 0) dimLine([sp.W/2, -c.ext/2, 0], [sp.W/2, -c.ext/2, c.step], 'focus', fmt(c.step), 'cm');
+    }
+    if(/^wh/.test(F) && c.whW > 0){
+      const x = nx > 0 ? sp.W - c.whW : 0, x2 = nx > 0 ? sp.W : c.whW;
+      if(F === 'whW') dimLine([x, c.whY0 - 3, c.whH + 2], [x2, c.whY0 - 3, c.whH + 2], 'focus', fmt(c.whW), 'cm');
+      if(F === 'whH' && !use2D) dimLine([(x + x2)/2, (c.whY0 + c.whY1)/2, 0], [(x + x2)/2, (c.whY0 + c.whY1)/2, c.whH], 'focus', fmt(c.whH), 'cm');
+      if(F === 'whY0') dimLine([(x + x2)/2, 0, 1], [(x + x2)/2, c.whY0, 1], 'focus', fmt(c.whY0), 'cm');
+      if(F === 'whY1') dimLine([(x + x2)/2, 0, 1], [(x + x2)/2, c.whY1, 1], 'focus', fmt(c.whY1), 'cm');
+    }
+    if(F === 'split' && seatSplit(c)) dimLine([0, sp.yMin + 3, 1], [seatSplit(c), sp.yMin + 3, 1], 'focus', fmt(c.split), '%');
+  } else {
+    if(show('D')) dimLine([xs, 0, 0], [xs, sp.D, 0], kd('D'), fmt(c.D), 'cm', [[[xe, 0, 0], [xs + nx*off*0.3, 0, 0]], [[xe, sp.D, 0], [xs + nx*off*0.3, sp.D, 0]]]);
+    if(!use2D && show('H')){ const yy = ny > 0 ? sp.D : 0; dimLine([xe + nx*off*0.6, yy, 0], [xe + nx*off*0.6, yy, sp.H], kd('H'), fmt(c.H), 'cm', [[[xe, yy, sp.H], [xe + nx*off*0.8, yy, sp.H]]]); }
+    const m = /^op:([^:]+):(\w+)$/.exec(F), o = m && c.open.find(q => q.id === m[1]);
+    if(o){
+      const g = openingGeom(o, c), Pt = (a, z, n=0) => g.alongX ? [a, g.wp + g.inn*n, z] : [g.wp + g.inn*n, a, z];
+      const zb = o.type === 'door' ? 0 : o.sill, zt = zb + o.h, k = m[2], n = 6;
+      if(k === 'off') dimLine(Pt(0, zb + 2, n), Pt(g.off, zb + 2, n), 'focus', fmt(o.off), 'cm');
+      if(k === 'w') dimLine(Pt(g.off, zt + 6, n), Pt(g.off + o.w, zt + 6, n), 'focus', fmt(o.w), 'cm', [[Pt(g.off, zt, n), Pt(g.off, zt + 9, n)], [Pt(g.off + o.w, zt, n), Pt(g.off + o.w, zt + 9, n)]]);
+      if(k === 'h' && !use2D) dimLine(Pt(g.off + o.w + 6, zb, n), Pt(g.off + o.w + 6, zt, n), 'focus', fmt(o.h), 'cm');
+      if(k === 'sill' && !use2D) dimLine(Pt(g.off + o.w/2, 0, n), Pt(g.off + o.w/2, zb, n), 'focus', fmt(o.sill), 'cm');
+    }
+  }
+}
+function updateDims(){
+  if(!SP) return;
+  const it = SEL && sheetKind !== 'space' ? P().items.find(i => i.id === SEL && i.placed) : null;
+  const on = S.dims && !STEP && (it || sheetKind === 'space' || (!sheetKind && !PLANS));
+  const cd = on ? camD() : [0,0,0];
+  const q = it ? itemBox(it) : {x0:0, x1:SP.W, y0:SP.yMin, y1:SP.D};
+  const sig = on ? [S.mode, it ? it.id + JSON.stringify(it.p) + it.R.join() + JSON.stringify(gapsOf(it)) : '', JSON.stringify(P().cfg), P().seat, DIMF, use2D, isDark(), cd[0] >= (q.x0 + q.x1)/2, cd[1] >= (q.y0 + q.y1)/2, Math.round(Math.log(cam.r)*6), canvas.clientHeight].join('|') : 'off';
+  if(sig === dimSig) return; dimSig = sig;
+  dimPx = 2*cam.r*Math.tan(camera.fov*Math.PI/360)/Math.max(200, canvas.clientHeight || 600);
+  dimG.traverse(o => { if(o.geometry && !o.isSprite) o.geometry.dispose(); if(o.material) o.material.dispose(); }); dimG.clear();
+  if(!on) return;
+  if(it) itemDims(it); else spaceDims();
+}
 // 選んだ荷物から壁・ゲート・天井までのすき間（cm）
 function gapsOf(it){
   const sp = SP, parts = itemParts(it), b = itemBox(it), out = [];
@@ -2110,12 +2269,13 @@ function renderTop(){
   if(S.mode === 'car'){
     const v = VEHICLES.find(x => x.id === S.car.veh), mod = v && JSON.stringify(vehCfg(v.id)) !== JSON.stringify(Object.fromEntries(Object.keys(vehCfg(v.id)).map(k => [k, c[k]])));
     $('#spName').textContent = (v ? v.name : 'カスタム車種') + (mod ? '（調整済み）' : '');
-    $('#spDim').textContent = `${fmt(c.W)}×${fmt(c.D)}×${fmt(c.H)}cm・${fmt(c.slope)}°`;
+    $('#spDim').innerHTML = dimHtml(c.W, c.D, c.H);
   } else {
     const r = ROOMS.find(x => x.id === S.room.preset), mod = r && (r.W !== c.W || r.D !== c.D || r.H !== c.H);
     $('#spName').textContent = (r ? r.name : 'カスタム部屋') + (mod ? '（調整済み）' : '');
-    $('#spDim').textContent = `${fmt(c.W)}×${fmt(c.D)}cm・天井${fmt(c.H)}`;
+    $('#spDim').innerHTML = dimHtml(c.W, c.D, c.H);
   }
+  { const sd = $('#spDim'); sd.style.display = ''; if(sd.scrollWidth > sd.clientWidth + 1) sd.style.display = 'none'; }   // 入りきらないときは名前だけ
   $('#frontLabel').textContent = S.mode === 'car' ? 'リア' : '正面';
   $('#camBar [data-v=front]').setAttribute('aria-label', S.mode === 'car' ? 'リア開口部正面' : '正面');
   $('#undoBtn').disabled = !UNDO[S.mode].length;
@@ -2141,7 +2301,7 @@ function renderSel(){
   const bar = $('#selBar'), it = SEL && P().items.find(i => i.id === SEL && i.placed);
   if(!it){ SEL = null; bar.classList.add('hidden'); placePlanBar(); return; }
   const wd = relParts(it.def, it.R).wd, r = AN && AN.res.get(it.id), lk = lockOf(it);
-  bar.innerHTML = `<div class="selHead"><span class="sw" style="background:${it.def.color}"></span><b>${esc(it.def.name)}</b><span class="dim num">${dimTxt(wd[0], wd[1], wd[2])}</span><button class="x" data-act="deselect" aria-label="選択を解除">${ICON.close}</button></div>
+  bar.innerHTML = `<div class="selHead"><span class="sw" style="background:${it.def.color}"></span><b>${esc(it.def.name)}</b><span class="dim">${dimHtml(wd[0], wd[1], wd[2])}</span><button class="x" data-act="deselect" aria-label="選択を解除">${ICON.close}</button></div>
     <div class="selInfo" id="selInfo">${selInfo(it, r)}</div>
     <div class="acts">
       <button data-act="rotY" ${lk === 2 ? 'disabled' : ''}>${ICON.rotY}回転</button>
@@ -2156,6 +2316,7 @@ function renderSel(){
 function selInfo(it, r){
   if(r && r.issues.length) return `<span class="bad">${ICON.close.replace('<svg ', '<svg style="width:13px;height:13px" ')}${esc(r.issues[0].label)}${r.issues.length > 1 ? ` ほか${r.issues.length - 1}` : ''}</span>`;
   const w = r && r.warn.length ? `<span class="wn">${esc(r.warn[0].label)}</span>` : '';
+  if(S.dims) return w;
   return w + gapsOf(it).map(([k, v]) => `<span class="${v < -0.05 ? 'bad' : ''}">${k}<b class="num">${fmt(v)}</b></span>`).join('');
 }
 function renderSelIssues(){
@@ -2387,7 +2548,7 @@ function renderStep(){
   const wd = relParts(it.def, it.R).wd, deps = [...STEP.dep.get(id)].map(d => items.find(i => i.id === d)).filter(Boolean);
   const where = deps.length ? `「${deps[0].def.name}」${deps.length > 1 ? `ほか${deps.length-1}個` : ''}の上に載せる` : it.p[2] > 0.5 ? (S.mode === 'car' ? 'タイヤハウス・座席の上に置く' : '台の上に置く') : '床に置く';
   const pl = ic('<path d="M7 4v16l13-8z" fill="currentColor"/>'), pa = ic('<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>');
-  bar.innerHTML = `<div class="stepHead"><span class="stepNo num"><span>${STEP.i+1}<small>/ ${STEP.order.length}</small></span></span><div class="tx"><b>${esc(it.def.name)}</b><small class="num">${where}・${dimTxt(wd[0], wd[1], wd[2])}${it.def.fragile ? '・上積みNG' : ''}</small></div><button class="x" data-act="stepEnd" aria-label="手順を閉じる">${ICON.close}</button></div>
+  bar.innerHTML = `<div class="stepHead"><span class="stepNo num"><span>${STEP.i+1}<small>/ ${STEP.order.length}</small></span></span><div class="tx"><b>${esc(it.def.name)}</b><small class="num">${where} ${dimHtml(wd[0], wd[1], wd[2])}${it.def.fragile ? '・上積みNG' : ''}</small></div><button class="x" data-act="stepEnd" aria-label="手順を閉じる">${ICON.close}</button></div>
     <input type="range" min="0" max="${STEP.order.length-1}" value="${STEP.i}" data-step="1" aria-label="積み込み手順">
     <div class="stepCtl"><button data-act="stepGo" data-v="first" aria-label="最初">${ic('<path d="M6 5v14M18 5 9 12l9 7z"/>')}</button><button data-act="stepGo" data-v="prev" aria-label="前へ">${ic('<path d="M15 5 8 12l7 7"/>',2.2)}</button><button class="play" data-act="stepPlay" aria-label="${STEP.play ? '一時停止' : '再生'}">${STEP.play ? pa : pl}</button><button data-act="stepGo" data-v="next" aria-label="次へ">${ic('<path d="m9 5 7 7-7 7"/>',2.2)}</button><button data-act="stepGo" data-v="last" aria-label="最後">${ic('<path d="M18 5v14M6 5l9 7-9 7z"/>')}</button></div>`;
   bar.classList.remove('hidden');
@@ -2413,12 +2574,12 @@ function applyStep(t){
    ===================================================================== */
 let sheetKind = '', sheetPrev = '', toastT = 0;
 function openSheet(kind, title, body, foot){
-  sheetKind = kind;
+  sheetKind = kind; dirty = true;
   $('#shTitle').textContent = title; $('#shBody').innerHTML = body; if(kind !== sheetPrev) $('#shBody').scrollTop = 0; sheetPrev = kind;
   const f = $('#shFoot'); if(foot){ f.innerHTML = foot; f.style.display = ''; } else { f.innerHTML = ''; f.style.display = 'none'; }
   $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
 }
-function closeSheet(){ sheetKind = ''; sheetPrev = ''; $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+function closeSheet(){ sheetKind = ''; sheetPrev = ''; dirty = true; $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 function toast(msg, bad, act){ const t = $('#toast'); t.textContent = msg; if(act){ const b = document.createElement('button'); b.className = 'tAct'; b.dataset.act = act.act; if(act.v) b.dataset.v = act.v; b.textContent = act.label; t.appendChild(b); } t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 5000 : 2400); }
 function busy(on, txt){ $('#busy').classList.toggle('on', on); if(txt) $('#busyText').textContent = txt; }
 let mdRes = null;
@@ -2431,42 +2592,227 @@ function confirmBox(title, text, yes='OK', danger){
 function mdClose(v){ $('#modal').classList.remove('on'); if(mdRes){ const r = mdRes; mdRes = null; r(v); } }
 const isModalOpen = () => $('#modal').classList.contains('on');
 
+/* ---------- 図の上で寸法を入力（寸法線の上に入力欄） ---------- */
+const f1 = v => Math.round(v*10)/10;
+// 寸法線（両端矢印）。k：対応する入力欄のキー（入力中は強調）
+function dl(x1, y1, x2, y2, k){
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1)/L, uy = (y2 - y1)/L, a = Math.min(7, L*0.35), w = 3.4;
+  const hd = (x, y, dx, dy) => `M${f1(x)},${f1(y)}L${f1(x - dx*a - dy*w)},${f1(y - dy*a + dx*w)}L${f1(x - dx*a + dy*w)},${f1(y - dy*a - dx*w)}Z`;
+  return `<g class="dl" data-k="${k}"><line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/><path d="${hd(x2, y2, ux, uy)}${hd(x1, y1, -ux, -uy)}"/></g>`;
+}
+// 引き出し線
+const exl = (x1, y1, x2, y2, k='') => `<line class="ex" data-k="${k}" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/>`;
+// 図＋入力欄。fields：{k, x, y, val, label, unit, attr, id}
+function dgBox(vw, vh, svg, fields, name){
+  const ins = fields.map(f => `<label class="dgIn" data-k="${f.k}" style="left:${(f.x/vw*100).toFixed(2)}%;top:${(f.y/vh*100).toFixed(2)}%"><input inputmode="decimal" ${f.attr || 'data-cfg'}="${f.k}"${f.id ? ` data-id="${f.id}"` : ''} value="${fmt(f.val).replace(/,/g,'')}" aria-label="${esc(f.label)}"><i>${f.unit ?? 'cm'}</i></label>`).join('');
+  return `<div class="dg" data-dg="${name}" style="aspect-ratio:${vw}/${vh}"><svg viewBox="0 0 ${vw} ${vh}" aria-hidden="true">${svg}</svg>${ins}</div>`;
+}
+const DGF = 'fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"';
+// 座席の背もたれ（横から）
+const seatSide = (x, yb, h, folded) => folded
+  ? `<rect x="${f1(x - 44)}" y="${f1(yb - 9)}" width="44" height="9" rx="3" fill="var(--ink3)" opacity=".45"/>`
+  : `<path d="M${f1(x)},${f1(yb)} L${f1(x - 3)},${f1(yb - h)} Q${f1(x - 4)},${f1(yb - h - 6)} ${f1(x - 11)},${f1(yb - h - 4)} L${f1(x - 10)},${f1(yb)}Z" fill="var(--ink3)" opacity=".45"/>`;
+
+// 荷室：横から見た図（奥行・高さ・傾斜）と後ろから見た図（幅）
+function carSideDg(){
+  const c = S.car.cfg, vw = 360, vh = 210, l = 96, r = 92, t = 18, b = 52;
+  const sc = Math.min((vw - l - r)/c.D, (vh - t - b)/c.H), X = y => l + y*sc, Y = z => vh - b - z*sc;
+  const z0 = Math.min(c.z0, c.H), Dt = c.D - Math.tan(c.slope*Math.PI/180)*Math.max(0, c.H - z0);
+  const poly = [[0,0],[c.D,0],[c.D,z0],[Dt,c.H],[0,c.H]].map(([y, z]) => `${f1(X(y))},${f1(Y(z))}`).join(' ');
+  const yD = Y(0) + 22, xH = X(0) - 34;
+  let s = `<polygon points="${poly}" ${DGF}/>` + seatSide(X(0), Y(0), c.H*sc*0.95, false);
+  s += `<line x1="${f1(X(c.D))}" y1="${f1(Y(z0))}" x2="${f1(X(Dt))}" y2="${f1(Y(c.H))}" stroke="var(--warn)" stroke-width="3.5" stroke-linecap="round"/>`;
+  s += exl(X(0), Y(0) + 4, X(0), yD + 6, 'D') + exl(X(c.D), Y(0) + 4, X(c.D), yD + 6, 'D') + dl(X(0), yD, X(c.D), yD, 'D');
+  s += exl(X(0) - 14, Y(c.H), xH - 6, Y(c.H), 'H') + exl(X(0) - 14, Y(0), xH - 6, Y(0), 'H') + dl(xH, Y(0), xH, Y(c.H), 'H');
+  // 傾斜角：垂直線からの角度
+  const ax = X(c.D), ay = Y(z0), rr = Math.min(40, (ay - Y(c.H))*0.8), th = c.slope*Math.PI/180;
+  if(c.slope > 0) s += `<g class="dl" data-k="slope"><line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(ax)}" y2="${f1(Y(c.H))}" stroke-dasharray="3 3"/><path d="M${f1(ax)},${f1(ay - rr)} A${f1(rr)},${f1(rr)} 0 0 0 ${f1(ax - rr*Math.sin(th))},${f1(ay - rr*Math.cos(th))}" fill="none" stroke="currentColor" stroke-width="2"/></g>`;
+  s += `<g fill="var(--ink3)" font-size="10" font-weight="700"><text x="${f1(X(0) - 8)}" y="${vh - 6}" text-anchor="middle">${ICONTXT.seat}</text><text x="${f1(X(c.D) + 4)}" y="${vh - 6}" text-anchor="middle">${ICONTXT.gate}</text></g>`;
+  return dgBox(vw, vh, s, [
+    {k:'D', x:(X(0) + X(c.D))/2, y:yD, val:c.D, label:'奥行（床面）'},
+    {k:'H', x:xH, y:(Y(0) + Y(c.H))/2, val:c.H, label:'荷室の高さ'},
+    {k:'slope', x:Math.min(vw - 40, X(c.D) + 48), y:(Y(z0) + Y(c.H))/2, val:c.slope, label:'リアゲートの傾き', unit:'°'}], 'carSide');
+}
+function carRearDg(){
+  const c = S.car.cfg, vw = 360, vh = 150, l = 40, r = 40, t = 12, b = 46;
+  const sc = Math.min((vw - l - r)/c.W, (vh - t - b)/c.H), x0 = (vw - c.W*sc)/2, X = x => x0 + x*sc, Y = z => vh - b - z*sc;
+  let s = `<rect x="${f1(X(0))}" y="${f1(Y(c.H))}" width="${f1(c.W*sc)}" height="${f1(c.H*sc)}" rx="6" ${DGF}/>`;
+  if(c.whW > 0 && c.whH > 0) for(const x of [0, c.W - c.whW]) s += `<rect x="${f1(X(x))}" y="${f1(Y(c.whH))}" width="${f1(c.whW*sc)}" height="${f1(c.whH*sc)}" rx="3" fill="var(--ink3)" opacity=".45"/>`;
+  const yW = Y(0) + 22;
+  s += exl(X(0), Y(0) + 4, X(0), yW + 6, 'W') + exl(X(c.W), Y(0) + 4, X(c.W), yW + 6, 'W') + dl(X(0), yW, X(c.W), yW, 'W');
+  return dgBox(vw, vh, s, [{k:'W', x:vw/2, y:yW, val:c.W, label:'荷室の幅'}], 'carRear');
+}
+// 詳細：横から（倒した座席の延長・段差、タイヤハウスの位置と高さ、傾斜の始まり、後方視界）
+function carDetailSideDg(){
+  const c = S.car.cfg, vw = 360, vh = 330, l = 76, r = 90, t = 22, b = 124, ext = c.ext;
+  const sc = Math.min((vw - l - r)/(c.D + ext), (vh - t - b)/c.H), X = y => l + (y + ext)*sc, Y = z => vh - b - z*sc;
+  const z0 = Math.min(c.z0, c.H), Dt = c.D - Math.tan(c.slope*Math.PI/180)*Math.max(0, c.H - z0);
+  const poly = [[-ext,0],[c.D,0],[c.D,z0],[Dt,c.H],[-ext,c.H]].map(([y, z]) => `${f1(X(y))},${f1(Y(z))}`).join(' ');
+  let s = `<polygon points="${poly}" ${DGF}/>`;
+  if(ext > 0){ s += `<line x1="${f1(X(0))}" y1="${f1(Y(0))}" x2="${f1(X(0))}" y2="${f1(Y(c.H))}" stroke="var(--accent)" stroke-dasharray="3 3"/>`;
+    if(c.step > 0) s += `<rect x="${f1(X(-ext))}" y="${f1(Y(c.step))}" width="${f1(ext*sc)}" height="${f1(c.step*sc)}" fill="var(--ink3)" opacity=".5"/>`; }
+  const wy0 = clamp(c.whY0, 0, c.D), wy1 = clamp(c.whY1, 0, c.D);
+  if(c.whH > 0 && wy1 > wy0){ const rx = (wy1 - wy0)*sc/2, ry = Math.min(c.whH*sc, rx*1.2); s += `<path d="M${f1(X(wy0))},${f1(Y(0))} A${f1(rx)},${f1(ry)} 0 0 1 ${f1(X(wy1))},${f1(Y(0))}Z" fill="var(--ink3)" opacity=".5"/>`; }
+  s += `<line x1="${f1(X(c.D))}" y1="${f1(Y(z0))}" x2="${f1(X(Dt))}" y2="${f1(Y(c.H))}" stroke="var(--warn)" stroke-width="3.5" stroke-linecap="round"/>`;
+  if(c.vis > 0 && c.vis < c.H) s += `<g class="dl" data-k="vis"><line x1="${f1(X(-ext) - 8)}" y1="${f1(Y(c.vis))}" x2="${f1(X(c.D) + 8)}" y2="${f1(Y(c.vis))}" stroke-dasharray="5 4"/></g><g transform="translate(${f1(X(c.D) + 14)},${f1(Y(c.vis) - 7)})" fill="none" stroke="var(--ink2)" stroke-width="1.6"><path d="M0 7c3-5 11-5 14 0-3 5-11 5-14 0z"/><circle cx="7" cy="7" r="2.2"/></g>`;
+  const rows = [Y(0) + 26, Y(0) + 62, Y(0) + 98], F = [];
+  // 下の段：タイヤハウス前端・後端（座席の背から）、倒した座席の延長
+  s += exl(X(0), Y(0) + 4, X(0), rows[1] + 6, 'whY0');
+  if(c.whH > 0){
+    s += exl(X(wy0), Y(0) + 2, X(wy0), rows[0] + 6, 'whY0') + dl(X(0), rows[0], X(wy0), rows[0], 'whY0');
+    s += exl(X(wy1), Y(0) + 2, X(wy1), rows[1] + 6, 'whY1') + dl(X(0), rows[1], X(wy1), rows[1], 'whY1');
+    F.push({k:'whY0', x:Math.max(X(0) + 30, (X(0) + X(wy0))/2), y:rows[0], val:c.whY0, label:'タイヤハウス前端（座席の背から）'},
+      {k:'whY1', x:Math.max(X(0) + 30, (X(0) + X(wy1))/2), y:rows[1], val:c.whY1, label:'タイヤハウス後端（座席の背から）'});
+    const hx = (X(wy0) + X(wy1))/2; s += dl(hx, Y(0), hx, Y(c.whH), 'whH');
+    F.push({k:'whH', x:hx, y:Y(c.whH) - 20, val:c.whH, label:'タイヤハウスの高さ'});
+  }
+  s += exl(X(-ext), Y(0) + 2, X(-ext), rows[2] + 6, 'ext') + exl(X(0), rows[1] + 6, X(0), rows[2] + 6, 'ext') + dl(X(-ext), rows[2], X(0), rows[2], 'ext');
+  F.push({k:'ext', x:Math.max(40, (X(-ext) + X(0))/2), y:rows[2], val:c.ext, label:'座席を倒したときに延びる長さ'});
+  if(ext > 0){ const sx = X(-ext) + 14; s += dl(sx, Y(0), sx, Y(Math.max(c.step, 0.1)), 'step'); F.push({k:'step', x:Math.max(40, X(-ext/2) + 6), y:Y(c.step) - 24, val:c.step, label:'倒した座席の段差'}); }
+  const zx = X(c.D) + 26; s += exl(X(c.D) + 4, Y(z0), zx + 6, Y(z0), 'z0') + dl(zx, Y(0), zx, Y(z0), 'z0');
+  F.push({k:'z0', x:Math.min(vw - 40, zx + 30), y:(Y(0) + Y(z0))/2, val:c.z0, label:'傾斜が始まる高さ'});
+  if(c.vis >= 0) F.push({k:'vis', x:44, y:Y(clamp(c.vis || c.H*0.8, 0, c.H)), val:c.vis, label:'後方視界の高さ（0で判定しない）'});
+  s += `<g fill="var(--ink3)" font-size="10" font-weight="700"><text x="${f1(X(0))}" y="${f1(Y(0) + 12)}" text-anchor="end" dx="-4">${ICONTXT.seat}</text><text x="${f1(X(c.D))}" y="${f1(Y(0) + 12)}" dx="4" text-anchor="start">${ICONTXT.gate}</text></g>`;
+  return dgBox(vw, vh, s, F, 'carDSide');
+}
+// 詳細：後ろから（タイヤハウスの幅、座席の分割位置）
+function carDetailRearDg(){
+  const c = S.car.cfg, vw = 360, vh = 170, l = 40, r = 40, t = 40, b = 20;
+  const sc = Math.min((vw - l - r)/c.W, (vh - t - b)/c.H), x0 = (vw - c.W*sc)/2, X = x => x0 + x*sc, Y = z => vh - b - z*sc;
+  let s = `<rect x="${f1(X(0))}" y="${f1(Y(c.H))}" width="${f1(c.W*sc)}" height="${f1(c.H*sc)}" rx="6" ${DGF}/>`;
+  const F = [];
+  if(c.whW > 0 && c.whH > 0){
+    for(const x of [0, c.W - c.whW]) s += `<rect x="${f1(X(x))}" y="${f1(Y(c.whH))}" width="${f1(c.whW*sc)}" height="${f1(c.whH*sc)}" rx="3" fill="var(--ink3)" opacity=".5"/>`;
+    const yy = Y(c.whH) - 10; s += exl(X(c.whW), Y(c.whH), X(c.whW), yy - 5, 'whW') + dl(X(0), yy, X(c.whW), yy, 'whW');
+    F.push({k:'whW', x:Math.max(44, X(c.whW/2)), y:yy - 20, val:c.whW, label:'タイヤハウスの幅'});
+  }
+  const xs = c.split > 0 && c.split < 100 ? X(c.W*c.split/100) : X(c.W/2);
+  s += `<g class="dl" data-k="split"><line x1="${f1(xs)}" y1="${f1(Y(c.H) - 6)}" x2="${f1(xs)}" y2="${f1(Y(0))}" stroke-dasharray="5 4" opacity="${c.split > 0 ? 1 : .35}"/></g>` + dl(X(0), Y(c.H) - 12, xs, Y(c.H) - 12, 'split');
+  F.push({k:'split', x:clamp((X(0) + xs)/2, 44, vw - 44), y:Y(c.H) - 26, val:c.split, label:'座席の分割位置（左から、0で分割なし）', unit:'%'});
+  return dgBox(vw, vh, s, F, 'carDRear');
+}
+const ICONTXT = {seat:'座席', gate:'ゲート'};
+
+// 部屋：平面図（幅・奥行、ドア・窓）＋天井高
+function roomDg(){
+  const c = S.room.cfg, vw = 380, vh = 250, l = 20, r = 168, t = 40, b = 26;
+  const sc = Math.min((vw - l - r)/c.W, (vh - t - b)/c.D), ox = l + ((vw - l - r) - c.W*sc)/2, oy = t, X = x => ox + x*sc, Y = y => oy + y*sc;
+  let s = `<rect x="${f1(X(0))}" y="${f1(Y(0))}" width="${f1(c.W*sc)}" height="${f1(c.D*sc)}" rx="2" ${DGF}/>`;
+  for(const o of c.open){
+    const g = openingGeom(o, c), a0 = g.off, a1 = g.off + o.w;
+    const [x0, y0, x1, y1] = g.alongX ? [a0, g.wp, a1, g.wp] : [g.wp, a0, g.wp, a1];
+    s += `<line x1="${f1(X(x0))}" y1="${f1(Y(y0))}" x2="${f1(X(x1))}" y2="${f1(Y(y1))}" stroke="${o.type === 'door' ? 'var(--warn)' : '#3fa9f5'}" stroke-width="5" stroke-linecap="round"/>`;
+    if(o.type === 'door'){
+      const hx = g.alongX ? g.hu : g.wp, hy = g.alongX ? g.wp : g.hu, rr = o.w;
+      const ex = g.alongX ? hx + g.dir*rr : hx, ey = g.alongX ? hy : hy + g.dir*rr, ix = g.alongX ? hx : hx + g.inn*rr, iy = g.alongX ? hy + g.inn*rr : hy;
+      s += `<path d="M${f1(X(ix))},${f1(Y(iy))} L${f1(X(hx))},${f1(Y(hy))} L${f1(X(ex))},${f1(Y(ey))} A${f1(rr*sc)},${f1(rr*sc)} 0 0 ${sweepFlag(g)} ${f1(X(ix))},${f1(Y(iy))}" fill="var(--warn)" opacity=".22" stroke="var(--warn)" stroke-dasharray="3 2"/>`;
+    }
+  }
+  const yW = Y(0) - 18, xD = X(c.W) + 18;
+  s += exl(X(0), Y(0) - 3, X(0), yW - 6, 'W') + exl(X(c.W), Y(0) - 3, X(c.W), yW - 6, 'W') + dl(X(0), yW, X(c.W), yW, 'W');
+  s += exl(X(c.W) + 3, Y(0), xD + 6, Y(0), 'D') + exl(X(c.W) + 3, Y(c.D), xD + 6, Y(c.D), 'D') + dl(xD, Y(0), xD, Y(c.D), 'D');
+  // 天井高：人と天井の簡単な立面
+  const px = vw - 38, fy = vh - b, cy = t + 4;
+  s += `<line x1="${px - 30}" y1="${fy}" x2="${px + 30}" y2="${fy}" stroke="var(--accent)" stroke-width="2"/><line x1="${px - 30}" y1="${cy}" x2="${px + 30}" y2="${cy}" stroke="var(--accent)" stroke-width="2"/>`;
+  const ph = (fy - cy)*170/Math.max(c.H, 180); s += `<g fill="var(--ink3)" opacity=".5"><circle cx="${px + 14}" cy="${f1(fy - ph + 7)}" r="7"/><rect x="${px + 7}" y="${f1(fy - ph + 16)}" width="14" height="${f1(ph - 16)}" rx="6"/></g>`;
+  s += dl(px - 14, fy, px - 14, cy, 'H');
+  s += `<g fill="var(--ink3)" font-size="10" font-weight="700" text-anchor="middle"><text x="${f1(X(c.W/2))}" y="${f1(Y(c.D) + 16)}">手前</text></g>`;
+  return dgBox(vw, vh, s, [
+    {k:'W', x:(X(0) + X(c.W))/2, y:yW, val:c.W, label:'部屋の幅'},
+    {k:'D', x:xD, y:(Y(0) + Y(c.D))/2, val:c.D, label:'部屋の奥行'},
+    {k:'H', x:px - 14, y:(fy + cy)/2, val:c.H, label:'天井の高さ'}], 'room');
+}
+// ドア・窓：室内から見た壁の図（壁の端からの位置・幅・高さ・床からの高さ）
+function openDg(o){
+  const c = S.room.cfg, g = openingGeom(o, c), len = g.len, vw = 340, vh = 210, l = 50, r = 50, t = 36, b = 40;
+  const flip = o.wall === 'F' || o.wall === 'L';   // 室内から壁を見たときの左右
+  const sc = Math.min((vw - l - r)/len, (vh - t - b)/c.H), ox = (vw - len*sc)/2, A = a => ox + (flip ? len - a : a)*sc, Y = z => vh - b - z*sc;
+  const zb = o.type === 'door' ? 0 : o.sill, zt = Math.min(c.H, zb + o.h), a0 = g.off, a1 = g.off + o.w, xl = Math.min(A(a0), A(a1)), xr = Math.max(A(a0), A(a1));
+  const col = o.type === 'door' ? 'var(--warn)' : '#3fa9f5', id = o.id, at = 'data-op';
+  let s = `<rect x="${f1(ox)}" y="${f1(Y(c.H))}" width="${f1(len*sc)}" height="${f1(c.H*sc)}" fill="var(--surface)" stroke="var(--line2)" stroke-width="1.4"/>`;
+  s += `<rect x="${f1(xl)}" y="${f1(Y(zt))}" width="${f1(xr - xl)}" height="${f1((zt - zb)*sc)}" fill="${col}" opacity=".28" stroke="${col}" stroke-width="2"/>`;
+  if(o.type === 'door'){ const hx = A(g.hu) === xl ? xr - 6 : xl + 6; s += `<circle cx="${f1(hx)}" cy="${f1(Y(zb + o.h*0.48))}" r="2.6" fill="${col}"/>`; }
+  const st = A(0), yo = Y(0) + 20;
+  s += `<circle cx="${f1(st)}" cy="${f1(Y(0))}" r="4" fill="var(--ink2)"/>`;
+  s += exl(A(a0), Y(zb) + 2, A(a0), yo + 6, 'off') + dl(st, yo, A(a0), yo, 'off');
+  const yw = Y(zt) - 12; s += exl(xl, Y(zt) - 2, xl, yw - 6, 'w') + exl(xr, Y(zt) - 2, xr, yw - 6, 'w') + dl(xl, yw, xr, yw, 'w');
+  const hx = flip ? xl - 12 : xr + 12; s += dl(hx, Y(zb), hx, Y(zt), 'h');
+  const F = [{k:'off', x:clamp((st + A(a0))/2, 40, vw - 40), y:yo, val:o.off, label:'壁の端（●）からの位置', attr:at, id},
+    {k:'w', x:(xl + xr)/2, y:Math.max(14, yw - 14), val:o.w, label:'幅', attr:at, id},
+    {k:'h', x:clamp(flip ? hx - 30 : hx + 30, 40, vw - 40), y:(Y(zb) + Y(zt))/2, val:o.h, label:'高さ', attr:at, id}];
+  if(o.type !== 'door'){ const sx = (xl + xr)/2; s += dl(sx, Y(0), sx, Y(zb), 'sill'); F.push({k:'sill', x:sx, y:(Y(0) + Y(zb))/2 + 2, val:o.sill, label:'床からの高さ', attr:at, id}); }
+  return dgBox(vw, vh, s, F, `op:${o.id}`);
+}
+
+// 荷物：斜めから見た立体図（幅・奥行・高さ。円柱は直径と長さ、L字は段の寸法も）
+function itemDg(d){
+  const vw = 340, vh = 230, F = [], at = 'data-d';
+  let s = '';
+  if(d.shape === 'cyl'){
+    const dia = Math.max(1, d.dia), len = Math.max(1, d.len), mx = Math.max(dia, len), dv = Math.max(dia, mx*0.2), lv = Math.max(len, mx*0.2);
+    if(d.cylAxis === 'v'){
+      const sc = Math.min(150/dv, 130/lv), w = dv*sc, h = lv*sc, ry = w*0.18, x0 = (vw - w)/2, yb = vh - 40, yt = yb - h;
+      s += `<path d="M${f1(x0)},${f1(yt)} L${f1(x0)},${f1(yb)} A${f1(w/2)},${f1(ry)} 0 0 0 ${f1(x0 + w)},${f1(yb)} L${f1(x0 + w)},${f1(yt)}Z" ${DGF}/><ellipse cx="${f1(x0 + w/2)}" cy="${f1(yt)}" rx="${f1(w/2)}" ry="${f1(ry)}" ${DGF}/>`;
+      s += exl(x0, yt - 4, x0, yt - ry - 22) + exl(x0 + w, yt - 4, x0 + w, yt - ry - 22) + dl(x0, yt - ry - 16, x0 + w, yt - ry - 16, 'dia');
+      s += exl(x0 - 4, yt, x0 - 34, yt) + exl(x0 - 4, yb, x0 - 34, yb) + dl(x0 - 28, yt, x0 - 28, yb, 'len');
+      F.push({k:'dia', x:vw/2, y:Math.max(16, yt - ry - 16), val:d.dia, label:'直径', attr:at}, {k:'len', x:Math.max(42, x0 - 28), y:(yt + yb)/2, val:d.len, label:'高さ', attr:at});
+    } else {
+      const sc = Math.min(200/lv, 120/dv), w = lv*sc, h = dv*sc, rx = h*0.18, x0 = (vw - w)/2 + 10, yb = vh - 50, yt = yb - h;
+      s += `<path d="M${f1(x0)},${f1(yt)} L${f1(x0 + w)},${f1(yt)} A${f1(rx)},${f1(h/2)} 0 0 1 ${f1(x0 + w)},${f1(yb)} L${f1(x0)},${f1(yb)}Z" ${DGF}/><ellipse cx="${f1(x0)}" cy="${f1((yt + yb)/2)}" rx="${f1(rx)}" ry="${f1(h/2)}" ${DGF}/>`;
+      s += exl(x0, yb + 4, x0, yb + 28) + exl(x0 + w, yb + 4, x0 + w, yb + 28) + dl(x0, yb + 22, x0 + w, yb + 22, 'len');
+      s += exl(x0 - 4, yt, x0 - rx - 34, yt) + exl(x0 - 4, yb, x0 - rx - 34, yb) + dl(x0 - rx - 28, yt, x0 - rx - 28, yb, 'dia');
+      F.push({k:'len', x:x0 + w/2, y:Math.min(vh - 16, yb + 22), val:d.len, label:'長さ', attr:at}, {k:'dia', x:Math.max(42, x0 - rx - 28), y:(yt + yb)/2, val:d.dia, label:'直径', attr:at});
+    }
+    return dgBox(vw, vh, s, F, 'item');
+  }
+  // 斜投影：x→右、奥行→右上（30°、0.55倍）、z→上
+  const W = Math.max(1, d.w), D = Math.max(1, d.d), H = Math.max(1, d.h), mx = Math.max(W, D, H);
+  const wv = Math.max(W, mx*0.22), dv = Math.max(D, mx*0.22), hv = Math.max(H, mx*0.22), k = 0.55, cs = Math.cos(Math.PI/6)*k, sn = Math.sin(Math.PI/6)*k;
+  const sc = Math.min((vw - 100 - 70)/(wv + dv*cs), (vh - 60 - 40)/(hv + dv*sn)), ox = 84, oy = vh - 54;
+  const sx = wv/W, sy = dv/D, sz = hv/H;
+  const Pt = (x, y, z) => [ox + (x*sx + y*sy*cs)*sc, oy - (z*sz + y*sy*sn)*sc], pp = a => a.map(q => q.map(f1).join(',')).join(' ');
+  const box = (x0, y0, z0, x1, y1, z1, op) => `<polygon points="${pp([Pt(x0,y0,z0), Pt(x1,y0,z0), Pt(x1,y0,z1), Pt(x0,y0,z1)])}" ${DGF}/>`
+    + `<polygon points="${pp([Pt(x0,y0,z1), Pt(x1,y0,z1), Pt(x1,y1,z1), Pt(x0,y1,z1)])}" ${DGF} fill-opacity="${op}"/>`
+    + `<polygon points="${pp([Pt(x1,y0,z0), Pt(x1,y1,z0), Pt(x1,y1,z1), Pt(x1,y0,z1)])}" ${DGF}/>`;
+  if(d.shape === 'L'){ const lh = clamp(d.lh, 1, H - 1), ud = clamp(d.ud, 1, D - 1); s += box(0, 0, 0, W, D, lh, 1) + box(0, 0, lh, W, ud, H, 1); }
+  else s += box(0, 0, 0, W, D, H, 1);
+  const [ax, ay] = Pt(0, 0, 0), [bx] = Pt(W, 0, 0), [, ty] = Pt(0, 0, H);
+  const yW = ay + 22; s += exl(ax, ay + 4, ax, yW + 6) + exl(bx, ay + 4, bx, yW + 6) + dl(ax, yW, bx, yW, 'w');
+  const xH = ax - 26; s += exl(ax - 4, ty, xH - 6, ty) + exl(ax - 4, ay, xH - 6, ay) + dl(xH, ay, xH, ty, 'h');
+  // 奥行：右下の辺に沿って、外側へ引き出す
+  const [p0x, p0y] = Pt(W, 0, 0), [p1x, p1y] = Pt(W, D, 0), nx = 0.5, ny = 0.87, o = 18;
+  s += exl(p0x + 3, p0y + 3, p0x + nx*(o + 6), p0y + ny*(o + 6)) + exl(p1x + 3, p1y + 3, p1x + nx*(o + 6), p1y + ny*(o + 6)) + dl(p0x + nx*o, p0y + ny*o, p1x + nx*o, p1y + ny*o, 'd');
+  F.push({k:'w', x:(ax + bx)/2, y:Math.min(vh - 16, yW), val:d.w, label:'幅', attr:at}, {k:'h', x:Math.max(40, xH), y:(ay + ty)/2, val:d.h, label:'高さ', attr:at},
+    {k:'d', x:Math.min(vw - 40, (p0x + p1x)/2 + nx*o + 30), y:(p0y + p1y)/2 + ny*o + 4, val:d.d, label:'奥行', attr:at});
+  if(d.shape === 'L'){
+    const lh = clamp(d.lh, 1, H - 1), ud = clamp(d.ud, 1, D - 1);
+    const [qx, qy] = Pt(W, D, 0), [, ry] = Pt(W, D, lh), lx = qx + 14; s += dl(lx, qy, lx, ry, 'lh');
+    const [u0x, u0y] = Pt(0, 0, H), [u1x, u1y] = Pt(0, ud, H); s += dl(u0x - 8, u0y - 8, u1x - 8, u1y - 8, 'ud');
+    F.push({k:'lh', x:Math.min(vw - 40, lx + 30), y:(qy + ry)/2 - 4, val:d.lh, label:'下段の高さ', attr:at}, {k:'ud', x:Math.max(40, (u0x + u1x)/2 - 30), y:Math.max(16, (u0y + u1y)/2 - 22), val:d.ud, label:'上段の奥行', attr:at});
+  }
+  return dgBox(vw, vh, s, F, 'item');
+}
+
+// 設定を変えたら図だけ描き直す（入力中の欄はそのまま。キーボードが閉じないように）
+const DG = {carSide:carSideDg, carRear:carRearDg, carDSide:carDetailSideDg, carDRear:carDetailRearDg, room:roomDg, item:() => draft ? itemDg(draft) : ''};
+function dgHtml(name){ if(name.startsWith('op:')){ const o = S.room.cfg.open.find(x => x.id === name.slice(3)); return o ? openDg(o) : ''; } return DG[name] ? DG[name]() : ''; }
+function syncDgs(){
+  document.querySelectorAll('#shBody .dg[data-dg]').forEach(el => {
+    const html = dgHtml(el.dataset.dg); if(!html) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = html; const nu = tmp.firstElementChild;
+    const keys = e => [...e.querySelectorAll('.dgIn')].map(l => l.dataset.k).join();
+    if(keys(el) !== keys(nu)){ const f = el.dataset.f; el.replaceWith(nu); if(f) nu.dataset.f = f; return; }
+    el.querySelector('svg').replaceWith(nu.querySelector('svg')); el.style.aspectRatio = nu.style.aspectRatio;
+    const nl = [...nu.querySelectorAll('.dgIn')];
+    el.querySelectorAll('.dgIn').forEach((l, i) => { const n = nl[i]; l.style.left = n.style.left; l.style.top = n.style.top; const inp = l.querySelector('input'); if(inp !== document.activeElement) inp.value = n.querySelector('input').value; });
+    dgHot(el, el.dataset.f || '');
+  });
+}
+function dgHot(dg, k){ dg.querySelectorAll('[data-k]').forEach(e => e.classList.toggle('hot', !!k && e.dataset.k === k)); }
+
 /* ---------- 空間シート ---------- */
 function fld(k, label, val, unit='cm', attr='data-cfg', extra=''){
   return `<div class="fld"><label>${label}</label><div class="in"><button class="st" data-act="step" data-k="${k}" data-d="-1" ${extra} aria-label="${label}を減らす">−</button><input inputmode="decimal" ${attr}="${k}" ${extra} value="${fmt(val).replace(/,/g,'')}" aria-label="${label}"><span class="u">${unit}</span><button class="st" data-act="step" data-k="${k}" data-d="1" ${extra} aria-label="${label}を増やす">＋</button></div></div>`;
-}
-function profileSvg(){
-  const c = S.car.cfg, k = Math.tan(c.slope*Math.PI/180), ext = S.car.seat === 'up' ? 0 : c.ext;
-  const y0 = -ext, Dt = c.D - k*Math.max(0, c.H - c.z0), z0 = Math.min(c.z0, c.H);
-  const Wv = 300, Hv = 120, pad = 14, L = c.D - y0, sc = Math.min((Wv - pad*2)/L, (Hv - pad*2)/c.H);
-  const ox = (Wv - L*sc)/2, X = y => ox + (y - y0)*sc, Y = z => Hv - pad - z*sc;
-  const poly = [[y0,0],[c.D,0],[c.D,z0],[Dt,c.H],[y0,c.H]].map(([y,z]) => `${X(y).toFixed(1)},${Y(z).toFixed(1)}`).join(' ');
-  const wy0 = clamp(c.whY0,0,c.D), wy1 = clamp(c.whY1,0,c.D);
-  return `<svg viewBox="0 0 ${Wv} ${Hv}"><polygon points="${poly}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>
-    ${c.whH > 0 && wy1 > wy0 ? `<rect x="${X(wy0)}" y="${Y(c.whH)}" width="${(wy1-wy0)*sc}" height="${c.whH*sc}" fill="var(--ink3)" opacity=".45" rx="3"/>` : ''}
-    ${ext ? `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(c.H)}" stroke="var(--ink3)" stroke-dasharray="3 3"/>` : `<rect x="${X(0)-6}" y="${Y(c.H*0.94)}" width="6" height="${c.H*0.94*sc}" fill="var(--ink3)" opacity=".5" rx="2"/>`}
-    <line x1="${X(c.D)}" y1="${Y(z0)}" x2="${X(Dt)}" y2="${Y(c.H)}" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"/>
-    <text x="${(X(y0)+X(c.D))/2}" y="${Hv-2}" font-size="10" text-anchor="middle" fill="var(--ink2)" font-weight="700">奥行 ${fmt(c.D)}${ext ? `＋${fmt(ext)}` : ''}</text>
-    <text x="${X(c.D)+4}" y="${Y(c.H/2)}" font-size="10" fill="var(--warn)" font-weight="700">${fmt(c.slope)}°</text>
-    <text x="${X(y0)+4}" y="${Y(c.H)+12}" font-size="10" fill="var(--ink2)" font-weight="700">高さ ${fmt(c.H)}</text>
-    <text x="${Wv-pad}" y="${pad-3}" font-size="9" text-anchor="end" fill="var(--ink3)">リアゲート →</text></svg>`;
-}
-function roomSvg(){
-  const c = S.room.cfg, Wv = 300, Hv = 150, pad = 12, sc = Math.min((Wv-pad*2)/c.W, (Hv-pad*2)/c.D);
-  const ox = (Wv - c.W*sc)/2, oy = (Hv - c.D*sc)/2, X = x => ox + x*sc, Y = y => oy + y*sc;
-  let s = `<rect x="${X(0)}" y="${Y(0)}" width="${c.W*sc}" height="${c.D*sc}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" rx="2"/>`;
-  for(const o of c.open){
-    const g = openingGeom(o, c), a0 = g.off, a1 = g.off + o.w;
-    const [x0,y0,x1,y1] = g.alongX ? [a0,g.wp,a1,g.wp] : [g.wp,a0,g.wp,a1];
-    s += `<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x1)}" y2="${Y(y1)}" stroke="${o.type === 'door' ? 'var(--warn)' : '#3fa9f5'}" stroke-width="5" stroke-linecap="round"/>`;
-    if(o.type === 'door'){
-      const hx = g.alongX ? g.hu : g.wp, hy = g.alongX ? g.wp : g.hu, r = o.w;
-      const ex = g.alongX ? hx + g.dir*r : hx, ey = g.alongX ? hy : hy + g.dir*r, ix = g.alongX ? hx : hx + g.inn*r, iy = g.alongX ? hy + g.inn*r : hy;
-      s += `<path d="M${X(ix)},${Y(iy)} L${X(hx)},${Y(hy)} L${X(ex)},${Y(ey)} A${r*sc},${r*sc} 0 0 ${sweepFlag(g)} ${X(ix)},${Y(iy)}" fill="var(--warn)" opacity=".22" stroke="var(--warn)" stroke-dasharray="3 2"/>`;
-    }
-  }
-  s += `<text x="${Wv/2}" y="${Hv-1}" font-size="9" text-anchor="middle" fill="var(--ink3)">手前</text><text x="${Wv/2}" y="9" font-size="9" text-anchor="middle" fill="var(--ink3)">奥</text>`;
-  return `<svg viewBox="0 0 ${Wv} ${Hv}">${s}</svg>`;
 }
 function sweepFlag(g){
   // 戸先(along方向)から室内方向へ回る向き（SVGは y 下向き）
@@ -2477,29 +2823,20 @@ const WALLN = {B:'奥', F:'手前', L:'左', R:'右'};
 function sheetSpace(){
   if(S.mode === 'car'){
     const c = S.car.cfg;
-    const cards = VEHICLES.map(v => `<button class="card ${S.car.veh === v.id ? 'on' : ''}" data-act="veh" data-v="${v.id}"><b>${esc(v.name)}</b><small>${esc(v.sub)}</small><span class="dims num">${v.W}×${v.D}×${v.H}・${v.slope}°</span></button>`).join('');
+    const cards = VEHICLES.map(v => `<button class="card ${S.car.veh === v.id ? 'on' : ''}" data-act="veh" data-v="${v.id}"><b>${esc(v.name)}</b><small>${esc(v.sub)}</small><span class="dims">${dimHtml(v.W, v.D, v.H)}${dc('ang', v.slope, '°')}</span></button>`).join('');
     const body = `<div class="sec"><h3>車種タイプ</h3><div class="grid2 g3">${cards}</div></div>
-      <div class="profile" id="profile">${profileSvg()}</div>
-      <div class="sec"><h3>荷室の寸法</h3><div class="fields">
-        ${fld('W','荷室幅',c.W)}${fld('D','奥行（床面）',c.D)}${fld('H','荷室高',c.H)}${fld('slope','リアゲート傾斜角',c.slope,'°')}
-      </div></div>
-      <details class="adv"><summary>${ICON.edit}詳細設定</summary><div class="fields">
-        ${fld('z0','傾斜の開始高さ',c.z0)}${fld('ext','倒した時の延長',c.ext)}${fld('step','倒した座席の段差',c.step)}${fld('split','座席分割（左）',c.split,'%')}
-        ${fld('pay','積載重量の目安',c.pay,'kg')}${fld('vis','後方視界ライン',c.vis)}
-        ${fld('whW','タイヤハウス幅',c.whW)}${fld('whH','タイヤハウス高',c.whH)}${fld('whY0','タイヤハウス前端',c.whY0)}${fld('whY1','タイヤハウス後端',c.whY1)}
-      </div></details>`;
+      <div class="sec"><h3>荷室の寸法</h3>${carSideDg()}${carRearDg()}</div>
+      <details class="adv"><summary>${ICON.edit}詳細設定</summary>${carDetailSideDg()}${carDetailRearDg()}<div class="fields">${fld('pay','積載重量の目安',c.pay,'kg')}</div></details>`;
     openSheet('space', '荷室の設定', body);
   } else {
     const c = S.room.cfg;
-    const cards = ROOMS.map(r => `<button class="card ${S.room.preset === r.id ? 'on' : ''}" data-act="roomPreset" data-v="${r.id}"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small><span class="dims num">${r.W}×${r.D}cm</span></button>`).join('');
+    const cards = ROOMS.map(r => `<button class="card ${S.room.preset === r.id ? 'on' : ''}" data-act="roomPreset" data-v="${r.id}"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small><span class="dims">${dimHtml(r.W, r.D)}</span></button>`).join('');
     const ops = c.open.map(o => `<div class="card" style="gap:8px"><div class="row"><span style="color:${o.type==='door'?'var(--warn)':'#3fa9f5'}">${o.type === 'door' ? ICON.door : ICON.win}</span><b style="flex:1">${o.type === 'door' ? 'ドア（内開き）' : '窓'}</b><button class="btn sm danger" data-act="opDel" data-v="${o.id}">${ICON.del}</button></div>
       <div class="pills">${['B','F','L','R'].map(w => `<button class="pill ${o.wall === w ? 'on' : ''}" data-act="opWall" data-v="${o.id}" data-w="${w}">${WALLN[w]}の壁</button>`).join('')}</div>
-      <div class="fields">${fld('off','壁の端からの位置',o.off,'cm','data-op',`data-id="${o.id}"`)}${fld('w','幅',o.w,'cm','data-op',`data-id="${o.id}"`)}
-      ${o.type === 'door' ? fld('h','高さ',o.h,'cm','data-op',`data-id="${o.id}"`) + `<div class="fld"><label>吊元（ちょうつがい）</label><div class="pills" style="padding-top:2px"><button class="pill ${o.hinge==='s'?'on':''}" data-act="opHinge" data-v="${o.id}" data-h="s">${o.wall==='L'||o.wall==='R'?'奥側':'左側'}</button><button class="pill ${o.hinge==='e'?'on':''}" data-act="opHinge" data-v="${o.id}" data-h="e">${o.wall==='L'||o.wall==='R'?'手前側':'右側'}</button></div></div>`
-        : fld('sill','床からの高さ',o.sill,'cm','data-op',`data-id="${o.id}"`) + fld('h','窓の高さ',o.h,'cm','data-op',`data-id="${o.id}"`)}</div></div>`).join('');
+      ${openDg(o)}
+      ${o.type === 'door' ? `<div class="fld"><label>吊元（ちょうつがい）</label><div class="pills" style="padding-top:2px"><button class="pill ${o.hinge==='s'?'on':''}" data-act="opHinge" data-v="${o.id}" data-h="s">${o.wall==='L'||o.wall==='R'?'奥側':'左側'}</button><button class="pill ${o.hinge==='e'?'on':''}" data-act="opHinge" data-v="${o.id}" data-h="e">${o.wall==='L'||o.wall==='R'?'手前側':'右側'}</button></div></div>` : ''}</div>`).join('');
     const body = `<div class="sec"><h3>間取り</h3><div class="grid2">${cards}</div></div>
-      <div class="profile" id="profile">${roomSvg()}</div>
-      <div class="sec"><h3>部屋の寸法</h3><div class="fields">${fld('W','幅',c.W)}${fld('D','奥行',c.D)}${fld('H','天井高',c.H)}</div></div>
+      <div class="sec"><h3>部屋の寸法</h3>${roomDg()}</div>
       <div class="sec"><h3>ドア・窓</h3><div class="list">${ops || '<p class="note">ドア・窓はありません</p>'}</div>
       <div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-act="opAdd" data-v="door">${ICON.door}ドアを追加</button><button class="btn sm" data-act="opAdd" data-v="window">${ICON.win}窓を追加</button></div></div>`;
     openSheet('space', '部屋の設定', body);
@@ -2523,7 +2860,7 @@ function setCfg(k, v){
 function afterCfg(){
   closePlans(true); settleItems(P().items, buildSpace(S.mode, P()));
   rebuildSpace(true); save();
-  const pf = $('#profile'); if(pf) pf.innerHTML = S.mode === 'car' ? profileSvg() : roomSvg();
+  syncDgs();
   document.querySelectorAll('#shBody input[data-cfg]').forEach(i => { if(i !== document.activeElement) i.value = fmt(P().cfg[i.dataset.cfg]).replace(/,/g,''); });
 }
 function setOp(id, k, v){
@@ -2539,7 +2876,7 @@ let addTab = 'preset', draft = null, addQty = 1;
 const newDraft = () => ({shape:'box', name:'', w:50, d:40, h:30, dia:30, len:80, cylAxis:'h', lh:20, ud:15, kg:5, fragile:false, tip:true, color:COLORS[Math.floor(Math.random()*COLORS.length)], editKey:null});
 const thumbOrGlyph = df => df.img && S.photos[df.img] ? `<img src="${S.photos[df.img]}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:10px;flex:none">` : glyph(df);
 function defCard(df, act, extra=''){
-  return `<button class="card" data-act="${act}" data-k="${esc(df.key)}"><div class="ic">${thumbOrGlyph(df)}<div style="min-width:0"><b>${esc(df.name)}</b></div></div><div class="row"><span class="dims num">${defDimTxt(df)}・${fmt(df.kg ?? 0)}kg</span></div><div class="row">${strengthBadge(df)}</div>${extra}</button>`;
+  return `<button class="card" data-act="${act}" data-k="${esc(df.key)}"><div class="ic">${thumbOrGlyph(df)}<div style="min-width:0"><b>${esc(df.name)}</b></div></div><div class="row"><span class="dims">${defDimHtml(df)}<span class="num kg">${fmt(df.kg ?? 0)}kg</span></span></div><div class="row">${strengthBadge(df)}</div>${extra}</button>`;
 }
 function sheetAdd(tab){
   addTab = tab || addTab;
@@ -2555,15 +2892,13 @@ function sheetAdd(tab){
   } else {
     if(!draft) draft = newDraft();
     const d = draft, pv = draftDef();
-    const sz = d.shape === 'cyl' ? `${fldD('dia','直径',d.dia)}${fldD('len', d.cylAxis === 'v' ? '高さ' : '長さ', d.len)}`
-      : `${fldD('w','幅',d.w)}${fldD('d','奥行',d.d)}${fldD('h','高さ',d.h)}` + (d.shape === 'L' ? `${fldD('lh','下段の高さ',d.lh)}${fldD('ud','上段の奥行',d.ud)}` : '');
     const phUrl = d.imgData || (d.img && S.photos[d.img]);
     body = `<button class="photoBtn" data-act="photo">${ICON.camera}<span><b>写真から作る</b><small>寸法と色を写真から</small></span></button>
-      <div class="card" style="flex-direction:row;align-items:center;gap:12px;margin-bottom:12px"><div style="width:56px;height:56px">${phUrl ? `<img src="${phUrl}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px">` : glyph(pv).replace('<svg ', '<svg style="width:56px;height:56px" ')}</div><div style="min-width:0;flex:1"><b>${esc(pv.name)}</b><span class="dims num">${defDimTxt(pv)}</span><div class="row" style="margin-top:4px">${strengthBadge(pv)}</div></div></div>
+      <div class="card" id="dPrev" style="flex-direction:row;align-items:center;gap:12px;margin-bottom:12px"><div style="width:56px;height:56px">${phUrl ? `<img src="${phUrl}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px">` : glyph(pv).replace('<svg ', '<svg style="width:56px;height:56px" ')}</div><div style="min-width:0;flex:1"><b>${esc(pv.name)}</b><span class="dims">${defDimHtml(pv)}</span><div class="row" style="margin-top:4px">${strengthBadge(pv)}</div></div></div>
       <div class="sec"><h3>形状</h3><div class="pills">${[['box','直方体'],['cyl','円柱'],['L','L字・段差']].map(([k,l]) => `<button class="pill ${d.shape === k ? 'on' : ''}" data-act="dShape" data-v="${k}">${l}</button>`).join('')}</div>
         ${d.shape === 'cyl' ? `<div class="pills" style="margin-top:8px"><button class="pill ${d.cylAxis === 'h' ? 'on' : ''}" data-act="dAxis" data-v="h">横置き（寝かせる）</button><button class="pill ${d.cylAxis === 'v' ? 'on' : ''}" data-act="dAxis" data-v="v">縦置き（立てる）</button></div>` : ''}</div>
       <div class="sec"><h3>名前</h3><div class="fld wide"><input type="text" data-d="name" maxlength="40" placeholder="例：ギアコンテナ" value="${esc(d.name)}" aria-label="名前"></div></div>
-      <div class="sec"><h3>寸法・重さ</h3><div class="fields">${sz}<div class="fld"><label>重さ</label><div class="in"><input inputmode="decimal" data-d="kg" value="${fmt(d.kg).replace(/,/g,'')}" aria-label="重さ"><span class="u">kg</span></div></div></div></div>
+      <div class="sec"><h3>寸法・重さ</h3>${itemDg(d)}<div class="fields"><div class="fld"><label>重さ</label><div class="in"><input inputmode="decimal" data-d="kg" value="${fmt(d.kg).replace(/,/g,'')}" aria-label="重さ"><span class="u">kg</span></div></div></div></div>
       <div class="sec"><h3>強度</h3><div class="pills"><button class="pill stp ${!d.fragile ? 'on' : ''}" data-act="dStr" data-v="0">${ICON.hard}頑丈（上積みOK）</button><button class="pill sfp ${d.fragile ? 'on' : ''}" data-act="dStr" data-v="1">${ICON.soft}柔らかい・壊れやすい（上積みNG）</button></div></div>
       <div class="sec"><h3>向き</h3><div class="pills"><button class="pill ${d.tip ? 'on' : ''}" data-act="dTip" data-v="1">横倒しOK</button><button class="pill ${!d.tip ? 'on' : ''}" data-act="dTip" data-v="0">天地無用</button></div></div>
       <div class="sec"><h3>カラー</h3><div class="colors">${(COLORS.includes(d.color) ? COLORS : [d.color, ...COLORS]).map(c => `<button data-act="dColor" data-v="${c}" class="${d.color === c ? 'on' : ''}" style="background:${c}" aria-label="色"></button>`).join('')}</div></div>`;
@@ -2571,7 +2906,6 @@ function sheetAdd(tab){
   }
   openSheet('add', '荷物・家具を追加', tabs + body, foot);
 }
-function fldD(k, label, val){ return `<div class="fld"><label>${label}</label><div class="in"><input inputmode="decimal" data-d="${k}" value="${fmt(val).replace(/,/g,'')}" aria-label="${label}"><span class="u">cm</span></div></div>`; }
 function draftDef(){
   const d = draft, o = {key:d.editKey || 'c_' + uid(), name:(d.name || '').trim() || 'カスタム荷物', shape:d.shape, fragile:d.fragile, tip:d.tip, color:d.color, prio:2, kg:d.kg, custom:true, img:d.img};
   if(d.shape === 'cyl'){ const dia = clamp(d.dia,2,500), len = clamp(d.len,2,1000); if(d.cylAxis === 'v') Object.assign(o, {w:dia, d:dia, h:len, axis:'z'}); else Object.assign(o, {w:len, d:dia, h:dia, axis:'x'}); }
@@ -2593,7 +2927,7 @@ function sheetList(){
   const rows = items.map(it => {
     const r = AN.res.get(it.id), bad = r && r.issues.length;
     const st = !it.placed ? '<span class="st-no">未配置</span>' : bad ? `<span class="st-bad">${esc(r.issues[0].label)}</span>` : '<span class="st-ok">配置済み</span>';
-    return `<div class="li ${bad ? 'bad' : ''}"><span class="sw" style="background:${it.def.color}"></span><div class="tx"><b>${esc(it.def.name)}</b><small><span class="num">${defDimTxt(it.def)}・${fmt(it.def.kg)}kg</span>${strengthBadge(it.def)}${st}</small></div>
+    return `<div class="li ${bad ? 'bad' : ''}"><span class="sw" style="background:${it.def.color}"></span><div class="tx"><b>${esc(it.def.name)}</b><small><span class="dims">${defDimHtml(it.def)}<span class="num kg">${fmt(it.def.kg)}kg</span></span>${strengthBadge(it.def)}${st}</small></div>
       ${it.placed ? `<button class="bt" data-act="locate" data-v="${it.id}" aria-label="選択">${ICON.locate}</button><button class="bt" data-act="trayId" data-v="${it.id}" aria-label="未配置にする">${ICON.tray}</button>` : `<button class="bt" data-act="placeId" data-v="${it.id}" aria-label="配置">${ICON.place}</button>`}
       <button class="bt dz" data-act="delId" data-v="${it.id}" aria-label="削除">${ICON.del}</button></div>`;
   }).join('');
@@ -2608,7 +2942,7 @@ function sheetAuto(){
   if(!autoSel) autoSel = new Set(items.map(i => i.id));
   for(const id of [...autoSel]) if(!items.some(i => i.id === id)) autoSel.delete(id);
   const cs = CONCEPTS[S.mode].map((c, i) => `<div>${ICON[c.icon]}<b>${esc(c.name)}</b></div>`).join('');
-  const rows = items.map(it => `<button class="li ${autoSel.has(it.id) ? 'on' : ''}" data-act="autoTog" data-v="${it.id}" style="text-align:left;width:100%"><span class="chk">${ICON.check}</span><span class="sw" style="background:${it.def.color}"></span><span class="tx"><b>${esc(it.def.name)}</b><small><span class="num">${defDimTxt(it.def)}</span>${strengthBadge(it.def)}</small></span></button>`).join('');
+  const rows = items.map(it => `<button class="li ${autoSel.has(it.id) ? 'on' : ''}" data-act="autoTog" data-v="${it.id}" style="text-align:left;width:100%"><span class="chk">${ICON.check}</span><span class="sw" style="background:${it.def.color}"></span><span class="tx"><b>${esc(it.def.name)}</b><small><span class="dims">${defDimHtml(it.def)}</span>${strengthBadge(it.def)}</small></span></button>`).join('');
   const body = `<div class="sec"><div class="concepts">${cs}</div></div>
     <div class="sec"><h3 style="display:flex;align-items:center">${ICON.check.replace('<svg ', '<svg style="width:14px;height:14px;margin-right:4px" ')}${autoSel.size}/${items.length}<span style="flex:1"></span><button class="btn sm" data-act="autoAll" style="height:30px">${autoSel.size === items.length ? 'すべて解除' : 'すべて選択'}</button></h3>
     <div class="list">${rows || '<p class="note">荷物がありません。先に「追加」から荷物を入れてください。</p>'}</div></div>`;
@@ -2808,7 +3142,7 @@ function sheetMove(){
       <div class="fld wide"><label>エレベーター</label><div class="pills" style="padding-top:2px"><button class="pill ${mv.elev ? 'on' : ''}" data-act="mvElev" data-v="1">あり</button><button class="pill ${!mv.elev ? 'on' : ''}" data-act="mvElev" data-v="0">なし</button></div></div>
       <div class="fld wide"><label>メモ（搬入経路・駐車など）</label><input type="text" data-mv="memo" maxlength="300" value="${esc(mv.memo)}" aria-label="メモ"></div>
     </div>
-    <div class="sec" style="margin-top:12px"><div class="list">${m.list.map(x => `<div class="li ${x.pass || x.kd ? '' : 'bad'}"><b class="num" style="width:22px;text-align:center;color:var(--ink3)">${x.no}</b><span class="sw" style="background:${x.it.def.color}"></span><div class="tx"><b>${esc(x.it.def.name)}</b><small class="num">${dimTxt(x.it.def.w, x.it.def.d, x.it.def.h)}・${fmt(x.it.def.kg)}kg${x.pass ? '' : x.kd ? '<span class="st-no">分解して搬入</span>' : '<span class="st-bad">ドアを通らない可能性</span>'}</small></div></div>`).join('') || '<p class="note">家具がありません</p>'}</div></div>`;
+    <div class="sec" style="margin-top:12px"><div class="list">${m.list.map(x => `<div class="li ${x.pass || x.kd ? '' : 'bad'}"><b class="num" style="width:22px;text-align:center;color:var(--ink3)">${x.no}</b><span class="sw" style="background:${x.it.def.color}"></span><div class="tx"><b>${esc(x.it.def.name)}</b><small><span class="dims">${defDimHtml(x.it.def)}<span class="num kg">${fmt(x.it.def.kg)}kg</span></span>${x.pass ? '' : x.kd ? '<span class="st-no">分解して搬入</span>' : '<span class="st-bad">ドアを通らない可能性</span>'}</small></div></div>`).join('') || '<p class="note">家具がありません</p>'}</div></div>`;
   openSheet('move', '業者に送る', body, `<button class="btn" data-act="mvText" style="flex:0 0 auto" aria-label="テキストをコピー">${ICON.copy}</button><button class="btn" data-act="mvCsv" style="flex:0 0 auto" aria-label="CSVを保存">CSV</button><button class="btn primary" data-act="mvImage">${ICON.share}配置図を共有</button>`);
 }
 function moveText(){
@@ -3049,6 +3383,7 @@ const ACT = {
   sound: v => { S.sound = v === '1'; save(); if(S.sound) sfx('ok'); sheetMenu(); },
   bodyVis: () => { S.body = (S.body + 1) % 3; save(); markBody(); if(S.mode === 'car'){ buildShell(); refresh(true); } toast(['車体を表示','車体を薄く表示','車体を非表示'][S.body]); },
   labels: () => { S.labels = !S.labels; save(); markCam(); syncItems(); },
+  dims: () => { S.dims = !S.dims; save(); markCam(); renderSel(); dirty = true; },
   stepStart: () => { if(STEP) stepEnd(); else stepStart(); },
   stepEnd: () => stepEnd(), stepPlay: () => stepPlay(),
   stepGo: v => { if(!STEP) return; stepPlay(false); stepSet(v === 'first' ? 0 : v === 'last' ? STEP.order.length - 1 : STEP.i + (v === 'next' ? 1 : -1)); },
@@ -3056,7 +3391,8 @@ const ACT = {
   coverLoad: async () => { const ok = await importData(parseCode(($('#coverIn') || {}).value), '引き継ぎコード'); if(ok) $('#cover').classList.remove('on'); },
   coverSafari: () => { sessionStorage.setItem('tsumikomi.safariOnce', '1'); $('#cover').classList.remove('on'); },
 };
-function sheetSpaceKeep(){ const sb = $('#shBody'), y = sb.scrollTop; sheetSpace(); $('#shBody').scrollTop = y; }
+function sheetSpaceKeep(){ const sb = $('#shBody'), y = sb.scrollTop, op = [...sb.querySelectorAll('details')].map(d => d.open); sheetSpace(); $('#shBody').querySelectorAll('details').forEach((d, i) => { if(op[i]) d.open = true; }); $('#shBody').scrollTop = y; }
+function draftRefresh(){ const pv = draftDef(), el = $('#dPrev'); if(el){ const dm = el.querySelector('.dims'); if(dm) dm.innerHTML = defDimHtml(pv); } syncDgs(); }
 function sheetAddKeep(){ const sb = $('#shBody'), y = sb.scrollTop; sheetAdd('make'); $('#shBody').scrollTop = y; }
 function sheetAutoKeep(){ const sb = $('#shBody'), y = sb.scrollTop; sheetAuto(); $('#shBody').scrollTop = y; }
 document.addEventListener('click', e => {
@@ -3072,8 +3408,10 @@ document.addEventListener('change', e => {
   else if(t.dataset.mv){ const k = t.dataset.mv; S.room.move[k] = k === 'memo' ? String(t.value).slice(0, 300) : clamp(Math.round(num(String(t.value).replace(/[^0-9]/g,''), S.room.move[k])), 0, k === 'boxes' ? 999 : 80); save(); if(k !== 'memo'){ const y = $('#shBody').scrollTop; sheetMove(); $('#shBody').scrollTop = y; } }
   else if(t.id === 'phW' && PH){ PH.manualW = clamp(num(t.value, 50), 1, 1000); const y = $('#shBody').scrollTop; sheetPhoto(); $('#shBody').scrollTop = y; }
   else if(t.dataset.op) setOp(t.dataset.id, t.dataset.op, String(t.value).replace(/[^0-9.\-]/g,''));
-  else if(t.dataset.d && draft){ if(t.dataset.d === 'name') draft.name = t.value; else draft[t.dataset.d] = clamp(num(String(t.value).replace(/[^0-9.]/g,''), draft[t.dataset.d]), t.dataset.d === 'kg' ? 0 : 1, t.dataset.d === 'kg' ? 2000 : 1000); sheetAddKeep(); }
+  else if(t.dataset.d && draft){ if(t.dataset.d === 'name') draft.name = t.value; else draft[t.dataset.d] = clamp(num(String(t.value).replace(/[^0-9.]/g,''), draft[t.dataset.d]), t.dataset.d === 'kg' ? 0 : 1, t.dataset.d === 'kg' ? 2000 : 1000); draftRefresh(); }
 });
+document.addEventListener('focusin', e => { const t = e.target; const k = t.dataset && (t.dataset.cfg || (t.dataset.op ? `op:${t.dataset.id}:${t.dataset.op}` : '')); if(k !== undefined && k !== DIMF){ DIMF = k || ''; dirty = true; } const dg = t.closest && t.closest('.dg'); if(dg){ dg.dataset.f = t.dataset.cfg || t.dataset.op || t.dataset.d || ''; dgHot(dg, dg.dataset.f); } });
+document.addEventListener('focusout', e => { const t = e.target; if(t.dataset && (t.dataset.cfg || t.dataset.op)){ DIMF = ''; dirty = true; } const dg = t.closest && t.closest('.dg'); if(dg){ dg.dataset.f = ''; dgHot(dg, ''); } });
 document.addEventListener('input', e => { const t = e.target; if(t.dataset.step){ stepPlay(false); stepSet(+t.value); return; } if(t.dataset.d === 'name' && draft) draft.name = t.value; });
 document.addEventListener('keydown', e => {
   if(e.key === 'Enter' && e.target.matches('input')) e.target.blur();
@@ -3150,7 +3488,7 @@ function loop(t){
   const pulse = (AN && (AN.bad > 0 || AN.obsHit.size > 0)) || flashing;
   if(pulse && t - lastPulse > 66){ paintItems(t); lastPulse = t; dirty = true; }
   if(STEP) applyStep(t);
-  if(dirty){ renderer.render(scene, curCam()); dirty = false; }
+  if(dirty){ updateDims(); renderer.render(scene, curCam()); dirty = false; }
 }
 async function boot(){
   const hadData = (() => { try{ return localStorage.getItem(LS_KEY) !== null; }catch(_){ return true; } })();
@@ -3178,7 +3516,7 @@ async function boot(){
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register(APP + '-sw.js', {scope:'./' + APP}).catch(() => {});
   setTimeout(checkUpdate, 3000);
-  window.__tsumikomi = {get S(){ return S; }, get SP(){ return SP; }, get AN(){ return AN; }, get PLANS(){ return PLANS; }, get SEL(){ return SEL; }, get STEP(){ return STEP; }, get use2D(){ return use2D; }, curCam, loadOrder, checkUpdate, renderer, get dirty(){ return dirty; }, analyzeList, buildSpace, itemParts, slopeG, refresh, settleItems, select, cam, camera, camPreset, d2t, applyCam, findBest, CONCEPTS, newItem, CAR_ITEMS, ROOM_ITEMS, relParts, itemBox, rotateSel, stackSel, runAuto, applyPlan, ACT};
+  window.__tsumikomi = {get S(){ return S; }, get SP(){ return SP; }, get AN(){ return AN; }, get PLANS(){ return PLANS; }, get SEL(){ return SEL; }, get STEP(){ return STEP; }, get use2D(){ return use2D; }, curCam, loadOrder, checkUpdate, renderer, get dirty(){ return dirty; }, get dimF(){ return DIMF; }, dimCount: () => { updateDims(); let n = 0; dimG.traverse(o => { if(o.isSprite) n++; }); return n; }, analyzeList, buildSpace, itemParts, slopeG, refresh, settleItems, select, cam, camera, camPreset, d2t, applyCam, findBest, CONCEPTS, newItem, CAR_ITEMS, ROOM_ITEMS, relParts, itemBox, rotateSel, stackSel, runAuto, applyPlan, ACT};
 }
 boot();
 </script>
