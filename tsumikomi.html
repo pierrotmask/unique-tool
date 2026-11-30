@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <title>ツミコミ3D</title>
@@ -19,9 +19,9 @@
 <style>
 :root{
   --bg:#eef0f4; --surface:#ffffff; --surface2:#f5f6f9; --glass:rgba(255,255,255,.82);
-  --ink:#111827; --ink2:#4b5563; --ink3:#8a93a3; --line:rgba(17,24,39,.09); --line2:rgba(17,24,39,.16);
+  --ink:#111827; --ink2:#4b5563; --ink3:#646d7e; --line:rgba(17,24,39,.09); --line2:rgba(17,24,39,.16);
   --accent:#2f62ff; --accent-ink:#ffffff; --accent-soft:rgba(47,98,255,.12);
-  --danger:#ff3b4a; --danger-soft:rgba(255,59,74,.13); --ok:#10a37f; --warn:#e8930c;
+  --danger:#e0192b; --danger-soft:rgba(224,25,43,.11); --ok:#0b7f63; --warn:#a35f00;
   --sturdy:#0f8f7e; --sturdy-soft:rgba(15,143,126,.13); --soft:#d6337a; --soft-soft:rgba(214,51,122,.12);
   --vp1:#e4e8ef; --vp2:#f7f8fb; --shadow:0 6px 24px rgba(15,23,42,.10), 0 1px 3px rgba(15,23,42,.08);
   --r:16px; color-scheme:light;
@@ -30,7 +30,7 @@
   :root:not([data-theme="light"]){
     --bg:#11141a; --surface:#1a1e26; --surface2:#222731; --glass:rgba(28,32,41,.84);
     --ink:#eef1f6; --ink2:#b3bac7; --ink3:#7d8696; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
-    --accent:#5b84ff; --accent-soft:rgba(91,132,255,.18); --danger:#ff5a66; --danger-soft:rgba(255,90,102,.18);
+    --accent:#3a66f5; --accent-soft:rgba(91,132,255,.2); --danger:#ff5a66; --danger-soft:rgba(255,90,102,.18); --ok:#2fcf9f; --warn:#f0a030;
     --sturdy:#2bc2ab; --sturdy-soft:rgba(43,194,171,.16); --soft:#ff6fa8; --soft-soft:rgba(255,111,168,.16);
     --vp1:#0d1015; --vp2:#1c212b; --shadow:0 8px 28px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4); color-scheme:dark;
   }
@@ -38,7 +38,7 @@
 :root[data-theme="dark"]{
   --bg:#11141a; --surface:#1a1e26; --surface2:#222731; --glass:rgba(28,32,41,.84);
   --ink:#eef1f6; --ink2:#b3bac7; --ink3:#7d8696; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
-  --accent:#5b84ff; --accent-soft:rgba(91,132,255,.18); --danger:#ff5a66; --danger-soft:rgba(255,90,102,.18);
+  --accent:#3a66f5; --accent-soft:rgba(91,132,255,.2); --danger:#ff5a66; --danger-soft:rgba(255,90,102,.18); --ok:#2fcf9f; --warn:#f0a030;
   --sturdy:#2bc2ab; --sturdy-soft:rgba(43,194,171,.16); --soft:#ff6fa8; --soft-soft:rgba(255,111,168,.16);
   --vp1:#0d1015; --vp2:#1c212b; --shadow:0 8px 28px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4); color-scheme:dark;
 }
@@ -136,7 +136,7 @@ svg{display:block}
 .seatBar button svg{width:30px;height:22px}
 .seatBar button.on{background:var(--accent-soft);color:var(--accent)}
 .seatBar button em{position:absolute;bottom:1px;left:0;right:0;font-style:normal;font-size:9px;font-weight:700;line-height:1}
-.hint{left:50%;top:50%;transform:translate(-50%,-50%);border-radius:18px;padding:14px 16px;display:flex;gap:16px;pointer-events:none;transition:opacity .5s}
+.hint{left:50%;bottom:16px;transform:translateX(-50%);border-radius:18px;padding:14px 16px;display:flex;gap:16px;pointer-events:none;transition:opacity .5s}
 .hint div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .hint svg{width:34px;height:34px;color:var(--accent)}
 .hint.hide{opacity:0}
@@ -155,6 +155,9 @@ svg{display:block}
 .acts button.lk svg{color:var(--accent)}
 .selMore{position:absolute;right:8px;bottom:calc(100% + 6px);display:none;gap:2px;padding:4px;border-radius:14px}
 .selMore.open{display:flex}
+.sampleChip{left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 5px 5px 12px;border-radius:14px;font-size:12.5px;font-weight:700;white-space:nowrap;z-index:3}
+.sampleChip.hidden{display:none}.sampleChip .x{width:30px;height:30px;display:grid;place-items:center;color:var(--ink3)}.sampleChip .x svg{width:16px;height:16px}
+.lockPop{right:auto;left:50%;transform:translateX(-50%)}.lockPop button{white-space:nowrap;padding:8px 10px}.lockPop button.on{background:var(--accent-soft);color:var(--accent)}.lockPop button:disabled{opacity:.35}
 .selMore button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:10px;font-size:10.5px;font-weight:700;color:var(--ink2)}
 .selMore button svg{width:22px;height:22px;color:var(--ink)}
 .selMore button.dz svg{color:var(--danger)}
@@ -200,6 +203,7 @@ svg{display:block}
 .stepCtl button.play{background:var(--accent);color:var(--accent-ink)}
 .planBar .chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 .planBar .chips::-webkit-scrollbar{display:none}
+.planBar .chips.more{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
 .pchip{flex:1 0 108px;text-align:left;padding:7px 9px;border-radius:12px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
 .pchip .n{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap}
 .pchip .n i{font-style:normal;font-size:10px;color:var(--ink3);font-weight:700}
@@ -294,6 +298,20 @@ svg{display:block}
 .chk svg{width:16px;height:16px}
 .on>.chk,.chk.on{background:var(--accent);box-shadow:none;color:#fff}
 .st-ok{color:var(--ok)!important}.st-no{color:var(--warn)!important}.st-bad{color:var(--danger)!important;font-weight:700}
+.card{position:relative}
+.addN{position:absolute;bottom:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.addN.pop{animation:addPop .35s}
+@keyframes addPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.addCount{align-self:center;font-weight:800;color:var(--ink2);padding:0 6px;flex:0 0 auto!important}
+.stRow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+.stRow.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.stRow .si svg{width:26px;height:26px;color:var(--accent)}
+.stRow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.stRow .tx b{font-size:22px;font-weight:800}.stRow .tx b small{font-size:12px;margin-left:2px;color:var(--ink2)}
+.stRow .tx>small{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.stBar{display:block;height:8px;border-radius:4px;background:var(--line2);overflow:hidden}.stBar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.stDots{display:flex;flex-wrap:wrap;gap:3px}.stDots i{width:10px;height:10px;border-radius:3px;background:var(--ok)}.stDots i.un{background:transparent;box-shadow:inset 0 0 0 2px var(--warn)}
+.tipBtn{margin-left:6px;padding:3px 9px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:11.5px}
 .concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .concepts div{background:var(--surface2);border-radius:12px;padding:8px;box-shadow:inset 0 0 0 1px var(--line)}
 .concepts svg{width:22px;height:22px;color:var(--accent);margin-bottom:4px}
@@ -343,6 +361,8 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 .gest small{font-size:11px;color:var(--ink3)}
 
 /* toast / modal / busy / banners */
+#installCard{top:calc(env(safe-area-inset-top) + 118px);bottom:auto}
+body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 .toast{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-140%);z-index:70;padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--surface);font-weight:700;font-size:13px;box-shadow:var(--shadow);max-width:calc(100% - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .toast .tAct{margin-left:10px;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.22);color:inherit;font-weight:800;font-size:12.5px}
@@ -358,7 +378,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 .busy .box{background:var(--surface);border-radius:18px;padding:18px 22px;display:flex;align-items:center;gap:12px;font-weight:700;box-shadow:var(--shadow)}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:25;width:min(460px,calc(100% - 20px));border-radius:16px;padding:12px;display:none;gap:10px;align-items:center}
+.banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:19;width:min(460px,calc(100% - 20px));border-radius:16px;padding:12px;display:none;gap:10px;align-items:center}
 .banner.on{display:flex}
 .banner .tx{flex:1;font-size:13px;font-weight:700;min-width:0}
 .banner .tx small{display:block;font-weight:500;color:var(--ink3);font-size:11.5px}
@@ -401,11 +421,11 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
     <button class="ibtn" data-act="openMenu" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <section class="stats">
-    <div class="stat" title="積載容積" aria-label="積載容積"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></label><div class="v num"><b id="stVol">0</b><small>L</small></div></div>
-    <div class="stat" title="充填率" aria-label="充填率"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9" fill="currentColor" fill-opacity=".25"/></svg></label><div class="v num"><b id="stFill">0</b><small>%</small></div></div>
-    <div class="stat" id="stPlacedBox" title="配置済み／未配置" aria-label="配置数"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg></label><div class="v num"><b id="stPlaced">0</b><small id="stUn">/ 0</small></div></div>
+    <button class="stat" data-act="stats" data-v="vol" aria-label="積載容積"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></label><div class="v num"><b id="stVol">0</b><small>L</small></div></button>
+    <button class="stat" data-act="stats" data-v="fill" aria-label="充填率"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9" fill="currentColor" fill-opacity=".25"/></svg></label><div class="v num"><b id="stFill">0</b><small>%</small></div></button>
+    <button class="stat" data-act="stats" data-v="placed" id="stPlacedBox" aria-label="配置数"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg></label><div class="v num"><b id="stPlaced">0</b><small id="stUn">/ 0</small></div></button>
     <button class="stat" id="stKgBox" data-act="openBalance" aria-label="重量と重心"><label class="si" id="stKgL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10l3 12H4z"/><circle cx="12" cy="5.5" r="2.5"/></svg></label><div class="v num"><b id="stKg">0</b><small>kg</small></div><i class="kbar"><i id="stKgBar"></i></i></button>
-    <div class="stat" id="stBadBox" title="干渉・違反" aria-label="干渉・違反の件数"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg></label><div class="v num"><b id="stBad">0</b><small>件</small></div></div>
+    <button class="stat" data-act="stats" data-v="bad" id="stBadBox" aria-label="干渉・違反の件数"><label class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg></label><div class="v num"><b id="stBad">0</b><small>件</small></div></button>
   </section>
   <main id="view">
     <div class="float camWrap" id="camBar">
@@ -432,6 +452,7 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"/><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>2本指でズーム</div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 19 7v8l-7 4-7-4V7z"/><path d="M12 11l7-4M12 11v8M12 11 5 7"/><circle cx="18" cy="18" r="3.2" fill="currentColor" stroke="none" opacity=".35"/></svg>タップで移動</div>
     </div>
+    <div class="float glass sampleChip hidden" id="sampleChip"><span>見本の荷物</span><button class="btn sm" data-act="sampleClear">すべて消す</button><button class="x" data-act="sampleKeep" aria-label="このまま使う"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="float glass planBar hidden" id="planBar"></div>
     <div class="float glass selBar hidden" id="selBar"></div>
     <div class="float glass stepBar hidden" id="stepBar"></div>
@@ -445,24 +466,40 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:0;background:var(-
 </div>
 
 <div class="backdrop" id="backdrop" data-act="closeSheet"></div>
-<section class="sheet" id="sheet" aria-modal="true" role="dialog">
+<section class="sheet" id="sheet" aria-modal="true" role="dialog" inert>
   <div class="grab"></div>
   <div class="sh"><h2 id="shTitle"></h2><button class="x" data-act="closeSheet" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sb" id="shBody"></div>
   <div class="sf" id="shFoot" style="display:none"></div>
 </section>
-<div class="modal" id="modal"><div class="box"><h3 id="mdTitle"></h3><p id="mdText"></p><div class="row"><button class="btn" data-act="mdNo" id="mdNo">やめる</button><button class="btn primary" data-act="mdYes" id="mdYes">OK</button></div></div></div>
+<div class="modal" id="modal" inert><div class="box" role="alertdialog" aria-modal="true"><h3 id="mdTitle"></h3><p id="mdText"></p><div class="row"><button class="btn" data-act="mdNo" id="mdNo">やめる</button><button class="btn primary" data-act="mdYes" id="mdYes">OK</button></div></div></div>
 <div class="busy" id="busy"><div class="box"><div class="spin"></div><span id="busyText">計算中…</span></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="banner glass" id="updBar"><div class="tx">新しいバージョンがあります<small>保存してから更新します</small></div><button class="btn sm primary" data-act="applyUpdate">更新</button></div>
 <div class="banner glass" id="installCard"><div class="tx">ホーム画面に追加<small>全画面・オフラインで使えます</small></div><button class="btn sm primary" data-act="install">追加</button><button class="btn sm" data-act="installLater">あとで</button><button class="btn sm" data-act="installNever">表示しない</button></div>
 <div class="cover" id="cover"></div>
 <input type="file" id="fileIn" accept="application/json,.json,text/plain" style="display:none">
 <input type="file" id="photoIn" accept="image/*" capture="environment" style="display:none">
+<script>
+// 3D（WebGL）が使えない・読み込みに失敗したときの案内。データはファイルに保存できるようにする
+(function(){
+  function show(why){
+    if(document.getElementById('noGL')) return;
+    var d = document.createElement('div'); d.id = 'noGL';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg,#eef0f4);color:var(--ink,#111827);font:15px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+    d.innerHTML = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 4l16 16"/></svg><b style="font-size:17px">3D表示を始められませんでした</b><p style="margin:0;max-width:340px">' + why + '</p><button id="noGLsave" style="padding:12px 18px;border-radius:12px;border:0;background:#2f62ff;color:#fff;font-weight:700;font-size:15px">データをファイルに保存</button><button onclick="location.reload()" style="padding:10px 16px;border-radius:12px;border:1px solid #c7ccd6;background:transparent;font-size:14px;color:inherit">もう一度読み込む</button>';
+    document.body.appendChild(d);
+    document.getElementById('noGLsave').onclick = function(){ var t = ''; try{ t = localStorage.getItem('tsumikomi.v1') || '{}'; }catch(e){ t = '{}'; } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], {type:'application/json'})); a.download = 'tsumikomi-backup.json'; a.click(); };
+  }
+  window.__tsNoGL = show;
+  try{ var c = document.createElement('canvas'); if(!(c.getContext('webgl2') || c.getContext('webgl'))) addEventListener('DOMContentLoaded', function(){ show('この端末・ブラウザでは3D表示（WebGL）が使えません。ブラウザの設定でハードウェアアクセラレーションを有効にするか、別のブラウザでお試しください。'); }); }catch(e){}
+  setTimeout(function(){ if(!window.__tsBoot) show('読み込みに時間がかかっています。通信状態を確認して、もう一度読み込んでください。'); }, 15000);
+})();
+</script>
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.11.30.1';
+const APP_VERSION = '2026.11.30.2';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -784,8 +821,8 @@ function analyzeList(items, sp){
     const zmin = Math.min(...e.parts.map(p => p.z0)); if(zmin <= EPS) continue;
     let need = 0, got = 0;
     for(const p of e.parts){ if(Math.abs(p.z0 - zmin) > CT) continue; need += (p.x1-p.x0)*(p.y1-p.y0);
-      for(const f of PP) if(f !== e) for(const q of f.parts) if(Math.abs(q.z1 - p.z0) < CT) got += areaXY(p, q);
-      for(const o of sp.obs) if(o.support && Math.abs(obsTop(o, p) - p.z0) < CT) got += areaXY(p, o)*(o.arch ? 0.6 : 1); }
+      for(const f of PP) if(f !== e) for(const q of f.parts) if(!(q.t === 'cyl' && q.axis !== 'z') && Math.abs(q.z1 - p.z0) < CT) got += areaXY(p, q);
+      for(const o of sp.obs) if(o.support && Math.abs(obsTop(o, p) - p.z0) < CT) got += areaXY(p, o)*(o.arch ? 0.15 : 1); }
     if(need > 0 && got < need*0.5) res.get(e.it.id).warn.push({t:'sup', label:`支えが少なく不安定（${Math.round(got/need*100)}%）`});
   }
   let bad = 0, vol = 0, placed = 0, unplaced = 0;
@@ -802,7 +839,7 @@ function analyzeList(items, sp){
   let kg = 0, cx = 0, cy = 0, cz = 0;
   for(const e of PP){ const w = e.it.def.kg || 0, b = itemBox(e.it); kg += w; cx += w*(b.x0+b.x1)/2; cy += w*(b.y0+b.y1)/2; cz += w*(b.z0+b.z1)/2; }
   const cog = kg > 0 ? [cx/kg, cy/kg, cz/kg] : null;
-  return {res, obsHit, slopeHit, bad, vol, placed, unplaced, fill: vol / sp.vol * 100, kg, cog, pay: sp.pay || 0};
+  return {res, obsHit, slopeHit, bad, vol, placed, unplaced, fill: Math.min(100, vol / sp.vol * 100), kg, cog, pay: sp.pay || 0};
 }
 
 /* =====================================================================
@@ -886,7 +923,7 @@ const CONCEPTS = {
   ],
   room: [
     {id:'eff', name:'空間効率', sub:'床を広く残す', desc:'壁際・奥にまとめ、まとまった空きスペースを作る', icon:'cube', orders:['foot','vol'], support:0.8,
-      score:c => c.y0*1.0 + c.x0*0.8 + c.z0*4 + c.win*120},
+      score:c => c.y0*1.0 + c.x0*0.8 + c.z0*4 + c.win*120 + c.wall*2.5},   // 壁際に寄せる（部屋の真ん中に家具を置かない）
     {id:'flow', name:'動線・ドア優先', sub:'出入りしやすい', desc:'ドア前と開閉範囲を空け、ドアから遠い壁際へ', icon:'door', orders:['foot','vol'], support:0.85,
       score:c => c.wall*2 + c.doorPath*600 - c.doorDist*0.35 + c.z0*10 + c.win*200},
     {id:'stab', name:'安定・転倒防止', sub:'重ね置きなし', desc:'背の高い家具は壁付け、重ねずに床へ', icon:'anchor', orders:['tall','foot'], support:0.95,
@@ -925,41 +962,51 @@ function validAuto(parts, sp, env, df, ratio){
     for(const p of parts) for(const q of env) if(q.ls && ovXY(p, q) && Math.abs(p.z0 - q.z1) < CT) return false;
   }
   if(zmin > EPS){
-    // 支え：接している面の範囲の中に重心があり、ある程度の面積で支えられていること（長い板は両端支持でもOK）
-    let need = 0, got = 0, cx = 0, cy = 0, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
-    const add = (p, q, k) => { const a = areaXY(p, q); if(a <= 0) return; got += a*k; bx0 = Math.min(bx0, Math.max(p.x0, q.x0)); bx1 = Math.max(bx1, Math.min(p.x1, q.x1)); by0 = Math.min(by0, Math.max(p.y0, q.y0)); by1 = Math.max(by1, Math.min(p.y1, q.y1)); };
+    // 支え：平らな面（荷物の上面・平らな段差）だけを支えとして数える。タイヤハウスの山や寝かせた円柱の上は不安定なので数えない
+    let need = 0, got = 0, cx = 0, cy = 0, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, fx0 = Infinity, fx1 = -Infinity, fy0 = Infinity, fy1 = -Infinity;
+    const add = (p, q) => { const a = areaXY(p, q); if(a <= 0) return; got += a; bx0 = Math.min(bx0, Math.max(p.x0, q.x0)); bx1 = Math.max(bx1, Math.min(p.x1, q.x1)); by0 = Math.min(by0, Math.max(p.y0, q.y0)); by1 = Math.max(by1, Math.min(p.y1, q.y1)); };
     for(const p of parts){
       if(Math.abs(p.z0 - zmin) > CT) continue;
       const a = (p.x1-p.x0)*(p.y1-p.y0); need += a; cx += a*(p.x0+p.x1)/2; cy += a*(p.y0+p.y1)/2;
-      for(const q of env) if(!q.curved && Math.abs(q.z1 - p.z0) < CT) add(p, q, 1);
-      for(const o of sp.obs) if(o.support && Math.abs(obsTop(o, p) - p.z0) < CT) add(p, o, o.arch ? 0.5 : 1);
+      fx0 = Math.min(fx0, p.x0); fx1 = Math.max(fx1, p.x1); fy0 = Math.min(fy0, p.y0); fy1 = Math.max(fy1, p.y1);
+      for(const q of env) if(!q.curved && Math.abs(q.z1 - p.z0) < CT) add(p, q);
+      for(const o of sp.obs) if(o.support && !o.arch && Math.abs(obsTop(o, p) - p.z0) < CT) add(p, o);
     }
-    if(!(got > 0) || got < need*ratio*0.3 - EPS) return false;
-    cx /= need; cy /= need; const m = 2;
-    if(cx < bx0 + m || cx > bx1 - m || cy < by0 + m || cy > by1 - m){
-      if(got >= need*ratio - EPS) return true;
-      // 少し低い面（〜6cm下）にも届くなら、わずかに傾いて両方で支えられる（座席の段差をまたぐ長い板など）
-      for(const p of parts){ if(Math.abs(p.z0 - zmin) > CT) continue;
-        const near = q => { const a = areaXY(p, q); if(a <= 0) return; bx0 = Math.min(bx0, Math.max(p.x0, q.x0)); bx1 = Math.max(bx1, Math.min(p.x1, q.x1)); by0 = Math.min(by0, Math.max(p.y0, q.y0)); by1 = Math.max(by1, Math.min(p.y1, q.y1)); };
-        for(const q of env) if(!q.curved && q.z1 < p.z0 - CT && q.z1 >= p.z0 - 6) near(q);
-        for(const o of sp.obs) if(o.support && !o.arch && o.z1 < p.z0 - CT && o.z1 >= p.z0 - 6) near(o);
-        if(p.z0 <= 6) near({x0:0, x1:sp.W, y0:sp.yMin, y1:sp.D}); }
-      if(cx < bx0 + m || cx > bx1 - m || cy < by0 + m || cy > by1 - m) return false;
-    }
+    if(!(got > 0)) return false;
+    cx /= need; cy /= need;
+    const fw = fx1 - fx0, fd = fy1 - fy0, mx = Math.min(6, fw*0.12), my = Math.min(6, fd*0.12);
+    const inside = () => cx >= bx0 + mx && cx <= bx1 - mx && cy >= by0 + my && cy <= by1 - my;
+    const frac = got/need;
+    // 普通の荷物：足元の大部分が平らな面に載り、重心が支えの内側にしっかり入っていること
+    if(frac >= Math.max(0.7, ratio) - EPS && inside()) return {sup:Math.min(1, frac)};
+    // 長い物（板・ロール・自転車など）だけは両端支持を認める（座席の段差をまたぐ板など、〜6cm下の平らな面も含める）
+    const long = Math.max(fw, fd) >= Math.max(90, 2.5*Math.min(fw, fd));
+    if(!long || frac < 0.2) return false;
+    for(const p of parts){ if(Math.abs(p.z0 - zmin) > CT) continue;
+      const near = q => { const a = areaXY(p, q); if(a <= 0) return; bx0 = Math.min(bx0, Math.max(p.x0, q.x0)); bx1 = Math.max(bx1, Math.min(p.x1, q.x1)); by0 = Math.min(by0, Math.max(p.y0, q.y0)); by1 = Math.max(by1, Math.min(p.y1, q.y1)); };
+      for(const q of env) if(!q.curved && q.z1 < p.z0 - CT && q.z1 >= p.z0 - 6) near(q);
+      for(const o of sp.obs) if(o.support && !o.arch && o.z1 < p.z0 - CT && o.z1 >= p.z0 - 6) near(o);
+      if(p.z0 <= 6) near({x0:0, x1:sp.W, y0:sp.yMin, y1:sp.D}); }
+    return inside() ? {sup:Math.min(1, frac)} : false;
   }
-  return true;
+  return {sup:1};
 }
 function candidates(lo, hi, base, extra){
   const s = new Set(); const add = v => { if(v >= lo - EPS && v <= hi + EPS) s.add(Math.round(clamp(v, lo, hi)*100)/100); };
   for(const v of base) add(v); for(const v of extra) add(v);
   return [...s];
 }
+// 向きは「元の上下のまま」を優先し、入らないときだけ横倒し・縦置きも試す
 function findBest(df, env, sp, concept, rots){
+  const all = rots || uniqRots(df), up = all.filter(R => R[8] === 1), other = all.filter(R => R[8] !== 1);
+  return (up.length ? findBestR(df, env, sp, concept, up) : null) || (other.length ? findBestR(df, env, sp, concept, other) : null);
+}
+function findBestR(df, env, sp, concept, rots){
   let best = null;
   const xBase = [], yBase = [], levels = new Set([0]);
   for(const q of env){ xBase.push(q.x0, q.x1); yBase.push(q.y0, q.y1); levels.add(r1(q.z1)); }
   for(const o of sp.obs){ xBase.push(o.x0, o.x1); yBase.push(o.y0, o.y1); if(o.support) levels.add(o.z1); }
-  for(const R of rots || uniqRots(df)){
+  for(const R of rots){
     const rp = relParts(df, R), wd = rp.wd;
     if(wd[0] > sp.W + EPS || wd[1] > sp.lenY + EPS || wd[2] > sp.H + EPS) continue;
     const xs = candidates(0, sp.W - wd[0], [0, sp.W - wd[0]], xBase.flatMap(v => [v, v - wd[0]]));
@@ -976,10 +1023,12 @@ function findBest(df, env, sp, concept, rots){
       const c = {x0:x, y0:y, z0:z, x1:x+wd[0], y1:y+wd[1], z1:z+wd[2], wd, def:df, sp, vol:rp.vol};
       let parts = null;
       if(sp.mode === 'room'){ parts = shiftParts(rp.parts, x, y, z); roomFeatures(c, parts, df, sp); }
-      const s = concept.score(c);
+      let s = concept.score(c);
       if(best && s >= best.score) continue;
       parts = parts || shiftParts(rp.parts, x, y, z);
-      if(!validAuto(parts, sp, env, df, concept.support)) continue;
+      const v = validAuto(parts, sp, env, df, concept.support); if(!v) continue;
+      s += (1 - v.sup)*40;   // 少しでもはみ出す置き方は減点（全面で支えられる場所を優先）
+      if(best && s >= best.score) continue;
       best = {score:s, p:[x, y, z], R, parts};
     }
   }
@@ -1019,10 +1068,13 @@ function DEFAULT_STATE(){
 }
 const CAR_CFG_RANGE = {W:[60,250],D:[20,400],H:[40,220],slope:[0,60],z0:[0,200],whW:[0,50],whH:[0,80],whY0:[0,400],whY1:[0,400],ext:[0,200],step:[0,40],split:[0,90],pay:[0,5000],vis:[0,220]};
 const ROOM_CFG_RANGE = {W:[100,2000],D:[100,2000],H:[180,500]};
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;   // HTML の属性に入れる ID は英数字・_・- だけ（取り込みデータからのスクリプト実行を防ぐ）
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const okId = v => typeof v === 'string' && ID_RE.test(v);
 function sanitizeDef(d){
   if(!d || typeof d !== 'object') return null;
   const shape = SHAPES[d.shape] ? d.shape : 'box';
-  const o = {key:String(d.key||'c'), name:String(d.name||'荷物').slice(0,40), shape, w:clamp(num(d.w,40),2,1000), d:clamp(num(d.d,40),2,1000), h:clamp(num(d.h,40),2,1000),
+  const o = {key:okId(d.key) ? d.key : 'c_' + uid(), name:String(d.name||'荷物').slice(0,40), shape, w:clamp(num(d.w,40),2,1000), d:clamp(num(d.d,40),2,1000), h:clamp(num(d.h,40),2,1000),
     fragile:!!d.fragile, tip:d.tip !== false, color:/^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#7a8699', prio:[1,2,3].includes(d.prio) ? d.prio : 2};
   const master = d.kg === undefined ? [...CAR_ITEMS, ...ROOM_ITEMS].find(m => m.key === o.key) : null;
   o.kg = Math.round(clamp(num(d.kg, master ? master.kg : Math.max(1, o.w*o.d*o.h/1000*0.12)), 0, 2000)*10)/10;
@@ -1037,7 +1089,7 @@ function sanitizeItems(arr){
   const out = [], ids = new Set();
   for(const it of Array.isArray(arr) ? arr : []){
     const def = sanitizeDef(it && it.def); if(!def) continue;
-    let id = typeof it.id === 'string' && it.id ? it.id : uid(); if(ids.has(id)) id = uid(); ids.add(id);
+    let id = okId(it.id) ? it.id : uid(); if(ids.has(id)) id = uid(); ids.add(id);
     const R = Array.isArray(it.R) && ROTKEYS.has(it.R.join()) ? it.R.map(Number) : I3.slice();
     const p = Array.isArray(it.p) && it.p.length === 3 ? it.p.map(v => clamp(num(v,0),-2000,4000)) : [0,0,0];
     const o2 = {id, def, placed:!!it.placed, p, R: def.tip ? R : (R[8] === 1 ? R : I3.slice())};
@@ -1068,7 +1120,7 @@ function sanitizeState(s){
   const rc = Object.assign(roomCfg(room.preset === 'custom' ? 'r6' : room.preset), room.cfg && typeof room.cfg === 'object' ? room.cfg : {});
   for(const k in ROOM_CFG_RANGE) rc[k] = clamp(num(rc[k], 270), ...ROOM_CFG_RANGE[k]);
   rc.open = (Array.isArray(rc.open) ? rc.open : []).filter(o => o && (o.type === 'door' || o.type === 'window')).slice(0, 12).map(o => ({
-    id: typeof o.id === 'string' ? o.id : uid(), type:o.type, wall:['B','F','L','R'].includes(o.wall) ? o.wall : 'F',
+    id: okId(o.id) ? o.id : uid(), type:o.type, wall:['B','F','L','R'].includes(o.wall) ? o.wall : 'F',
     off:clamp(num(o.off,20),0,2000), w:clamp(num(o.w,78),30,600), h:clamp(num(o.h, o.type==='door'?200:110),20,rc.H),
     sill:clamp(num(o.sill,90),0,rc.H-10), hinge:o.hinge === 'e' ? 'e' : 's'}));
   room.cfg = rc; room.items = sanitizeItems(room.items);
@@ -1079,17 +1131,21 @@ function sanitizeState(s){
   const ph = S.photos && typeof S.photos === 'object' ? S.photos : {}, used = new Set();
   const mark = d => { if(d && d.img) used.add(d.img); };
   S.customs.forEach(mark); S.car.items.forEach(i => mark(i.def)); S.room.items.forEach(i => mark(i.def));
-  (Array.isArray(S.saves) ? S.saves : []).forEach(x => ((x && x.data && x.data.items) || []).forEach(i => mark(i && i.def)));
-  S.photos = {}; for(const k of used) if(typeof ph[k] === 'string' && ph[k].startsWith('data:image/') && ph[k].length < 120000) S.photos[k] = ph[k];
+  // 保存した配置：中身の荷物も点検する（配列でない・壊れたデータで起動できなくなるのを防ぐ）
+  S.saves = (Array.isArray(S.saves) ? S.saves : []).filter(x => x && typeof x === 'object' && x.data && typeof x.data === 'object' && !Array.isArray(x.data)).map(x => ({...x, data:{...x.data, items:sanitizeItems(x.data.items)}}));
+  S.saves.forEach(x => x.data.items.forEach(i => mark(i.def)));
+  S.photos = {}; for(const k of used) if(typeof ph[k] === 'string' && ph[k].length < 120000 && PHOTO_RE.test(ph[k])) S.photos[k] = ph[k];
   const mv = S.room.move && typeof S.room.move === 'object' ? S.room.move : {};
   S.room.move = {floor:clamp(Math.round(num(mv.floor, 1)), 0, 80), elev:!!mv.elev, boxes:clamp(Math.round(num(mv.boxes, 10)), 0, 999), memo:String(mv.memo || '').slice(0, 300)};
   S.labels = !!S.labels; S.dims = S.dims !== false; S.showCog = !!S.showCog; if(![0,1,2].includes(S.body)) S.body = 0; S.sound = S.sound !== false;
   S.saves = (Array.isArray(S.saves) ? S.saves : []).filter(x => x && (x.mode === 'car' || x.mode === 'room') && x.data && typeof x.data === 'object')
-    .map(x => ({id: typeof x.id === 'string' ? x.id : uid(), name: String(x.name || '保存した配置').slice(0, 40), mode: x.mode, at: num(x.at, Date.now()), data: x.data})).slice(0, 50);
+    .map(x => ({id: okId(x.id) ? x.id : uid(), name: String(x.name || '保存した配置').slice(0, 40), mode: x.mode, at: num(x.at, Date.now()), data: x.data})).slice(0, 50);
   S.installHide = num(S.installHide, 0);
+  S.sample = S.sample && typeof S.sample === 'object' ? {car:S.sample.car ? 1 : 0, room:S.sample.room ? 1 : 0} : {car:0, room:0};
   // 初回だけ：すぐ試せる見本の荷物を並べる（目印はここで立てる）
   if(!S.seeded){
     S.seeded = 1;
+    S.sample = {car:1, room:1};   // 見本の荷物の案内（自分の荷物を足したら消える）
     if(!S.car.items.length) S.car.items = ['tc50','cb35','tent','mat','chair2','tc30'].map(k => newItem(CAR_ITEMS.find(d => d.key === k)));
     if(!S.room.items.length) S.room.items = ['bedS','desk120','ochair','shelf5','plant'].map(k => newItem(ROOM_ITEMS.find(d => d.key === k)));
     S._needSeedPlace = true;
@@ -1102,9 +1158,11 @@ let S = loadState();
 let saveTimer = 0;
 function save(now){
   clearTimeout(saveTimer);
-  const go = () => { try{ const o = {...S}; delete o._needSeedPlace; localStorage.setItem(LS_KEY, JSON.stringify(o)); }catch(e){} };
-  if(now) go(); else saveTimer = setTimeout(go, 250);
+  const go = () => { try{ const o = {...S}; delete o._needSeedPlace; localStorage.setItem(LS_KEY, JSON.stringify(o)); saveFailed = false; return true; }
+    catch(e){ if(!saveFailed && typeof toast === 'function') toast('端末に保存できませんでした。空き容量が足りません。保存した配置や写真付きのマイ荷物を減らしてください', true); saveFailed = true; return false; } };
+  if(now) return go(); saveTimer = setTimeout(go, 250); return true;
 }
+let saveFailed = false;
 const P = () => S[S.mode];
 
 /* =====================================================================
@@ -1187,7 +1245,11 @@ const defDimTxt = df => df.shape === 'cyl' ? (df.axis === 'z' ? `直径${fmt(Mat
    3D シーン
    ===================================================================== */
 const view = $('#view');
-const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+let renderer;
+try{ renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'}); }
+catch(e){ window.__tsNoGL && window.__tsNoGL('この端末・ブラウザでは3D表示（WebGL）が使えません。別のブラウザでお試しください。'); throw e; }
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); save(true); });
+renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 const DPR0 = Math.min(matchMedia('(pointer: coarse)').matches ? 1.75 : 2, window.devicePixelRatio || 1);
 renderer.setPixelRatio(DPR0);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1890,12 +1952,13 @@ function fitR(){
 function camPreset(v, instant){
   const sp = SP; let tg = d2t(sp.W/2, (sp.yMin + sp.D)/2, sp.H*0.36), r = fitR();
   // 車体を表示しているときは、斜め・真横で車の前方まで入るように引いて見る
-  if(sp.mode === 'car' && sp.carY0 !== undefined && S.body !== 2 && (v === 'iso' || v === 'side')){
+  if(sp.mode === 'car' && sp.carY0 !== undefined && S.body !== 2 && v === 'side'){
     const full = v === 'side', cy = full ? (sp.carY0 + sp.D)/2 : (sp.yMin + sp.D)/2*0.4 + (sp.carY0 + sp.D)/2*0.6; tg = d2t(sp.W/2, cy, full ? 0 : sp.H*0.3);
     const rad = 0.5*Math.hypot(full ? 0 : sp.W + 40, sp.D - sp.carY0 + (full ? 20 : 0), sp.H + 30), vf = camera.fov*Math.PI/180, hf = 2*Math.atan(Math.tan(vf/2)*camera.aspect);
     r = Math.max(full ? 0 : r, rad/Math.sin(Math.min(vf, hf)/2)*(full ? 1.02 : 0.92));
   }
-  const P0 = {iso:{theta:Math.PI - (sp.mode === 'car' && S.body !== 2 ? 0.42 : 0.62), phi:0.98, r}, top:{theta:Math.PI, phi:0.0006, r:r*0.92}, side:{theta:Math.PI/2, phi:Math.PI/2 - 0.04, r:r*0.95}, front:{theta:Math.PI, phi:Math.PI/2 - 0.12, r:r*0.95}}[v] || {};
+  if(v === 'top'){ tg = d2t(sp.W/2, (sp.yMin + sp.D)/2 + sp.lenY*0.1, 0); r *= 1.12; }   // 下のバーに手前側が隠れないよう少し引いて上へ
+  const P0 = {iso:{theta:Math.PI - (sp.mode === 'car' && S.body !== 2 ? 0.42 : 0.62), phi:0.98, r:r*(sp.mode === 'car' ? 1.18 : 1)}, top:{theta:Math.PI, phi:0.0006, r:r*0.92}, side:{theta:Math.PI/2, phi:Math.PI/2 - 0.04, r:r*0.95}, front:{theta:Math.PI, phi:Math.PI/2 - 0.12, r:r*0.95}}[v] || {};
   cam.view = v; use2D = v === 'top'; markCam();
   tweenCam(P0.theta, P0.phi, P0.r, tg, instant);
 }
@@ -1911,7 +1974,7 @@ function stepCam(now){
   cam.target.lerpVectors(a.f.tg, a.t.tg, e); applyCam(); if(k >= 1) cam.anim = null;
 }
 function togglePop(id){ const el = $('#' + id), on = !el.classList.contains('open'); closePops(); el.classList.toggle('open', on); }
-function closePops(){ document.querySelectorAll('#camBar .pop.open, #selMore.open').forEach(e => e.classList.remove('open')); const sb = $('#seatBar'); if(sb && sb.classList.contains('open')){ sb.classList.remove('open'); renderSeatBar(); } }
+function closePops(){ document.querySelectorAll('#camBar .pop.open, #selMore.open, #lockPop.open').forEach(e => e.classList.remove('open')); const sb = $('#seatBar'); if(sb && sb.classList.contains('open')){ sb.classList.remove('open'); renderSeatBar(); } }
 function markBody(){
   const b = $('#bodyBtn'); if(!b) return; b.style.display = S.mode === 'car' ? '' : 'none';
   const lv = S.body === 0 ? 2 : S.body === 1 ? 1 : 0; $('#bodyLvl').innerHTML = [0,1].map(i => `<b class="${i < lv ? 'on' : ''}"></b>`).join('');
@@ -2263,7 +2326,9 @@ function gapsOf(it){
   return out.map(([k, v]) => [k, lim(v)]);
 }
 const gapsHtml = it => `<span aria-label="すき間（cm）">${ic('<path d="M3 8v8M21 8v8M3 12h18"/><path d="m7 9-3 3 3 3M17 9l3 3-3 3"/>').replace('<svg ', '<svg style="width:14px;height:14px;display:block" ')}</span>` + gapsOf(it).map(([k, v]) => `<span class="${v < -0.05 ? 'neg' : ''}">${k} <b class="num">${fmt(v)}</b></span>`).join('');
+function renderSample(){ const c = $('#sampleChip'); if(c) c.classList.toggle('hidden', !(S.sample[S.mode] && P().items.length && !STEP)); }
 function renderTop(){
+  renderSample();
   $('#mCar').classList.toggle('on', S.mode === 'car'); $('#mRoom').classList.toggle('on', S.mode === 'room');
   const c = P().cfg;
   if(S.mode === 'car'){
@@ -2280,7 +2345,7 @@ function renderTop(){
   $('#camBar [data-v=front]').setAttribute('aria-label', S.mode === 'car' ? 'リア開口部正面' : '正面');
   $('#undoBtn').disabled = !UNDO[S.mode].length;
 }
-function seatOpts(){ const c = S.car.cfg, sp = seatSplit(c) ? c.split : 0; return [['up','通常']].concat(sp ? [['L','左'], ['R','右']] : []).concat([['all','全']]); }
+function seatOpts(){ const c = S.car.cfg, sp = seatSplit(c) ? c.split : 0; return [['up','通常']].concat(sp ? [['L', seatLabel('L')], ['R', seatLabel('R')]] : []).concat([['all', seatLabel('all')]]); }
 function renderSeatBar(){
   const bar = $('#seatBar');
   if(S.mode !== 'car' || !(S.car.cfg.ext > 0)){ bar.style.display = 'none'; return; }
@@ -2306,10 +2371,11 @@ function renderSel(){
     <div class="acts">
       <button data-act="rotY" ${lk === 2 ? 'disabled' : ''}>${ICON.rotY}回転</button>
       <button data-act="tip" ${lk === 0 ? '' : 'disabled'}>${ICON.tip}縦横</button>
-      <button data-act="lock" class="${lk ? 'lk' : ''}">${LOCK_IC[lk]}${LOCK_LB[lk]}</button>
+      <button data-act="lockMenu" class="${lk ? 'lk' : ''}" aria-haspopup="true">${LOCK_IC[lk]}${LOCK_LB[lk]}▾</button>
       <button data-act="stack">${ICON.stack}積む</button>
       <button data-act="selMore" aria-label="その他">${ic('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')}その他</button>
     </div>
+    <div class="glass selMore lockPop" id="lockPop">${[0,1,2].map(v => `<button data-act="lockSet" data-v="${v}" class="${lk === v ? 'on' : ''}" ${v === 0 && !it.def.tip ? 'disabled' : ''}>${LOCK_IC[v]}${LOCK_LB[v]}</button>`).join('')}</div>
     <div class="glass selMore" id="selMore"><button data-act="dup">${ICON.dup}複製</button><button data-act="tray">${ICON.tray}外す</button><button data-act="del" class="dz">${ICON.del}削除</button></div>`;
   bar.classList.remove('hidden'); placePlanBar();
 }
@@ -2373,8 +2439,15 @@ function autoPlaceOne(it){
   if(b){ it.p = b.p.map(v => Math.round(v*100)/100); it.R = b.R.slice(); it.placed = true; return true; }
   it.placed = false; return false;
 }
+function addKeepOpen(df, el){
+  addDef(df, addQty); sfx('drop'); haptic(8);
+  const n = P().items.filter(i => i.def.key === df.key).length;
+  let b = el.querySelector('.addN'); if(!b){ b = document.createElement('span'); b.className = 'addN num'; el.appendChild(b); }
+  b.textContent = n; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  const f = $('#shFoot .addCount'); if(f) f.textContent = `${P().items.length}個`;
+}
 function addDef(def, qty){
-  pushUndo(); closePlans(true);
+  pushUndo(); closePlans(true); if(S.sample[S.mode]){ S.sample[S.mode] = 0; renderSample(); }
   const n = clamp(qty || 1, 1, 30); let okN = 0, last = null;
   for(let i=0;i<n;i++){ const it = newItem(def); P().items.push(it); if(autoPlaceOne(it)){ okN++; last = it; } }
   if(last) SEL = last.id;
@@ -2502,6 +2575,7 @@ function renderPlanBar(){
   const tp = PLANS.tip ? `<button class="pchip tip" data-act="tipSeat"><span class="n">💡 ${seatLabel(PLANS.tip.seat)}</span><span class="m num">${PLANS.tip.n}/${PLANS.list[0].total}</span></button>` : '';
   pb.innerHTML = `<div class="chips">${tp}${PLANS.list.map((p, i) => `<button class="pchip ${i === PLANS.cur ? 'on' : ''}" data-act="plan" data-v="${i}"><span class="n">${ICON[p.c.icon].replace('<svg ', '<svg style="width:14px;height:14px;flex:none" ')}${esc(p.c.name)}</span><span class="m num">${p.n}/${p.total}・${Math.round(p.fill)}%</span></button>`).join('')}</div><button class="close" data-act="planClose" aria-label="比較を閉じる">${ICON.close}</button>`;
   pb.classList.remove('hidden'); placePlanBar();
+  const ch = pb.querySelector('.chips'), upd = () => ch.classList.toggle('more', ch.scrollLeft + ch.clientWidth < ch.scrollWidth - 4); upd(); ch.addEventListener('scroll', upd, {passive:true});
 }
 function seatLabel(m){ const c = S.car.cfg, sp = seatSplit(c) ? c.split : 0, lp = Math.round(c.split/10); return m === 'up' ? '座席を起こす' : m === 'all' ? '全倒し' : m === 'L' ? (sp === 50 ? '左倒し' : `左${lp}倒し`) : (sp === 50 ? '右倒し' : `右${10-lp}倒し`); }
 function closePlans(silent){ if(!PLANS) return; PLANS = null; renderPlanBar(); if(!silent) toast('この配置で確定しました'); }
@@ -2525,6 +2599,7 @@ function loadOrder(items, sp){
   return {order:out, dep};
 }
 function stepStart(){
+  document.body.classList.add('stepOn');
   if(!AN || !AN.placed){ toast('配置済みの荷物がありません', true); return; }
   select(null); const lo = loadOrder(P().items, SP);
   STEP = {order:lo.order, dep:lo.dep, i:0, t0:performance.now(), play:false};
@@ -2532,6 +2607,7 @@ function stepStart(){
   syncItems(); renderStep(); stepPlay(true);
 }
 function stepEnd(){
+  document.body.classList.remove('stepOn');
   if(!STEP) return; clearInterval(stepTimer); STEP = null; $('#stepBar').classList.add('hidden'); $('#stepBtn').classList.remove('on');
   for(const o of itemObjs.values()){ o.outer.visible = true; if(o.num){ o.outer.remove(o.num); o.num.material.dispose(); o.num = null; } }
   syncItems(); renderPlanBar(); dirty = true;
@@ -2577,19 +2653,20 @@ function openSheet(kind, title, body, foot){
   sheetKind = kind; dirty = true;
   $('#shTitle').textContent = title; $('#shBody').innerHTML = body; if(kind !== sheetPrev) $('#shBody').scrollTop = 0; sheetPrev = kind;
   const f = $('#shFoot'); if(foot){ f.innerHTML = foot; f.style.display = ''; } else { f.innerHTML = ''; f.style.display = 'none'; }
-  $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
+  $('#sheet').classList.add('on'); $('#sheet').inert = false; $('#backdrop').classList.add('on'); document.body.classList.add('sheetOn');
+  if(!matchMedia('(pointer: coarse)').matches){ const x = $('#sheet .sh .x'); if(x && !$('#sheet').contains(document.activeElement)) x.focus({preventScroll:true}); }
 }
-function closeSheet(){ sheetKind = ''; sheetPrev = ''; dirty = true; $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+function closeSheet(){ sheetKind = ''; sheetPrev = ''; dirty = true; $('#sheet').classList.remove('on'); $('#sheet').inert = true; document.body.classList.remove('sheetOn'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 function toast(msg, bad, act){ const t = $('#toast'); t.textContent = msg; if(act){ const b = document.createElement('button'); b.className = 'tAct'; b.dataset.act = act.act; if(act.v) b.dataset.v = act.v; b.textContent = act.label; t.appendChild(b); } t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 5000 : 2400); }
 function busy(on, txt){ $('#busy').classList.toggle('on', on); if(txt) $('#busyText').textContent = txt; }
 let mdRes = null;
 function confirmBox(title, text, yes='OK', danger){
   $('#mdTitle').textContent = title; $('#mdText').textContent = text; $('#mdYes').textContent = yes;
   $('#mdYes').className = 'btn ' + (danger ? 'danger' : 'primary');
-  $('#modal').classList.add('on');
+  $('#modal').classList.add('on'); $('#modal').inert = false; $('#mdNo').focus({preventScroll:true});
   return new Promise(r => { mdRes = r; });
 }
-function mdClose(v){ $('#modal').classList.remove('on'); if(mdRes){ const r = mdRes; mdRes = null; r(v); } }
+function mdClose(v){ $('#modal').classList.remove('on'); $('#modal').inert = true; if(mdRes){ const r = mdRes; mdRes = null; r(v); } }
 const isModalOpen = () => $('#modal').classList.contains('on');
 
 /* ---------- 図の上で寸法を入力（寸法線の上に入力欄） ---------- */
@@ -2883,11 +2960,14 @@ function sheetAdd(tab){
   const tabs = `<div class="tabs">${[['preset','プリセット'],['mine','マイ荷物'],['make','作成']].map(([k,l]) => `<button class="${addTab === k ? 'on' : ''}" data-act="addTab" data-v="${k}">${l}</button>`).join('')}</div>`;
   let body = '', foot = '';
   const qty = `<div class="qty"><span>まとめて追加</span><button data-act="qty" data-v="-1" aria-label="減らす">−</button><b class="num">${addQty}</b><button data-act="qty" data-v="1" aria-label="増やす">＋</button><span>個</span></div>`;
+  const cnt = df => { const n = P().items.filter(i => i.def.key === df.key).length; return n ? `<span class="addN num">${n}</span>` : ''; };
   if(addTab === 'preset'){
     const list = S.mode === 'car' ? CAR_ITEMS : ROOM_ITEMS;
-    body = qty + `<div class="grid2 g3">${list.map(d => defCard(d, 'addPreset')).join('')}</div>`;
+    body = qty + `<div class="grid2 g3">${list.map(d => defCard(d, 'addPreset', cnt(d))).join('')}</div>`;
+    foot = `<span class="addCount num">${P().items.length}個</span><button class="btn primary" data-act="addDone">${ICON.check}完了</button>`;
   } else if(addTab === 'mine'){
-    body = S.customs.length ? qty + `<div class="grid2 g3">${S.customs.map(d => defCard(d, 'addCustom', `<span class="mini"><span role="button" tabindex="0" data-act="editCustom" data-k="${esc(d.key)}" aria-label="編集" style="width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface)">${ICON.edit}</span><span role="button" tabindex="0" data-act="delCustom" data-k="${esc(d.key)}" aria-label="削除" style="width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface);color:var(--danger)">${ICON.del}</span></span>`)).join('')}</div>`
+    if(S.customs.length) foot = `<span class="addCount num">${P().items.length}個</span><button class="btn primary" data-act="addDone">${ICON.check}完了</button>`;
+    body = S.customs.length ? qty + `<div class="grid2 g3">${S.customs.map(d => defCard(d, 'addCustom', cnt(d) + `<span class="mini"><span role="button" tabindex="0" data-act="editCustom" data-k="${esc(d.key)}" aria-label="編集" style="width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface)">${ICON.edit}</span><span role="button" tabindex="0" data-act="delCustom" data-k="${esc(d.key)}" aria-label="削除" style="width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface);color:var(--danger)">${ICON.del}</span></span>`)).join('')}</div>`
       : `<div style="text-align:center;padding:30px 0"><p class="note" style="margin-bottom:12px">保存したオリジナルの荷物・家具がここに並びます</p><button class="btn sm primary" data-act="addTab" data-v="make">${ICON.plusSq}作成する</button></div>`;
   } else {
     if(!draft) draft = newDraft();
@@ -2922,11 +3002,22 @@ function saveDraft(place){
 }
 
 /* ---------- 一覧シート ---------- */
+// 入っていない荷物：理由と「こうすれば入る」をその場で示す（トーストが消えても分かるように）
+function unplacedHint(it){
+  if(S.mode === 'car' && S.car.cfg.ext > 0){
+    const env = envParts(P().items, new Set([it.id]));
+    for(const m of ['L','R','all','up'].filter(m => m !== S.car.seat && (seatSplit(S.car.cfg) || m === 'all' || m === 'up'))){
+      if(findBest(it.def, env, buildSpace('car', {...S.car, seat:m}), CONCEPTS.car[0], itemRots(it))) return `<span class="st-no">入らない</span><button class="tipBtn" data-act="seatTry" data-v="${m}">${seatLabel(m)}なら入る</button>`;
+    }
+  }
+  const sp = SP, wd = [it.def.w, it.def.d, it.def.h].sort((a, b) => b - a), cap = [sp.W, sp.lenY, sp.H].sort((a, b) => b - a);
+  return wd.some((v, i) => v > cap[i]) ? '<span class="st-no">大きすぎて入らない</span>' : '<span class="st-no">空きが足りない</span>';
+}
 function sheetList(){
   const items = P().items;
   const rows = items.map(it => {
     const r = AN.res.get(it.id), bad = r && r.issues.length;
-    const st = !it.placed ? '<span class="st-no">未配置</span>' : bad ? `<span class="st-bad">${esc(r.issues[0].label)}</span>` : '<span class="st-ok">配置済み</span>';
+    const st = !it.placed ? unplacedHint(it) : bad ? `<span class="st-bad">${esc(r.issues[0].label)}</span>` : '<span class="st-ok">配置済み</span>';
     return `<div class="li ${bad ? 'bad' : ''}"><span class="sw" style="background:${it.def.color}"></span><div class="tx"><b>${esc(it.def.name)}</b><small><span class="dims">${defDimHtml(it.def)}<span class="num kg">${fmt(it.def.kg)}kg</span></span>${strengthBadge(it.def)}${st}</small></div>
       ${it.placed ? `<button class="bt" data-act="locate" data-v="${it.id}" aria-label="選択">${ICON.locate}</button><button class="bt" data-act="trayId" data-v="${it.id}" aria-label="未配置にする">${ICON.tray}</button>` : `<button class="bt" data-act="placeId" data-v="${it.id}" aria-label="配置">${ICON.place}</button>`}
       <button class="bt dz" data-act="delId" data-v="${it.id}" aria-label="削除">${ICON.del}</button></div>`;
@@ -3157,7 +3248,7 @@ function moveText(){
   return L.filter((l, i) => l !== '' || L[i-1] !== '').join('\n');
 }
 function moveCsv(){
-  const m = moveData(), q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const m = moveData(), q = v => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;   // 表計算ソフトで数式として動かないように
   return '﻿' + ['No,品名,幅cm,奥行cm,高さcm,重量kg,ドア通過', ...m.list.map(x => [x.no, q(x.it.def.name), x.it.def.w, x.it.def.d, x.it.def.h, x.it.def.kg, x.pass ? 'OK' : x.kd ? '分解' : '要確認'].join(',')), `,段ボール箱,,,,,${S.room.move.boxes}箱`].join('\r\n');
 }
 function movePlan(){
@@ -3201,6 +3292,20 @@ async function shareMove(kind){
   dl(blob, base + '.png'); toast('配置図を保存しました');
 }
 const isStandaloneOrMobile = () => matchMedia('(pointer: coarse)').matches;
+// 上部の数値の見方（タップで開く）
+function sheetStats(hl){
+  const a = AN, sp = SP, L = a.vol/1000, cap = sp.vol/1000;
+  const row = (k, icon, val, unit, vis, txt, act='') => `<div class="stRow ${hl === k ? 'on' : ''}"><span class="si">${icon}</span><div class="tx"><b class="num">${val}<small>${unit}</small></b>${vis}<small>${txt}</small></div>${act}</div>`;
+  const bar = (pct, cls='') => `<span class="stBar ${cls}"><i style="width:${clamp(pct, 0, 100)}%"></i></span>`;
+  const ic = sel => (document.querySelector(sel + ' .si svg') || {outerHTML:''}).outerHTML;
+  const body = `<div class="list">
+    ${row('vol', ic('[data-v=vol]'), L >= 100 ? Math.round(L) : fmt(L), 'L', bar(L/cap*100), `載せた荷物の体積の合計（${S.mode === 'car' ? '荷室' : '部屋'}は約${Math.round(cap).toLocaleString('ja-JP')}L）`)}
+    ${row('fill', ic('[data-v=fill]'), fmt(a.fill), '%', bar(a.fill), `${S.mode === 'car' ? '荷室' : '部屋'}の容積のうち、荷物が占める割合`)}
+    ${row('placed', ic('[data-v=placed]'), a.placed, '個', `<span class="stDots">${'<i></i>'.repeat(Math.min(a.placed, 30))}${'<i class="un"></i>'.repeat(Math.min(a.unplaced, 30))}</span>`, a.unplaced ? `配置済み ${a.placed}個・入っていない荷物 ${a.unplaced}個` : 'すべての荷物を配置済み', `<button class="btn sm" data-act="openList">${ICON.tray}一覧</button>`)}
+    ${row('bad', ic('[data-v=bad]'), a.bad, '件', '', a.bad ? '赤く光っている荷物の数（重なり・はみ出し・傾斜・上積みNGなど）' : '重なり・はみ出しなどの問題はありません', a.bad ? `<button class="btn sm" data-act="openList">${ICON.tray}一覧</button>` : '')}
+  </div>`;
+  openSheet('stats', '数値の見方', body);
+}
 function sheetBalance(){
   const a = AN, b = balance(), pay = S.mode === 'car' ? a.pay : 0;
   const rows = P().items.filter(i => i.placed).sort((x, y) => (y.def.kg||0) - (x.def.kg||0)).map(it => `<div class="li"><span class="sw" style="background:${it.def.color}"></span><div class="tx"><b>${esc(it.def.name)}</b></div><b class="num">${fmt(it.def.kg)}kg</b></div>`).join('');
@@ -3254,7 +3359,7 @@ function sheetHelp(){
   </div><p class="note">PC：右ドラッグまたは Shift＋ドラッグで移動、ホイールでズーム。</p>`;
   openSheet('help', '操作のしかた', body);
 }
-const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64e = s => { const u = new TextEncoder().encode(s); let bin = ''; for(let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); };   // 大きなデータでも落ちないよう 32KB ずつ
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function exportJSON(){ const o = {...S}; delete o._needSeedPlace; return JSON.stringify(o); }
 function makeCode(){ return 'KKZ1:' + b64e(exportJSON()); }
@@ -3304,8 +3409,9 @@ const ACT = {
   seatMenu: () => { $('#seatBar').classList.toggle('open'); renderSeatBar(); },
   seat: v => { $('#seatBar').classList.remove('open'); renderSeatBar(); if(!seatSplit(S.car.cfg) && (v === 'L' || v === 'R')) v = 'all'; if(S.car.seat === v) return; pushUndo(); S.car.seat = v; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(true); save(); camPreset(cam.view || 'iso'); },
   deselect: () => select(null),
-  selMore: () => { const m = $('#selMore'); if(m) m.classList.toggle('open'); },
-  lock: () => { const it = selItem(); if(!it) return; const cur = lockOf(it), opts = it.def.tip ? [0,1,2] : [1,2]; const nx = opts[(opts.indexOf(cur) + 1) % opts.length];
+  selMore: () => { const m = $('#selMore'); if(m){ const lp = $('#lockPop'); if(lp) lp.classList.remove('open'); m.classList.toggle('open'); } },
+  lockMenu: () => { const m = $('#lockPop'); if(m){ $('#selMore').classList.remove('open'); m.classList.toggle('open'); } },
+  lockSet: v => { const it = selItem(); if(!it) return; const nx = +v; if(nx === 0 && !it.def.tip) return;
     pushUndo(); if(nx === 0){ delete it.lk; delete it.up; } else { it.lk = nx; it.up = it.R.slice(); } if(!it.def.tip && nx === 1){ delete it.lk; delete it.up; }
     save(); renderSel(); toast(['向き自由（最適配置で回転・横倒しOK）', '天地無用（今の上下を保って配置）', '向き固定（最適配置でも回転しない）'][nx]); },
   rotY: () => rotateSel('yaw'), tip: () => rotateSel('tip'), stack: () => stackSel(), dup: () => dupSel(), tray: () => traySel(), del: () => delItem(SEL),
@@ -3323,8 +3429,10 @@ const ACT = {
   opDel: v => { cfgUndo(); S.room.cfg.open = S.room.cfg.open.filter(x => x.id !== v); afterCfg(); sheetSpaceKeep(); },
   opAdd: v => { cfgUndo(); S.room.cfg.open.push(v === 'door' ? {id:uid(), type:'door', wall:'F', off:20, w:78, h:200, sill:0, hinge:'s'} : {id:uid(), type:'window', wall:'B', off:40, w:120, h:110, sill:90, hinge:'s'}); afterCfg(); sheetSpaceKeep(); },
   addTab: v => sheetAdd(v),
-  addPreset: (v, el) => { const df = (S.mode === 'car' ? CAR_ITEMS : ROOM_ITEMS).find(d => d.key === el.dataset.k); if(df){ closeSheet(); addDef(df, addQty); addQty = 1; } },
-  addCustom: (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(df){ closeSheet(); addDef(df, addQty); addQty = 1; } },
+  // 追加してもシートは閉じない（続けて何点も足せる）。足した数をカードに表示
+  addPreset: (v, el) => { const df = (S.mode === 'car' ? CAR_ITEMS : ROOM_ITEMS).find(d => d.key === el.dataset.k); if(df) addKeepOpen(df, el); },
+  addCustom: (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(df) addKeepOpen(df, el); },
+  addDone: () => { closeSheet(); if(SEL) select(SEL); },
   qty: v => { addQty = clamp(addQty + (+v), 1, 30); const y = $('#shBody').scrollTop; sheetAdd(); $('#shBody').scrollTop = y; },
   editCustom: (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(!df) return;
     draft = {...newDraft(), shape: df.shape === 'cyl' || df.shape === 'L' ? df.shape : 'box', name:df.name, w:df.w, d:df.d, h:df.h, lh:df.lh || df.h/2, ud:df.ud || df.d/2, fragile:df.fragile, tip:df.tip, color:df.color, editKey:df.key,
@@ -3359,14 +3467,14 @@ const ACT = {
   installLater: () => { S.installHide = Date.now() + 3*864e5; save(); $('#installCard').classList.remove('on'); },
   installNever: () => { S.installHide = -1; save(); $('#installCard').classList.remove('on'); },
   help: () => sheetHelp(),
-  resetAll: async () => { if(await confirmBox('すべてのデータを初期化しますか？', '荷物・マイ荷物・設定がすべて消えます。この操作は取り消せません。', '初期化', true)){ localStorage.removeItem(LS_KEY); S = sanitizeState(null); UNDO.car = []; UNDO.room = []; PLANS = null; SEL = null; renderPlanBar(); await seedPlace(); save(true); applyTheme(); rebuildSpace(); closeSheet(); toast('初期化しました'); } },
+  resetAll: async () => { if(await confirmBox('すべてのデータを初期化しますか？', '荷物・マイ荷物・設定がすべて消えます。この操作は取り消せません。', '初期化', true)){ try{ localStorage.removeItem(LS_KEY); }catch(_){} S = sanitizeState(null); UNDO.car = []; UNDO.room = []; PLANS = null; SEL = null; renderPlanBar(); await seedPlace(); save(true); applyTheme(); rebuildSpace(); closeSheet(); toast('初期化しました'); } },
   mdYes: () => mdClose(true), mdNo: () => mdClose(false),
   applyUpdate: () => doReload(),
   seatTry: v => { $('#toast').classList.remove('on'); pushUndo(); S.car.seat = v; closePlans(true); settleItems(S.car.items, buildSpace('car', S.car)); rebuildSpace(true); camPreset(cam.view || 'iso'); let n = 0; for(const it of P().items.filter(i => !i.placed)) if(autoPlaceOne(it)) n++; refresh(); save(); toast(`${seatLabel(v)}にして${n}個配置しました`); },
   tipSeat: () => { if(!PLANS || !PLANS.tip) return; const m = PLANS.tip.seat; PLANS = null; S.car.seat = m; rebuildSpace(true); camPreset(cam.view || 'iso'); runAuto(true); },
   compare: () => runCompare(), cmpPick: (v, el) => pickCompare(v, el.dataset.s),
   openSaves: () => sheetSaves(),
-  saveNow: () => { const nm = (($('#saveName') || {}).value || '').trim() || '保存した配置'; S.saves.unshift({id:uid(), name:nm.slice(0,40), mode:S.mode, at:Date.now(), data:JSON.parse(JSON.stringify(P()))}); S.saves = S.saves.slice(0, 50); save(true); toast(`「${nm}」を保存しました`); sfx('ok'); sheetSaves(); },
+  saveNow: () => { const nm = (($('#saveName') || {}).value || '').trim() || '保存した配置'; S.saves.unshift({id:uid(), name:nm.slice(0,40), mode:S.mode, at:Date.now(), data:JSON.parse(JSON.stringify(P()))}); S.saves = S.saves.slice(0, 50); if(!save(true)){ S.saves.shift(); sheetSaves(); return; } toast(`「${nm}」を保存しました`); sfx('ok'); sheetSaves(); },
   loadSave: async v => { const x = S.saves.find(q => q.id === v); if(!x) return; if(!await confirmBox(`「${x.name}」を開きますか？`, '今の配置は置き換わります（↶で戻せます）。', '開く')) return;
     if(S.mode !== x.mode){ S.mode = x.mode; }
     pushUndo(); const fixed = sanitizeState({...S, [x.mode]:JSON.parse(JSON.stringify(x.data)), seeded:1}); S[x.mode] = fixed[x.mode]; SEL = null; PLANS = null; renderPlanBar(); rebuildSpace(); save(); closeSheet(); toast(`「${x.name}」を開きました`); },
@@ -3379,6 +3487,9 @@ const ACT = {
   mvText: () => shareMove('text'), mvCsv: () => shareMove('csv'), mvImage: () => shareMove('image'),
   report: () => makeReport(), repShare: () => shareReport(false), repSave: () => shareReport(true),
   openBalance: () => sheetBalance(),
+  sampleClear: () => { pushUndo(); P().items = []; S.sample[S.mode] = 0; SEL = null; closePlans(true); refresh(); save(); toast('見本の荷物を消しました。「追加」から荷物を入れてください'); },
+  sampleKeep: () => { S.sample[S.mode] = 0; save(); renderSample(); },
+  stats: v => { if(v === 'placed' && AN && AN.unplaced) return sheetList(); if(v === 'bad' && AN && AN.bad) return sheetList(); sheetStats(v); },
   cog: () => { S.showCog = !S.showCog; save(); renderBal(); if(sheetKind === 'balance') sheetBalance(); else toast(S.showCog ? '3Dに重心を表示しました' : '重心の表示を消しました'); },
   sound: v => { S.sound = v === '1'; save(); if(S.sound) sfx('ok'); sheetMenu(); },
   bodyVis: () => { S.body = (S.body + 1) % 3; save(); markBody(); if(S.mode === 'car'){ buildShell(); refresh(true); } toast(['車体を表示','車体を薄く表示','車体を非表示'][S.body]); },
@@ -3389,7 +3500,7 @@ const ACT = {
   stepGo: v => { if(!STEP) return; stepPlay(false); stepSet(v === 'first' ? 0 : v === 'last' ? STEP.order.length - 1 : STEP.i + (v === 'next' ? 1 : -1)); },
   coverNew: () => { $('#cover').classList.remove('on'); },
   coverLoad: async () => { const ok = await importData(parseCode(($('#coverIn') || {}).value), '引き継ぎコード'); if(ok) $('#cover').classList.remove('on'); },
-  coverSafari: () => { sessionStorage.setItem('tsumikomi.safariOnce', '1'); $('#cover').classList.remove('on'); },
+  coverSafari: () => { try{ sessionStorage.setItem('tsumikomi.safariOnce', '1'); }catch(_){} $('#cover').classList.remove('on'); },
 };
 function sheetSpaceKeep(){ const sb = $('#shBody'), y = sb.scrollTop, op = [...sb.querySelectorAll('details')].map(d => d.open); sheetSpace(); $('#shBody').querySelectorAll('details').forEach((d, i) => { if(op[i]) d.open = true; }); $('#shBody').scrollTop = y; }
 function draftRefresh(){ const pv = draftDef(), el = $('#dPrev'); if(el){ const dm = el.querySelector('.dims'); if(dm) dm.innerHTML = defDimHtml(pv); } syncDgs(); }
@@ -3402,13 +3513,21 @@ document.addEventListener('click', e => {
   if(STEP && !/^(step|cam|layer|labels|bodyVis|closeSheet|md|openMenu|theme|help)/.test(el.dataset.act)) stepEnd();
   f(el.dataset.v, el);
 });
+// 数値の入力：全角も受け付け、数字でない・範囲外のときは理由を伝える（黙って書き換えない）
+function readNum(t, lo, hi, unit, cur){
+  const raw = String(t.value).trim().replace(/[０-９．－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，\s]/g, '');
+  const v = Number(raw);
+  if(raw === '' || !isFinite(v)){ toast('数字で入力してください', true); t.value = fmt(cur).replace(/,/g,''); return null; }
+  if(v < lo || v > hi){ const c = clamp(v, lo, hi); toast(`${fmt(lo)}〜${fmt(hi)}${unit} の範囲で入力してください（${fmt(c)}${unit} にしました）`, true); t.value = fmt(c).replace(/,/g,''); return c; }
+  return v;
+}
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.dataset.cfg) setCfg(t.dataset.cfg, String(t.value).replace(/[^0-9.\-]/g,''));
+  if(t.dataset.cfg){ const k = t.dataset.cfg, R = (S.mode === 'car' ? CAR_CFG_RANGE : ROOM_CFG_RANGE)[k]; if(!R) return; const v = readNum(t, R[0], R[1], {slope:'°', split:'%', pay:'kg'}[k] || 'cm', P().cfg[k]); if(v !== null) setCfg(k, v); }
   else if(t.dataset.mv){ const k = t.dataset.mv; S.room.move[k] = k === 'memo' ? String(t.value).slice(0, 300) : clamp(Math.round(num(String(t.value).replace(/[^0-9]/g,''), S.room.move[k])), 0, k === 'boxes' ? 999 : 80); save(); if(k !== 'memo'){ const y = $('#shBody').scrollTop; sheetMove(); $('#shBody').scrollTop = y; } }
   else if(t.id === 'phW' && PH){ PH.manualW = clamp(num(t.value, 50), 1, 1000); const y = $('#shBody').scrollTop; sheetPhoto(); $('#shBody').scrollTop = y; }
-  else if(t.dataset.op) setOp(t.dataset.id, t.dataset.op, String(t.value).replace(/[^0-9.\-]/g,''));
-  else if(t.dataset.d && draft){ if(t.dataset.d === 'name') draft.name = t.value; else draft[t.dataset.d] = clamp(num(String(t.value).replace(/[^0-9.]/g,''), draft[t.dataset.d]), t.dataset.d === 'kg' ? 0 : 1, t.dataset.d === 'kg' ? 2000 : 1000); draftRefresh(); }
+  else if(t.dataset.op){ const o = S.room.cfg.open.find(x => x.id === t.dataset.id), k = t.dataset.op, H = S.room.cfg.H, lim = {off:[0,2000], w:[30,600], h:[20,H], sill:[0,H-10]}[k]; if(!o || !lim) return; const v = readNum(t, lim[0], lim[1], 'cm', o[k]); if(v !== null) setOp(o.id, k, v); }
+  else if(t.dataset.d && draft){ const k = t.dataset.d; if(k === 'name'){ draft.name = t.value; return; } const kg = k === 'kg', v = readNum(t, kg ? 0 : 2, kg ? 2000 : 1000, kg ? 'kg' : 'cm', draft[k]); if(v === null) return; draft[k] = v; t.value = fmt(v).replace(/,/g,''); draftRefresh(); }
 });
 document.addEventListener('focusin', e => { const t = e.target; const k = t.dataset && (t.dataset.cfg || (t.dataset.op ? `op:${t.dataset.id}:${t.dataset.op}` : '')); if(k !== undefined && k !== DIMF){ DIMF = k || ''; dirty = true; } const dg = t.closest && t.closest('.dg'); if(dg){ dg.dataset.f = t.dataset.cfg || t.dataset.op || t.dataset.d || ''; dgHot(dg, dg.dataset.f); } });
 document.addEventListener('focusout', e => { const t = e.target; if(t.dataset && (t.dataset.cfg || t.dataset.op)){ DIMF = ''; dirty = true; } const dg = t.closest && t.closest('.dg'); if(dg){ dg.dataset.f = ''; dgHot(dg, ''); } });
@@ -3442,7 +3561,7 @@ function maybeInstallCard(){
   if($('#cover').classList.contains('on')) return;
   $('#installCard').classList.add('on');
 }
-const idle = () => !sheetKind && !isModalOpen() && !G && !DRAG && !$('#busy').classList.contains('on') && !(document.activeElement && document.activeElement.matches('input,textarea'));
+const idle = () => !STEP && !sheetKind && !isModalOpen() && !G && !DRAG && !$('#busy').classList.contains('on') && !(document.activeElement && document.activeElement.matches('input,textarea'));
 let lastCheck = 0, updPending = false;
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
@@ -3491,6 +3610,7 @@ function loop(t){
   if(dirty){ updateDims(); renderer.render(scene, curCam()); dirty = false; }
 }
 async function boot(){
+  window.__tsBoot = 1;
   const hadData = (() => { try{ return localStorage.getItem(LS_KEY) !== null; }catch(_){ return true; } })();
   S.launches++;
   applyTheme();
@@ -3501,7 +3621,7 @@ async function boot(){
   resize(); rebuildSpace();
   requestAnimationFrame(loop);
   markCam();
-  if(!S.hintSeen){ $('#hint').classList.remove('hide'); hintT = setTimeout(hideHint, 6000); }
+  if(!S.hintSeen){ $('#hint').classList.remove('hide'); hintT = setTimeout(hideHint, 12000); }
   if(q === 'auto') setTimeout(() => ACT.openAuto(), 300);
   try{ if(sessionStorage.getItem('tsumikomi.updated')){ sessionStorage.removeItem('tsumikomi.updated'); setTimeout(() => toast('✨ 最新版に更新しました'), 400); } }catch(_){}
   // iPhone：ホーム画面版の初回は引き継ぎを先に案内／Safari版は移行後に案内
@@ -3516,7 +3636,7 @@ async function boot(){
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register(APP + '-sw.js', {scope:'./' + APP}).catch(() => {});
   setTimeout(checkUpdate, 3000);
-  window.__tsumikomi = {get S(){ return S; }, get SP(){ return SP; }, get AN(){ return AN; }, get PLANS(){ return PLANS; }, get SEL(){ return SEL; }, get STEP(){ return STEP; }, get use2D(){ return use2D; }, curCam, loadOrder, checkUpdate, renderer, get dirty(){ return dirty; }, get dimF(){ return DIMF; }, dimCount: () => { updateDims(); let n = 0; dimG.traverse(o => { if(o.isSprite) n++; }); return n; }, analyzeList, buildSpace, itemParts, slopeG, refresh, settleItems, select, cam, camera, camPreset, d2t, applyCam, findBest, CONCEPTS, newItem, CAR_ITEMS, ROOM_ITEMS, relParts, itemBox, rotateSel, stackSel, runAuto, applyPlan, ACT};
+  window.__tsumikomi = {get S(){ return S; }, get SP(){ return SP; }, get AN(){ return AN; }, get PLANS(){ return PLANS; }, get SEL(){ return SEL; }, get STEP(){ return STEP; }, get use2D(){ return use2D; }, curCam, loadOrder, checkUpdate, renderer, get dirty(){ return dirty; }, get dimF(){ return DIMF; }, dimCount: () => { updateDims(); let n = 0; dimG.traverse(o => { if(o.isSprite) n++; }); return n; }, analyzeList, buildSpace, itemParts, slopeG, refresh, settleItems, select, cam, camera, camPreset, d2t, applyCam, findBest, packConcept, makeCode, parseCode, CONCEPTS, newItem, CAR_ITEMS, ROOM_ITEMS, relParts, itemBox, rotateSel, stackSel, runAuto, applyPlan, ACT};
 }
 boot();
 </script>
