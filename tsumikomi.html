@@ -502,7 +502,7 @@ body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.11.30.3';
+const APP_VERSION = '2026.12.01.1';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -516,7 +516,7 @@ const VEHICLES = [
   {id:'kei_hw',  name:'軽ハイトワゴン',     sub:'N-BOX／タント級',                 W:112,D:45, H:120,slope:14,z0:72,whW:13,whH:22,whY0:0, whY1:42, ext:80,step:6, split:50,seatName:'後席',pay:200,vis:92},
   {id:'kei_van', name:'軽バン・箱車',       sub:'エブリイ／ハイゼットカーゴ級・フルフラット', W:136,D:105,H:124,slope:4, z0:30,whW:15,whH:20,whY0:14,whY1:80, ext:85,step:0, split:50,seatName:'後席',pay:350,vis:100},
   {id:'cmp_suv', name:'コンパクトSUV',      sub:'ヤリスクロス／ヴェゼル級',          W:132,D:80, H:76, slope:30,z0:42,whW:18,whH:24,whY0:4, whY1:70, ext:78,step:5, split:40,seatName:'後席',pay:300,vis:60},
-  {id:'mid_suv', name:'ミドルSUV',          sub:'CX-5／RAV4級・6:4分割可倒',        W:140,D:98, H:86, slope:27,z0:44,whW:18,whH:26,whY0:4, whY1:74, ext:88,step:4, split:40,seatName:'後席',pay:400,vis:70},
+  {id:'mid_suv', name:'ミドルSUV',          sub:'CX-5級・4:2:4分割可倒',        W:140,D:98, H:86, slope:27,z0:44,whW:18,whH:26,whY0:4, whY1:74, ext:88,step:4, split:40,mid:20,seatName:'後席',pay:400,vis:70},
   {id:'minivan', name:'ミドルミニバン',     sub:'ノア／ステップワゴン級・3列目使用時', W:122,D:42, H:122,slope:8, z0:70,whW:12,whH:22,whY0:0, whY1:42, ext:72,step:0, split:50,seatName:'3列目',pay:400,vis:95},
   {id:'hiace',   name:'大型商用バン・箱車', sub:'ハイエース標準ボディ級・5人乗り',    W:152,D:185,H:132,slope:2, z0:25,whW:13,whH:24,whY0:55,whY1:125,ext:60,step:12,split:0, seatName:'後席',pay:1000,vis:105},
 ];
@@ -527,7 +527,7 @@ const ROOMS = [
   {id:'ldk12', name:'1LDK リビング 12畳',      sub:'約19.4㎡', W:360,D:540,H:240,open:[{type:'door',wall:'F',off:30,w:80,h:200,hinge:'s'},{type:'door',wall:'L',off:300,w:78,h:200,hinge:'e'},{type:'window',wall:'B',off:60,w:240,h:200,sill:0}]},
   {id:'study', name:'書斎・ワークスペース 4.5畳', sub:'約7.3㎡', W:270,D:270,H:240,open:[{type:'door',wall:'F',off:170,w:75,h:200,hinge:'e'},{type:'window',wall:'L',off:80,w:120,h:100,sill:90}]},
 ];
-// 荷物・家具：shape box/cyl/L/table/bike/board、fragile=上積みNG、tip=横倒し可、prio=取り出し頻度(1低〜3高)
+// 荷物・家具：shape box/cyl/L/table/bike/board/sboard（板＋ビンディング2個）、fragile=上積みNG、tip=横倒し可、prio=取り出し頻度(1低〜3高)
 const CAR_ITEMS = [
   {key:'tc30',  name:'トランクカーゴ 30L',            shape:'box',  w:52, d:35,h:27, fragile:false,tip:true, color:'#5b6b7f',prio:2,kg:9},
   {key:'tc50',  name:'トランクカーゴ 50L',            shape:'box',  w:60, d:39,h:33, fragile:false,tip:true, color:'#4a5a70',prio:2,kg:14},
@@ -539,7 +539,12 @@ const CAR_ITEMS = [
   {key:'chair2',name:'折りたたみチェア 2脚束',         shape:'cyl', axis:'x', w:98,d:24,h:24, fragile:false,tip:true, color:'#c2763a',prio:3,kg:6},
   {key:'ctable',name:'キャンプテーブル（収納時）',     shape:'box',  w:90, d:60,h:9,  fragile:false,tip:true, color:'#a07850',prio:3,kg:6},
   {key:'lowch', name:'ローチェア（組立・L字）',        shape:'L',    w:58, d:62,h:66, lh:36,ud:16, fragile:false,tip:true, color:'#2e3a4f',prio:3,kg:3},
+  {key:'bikef', name:'ロードバイク（タイヤ付き）',     shape:'bikef',w:172,d:44,h:100, fragile:true, tip:true, color:'#8b5cf6',prio:1,kg:9},
   {key:'bike',  name:'ロードバイク（前輪外し・輪行）', shape:'bike', w:140,d:40,h:88, fragile:true, tip:true, color:'#8b5cf6',prio:1,kg:8},
+  {key:'snowb', name:'スノーボード（ビンディング付き）', shape:'sboard',w:155,d:13,h:28, fragile:false,tip:true, color:'#2b7bb9',prio:1,kg:6},
+  {key:'ski',   name:'スキー板（2本1組・ビンディング付き）', shape:'ski', w:170,d:22,h:11, fragile:false,tip:true, color:'#d1453b',prio:1,kg:7},
+  {key:'pole',  name:'スキーストック（1組）',          shape:'cyl', axis:'x', w:125,d:6,h:6, fragile:false,tip:true, color:'#55606e',prio:2,kg:1},
+  {key:'boots', name:'スキーブーツ（バッグ入り）',     shape:'box',  w:45, d:36,h:36, fragile:false,tip:true, color:'#2e3a4f',prio:2,kg:5},
   {key:'snow',  name:'スノーボード＋ケース',           shape:'board',w:158,d:32,h:13, fragile:true, tip:true, color:'#1f6f8b',prio:1,kg:7},
   {key:'scM',   name:'スーツケース M',                 shape:'box',  w:44, d:27,h:64, fragile:false,tip:true, color:'#3b4a6b',prio:2,kg:15},
   {key:'crtS',  name:'段ボール箱 S',                  shape:'box',  w:32, d:24,h:22, fragile:false,tip:true, color:'#c99a5b',prio:2,kg:4},
@@ -581,7 +586,7 @@ const ROOM_ITEMS = [
   {key:'plant',  name:'観葉植物',              shape:'cyl', axis:'z', w:45,d:45,h:130, fragile:true, tip:false,color:'#3f8f4f',prio:1,kg:15},
 ];
 const COLORS = ['#4f7cff','#14a38b','#f0a020','#2fb5a8','#8b5cf6','#3fa9f5','#7a8699','#c2763a','#2e3a4f','#e85d9e','#7a9a3a','#c9b79c'];
-const SHAPES = {box:'直方体', cyl:'円柱', L:'L字・段差', table:'テーブル', bike:'自転車', board:'板状'};
+const SHAPES = {box:'直方体', cyl:'円柱', L:'L字・段差', table:'テーブル', bike:'自転車', board:'板状', sboard:'スノーボード', ski:'スキー板', bikef:'自転車（タイヤ付き）'};
 
 /* =====================================================================
    小道具
@@ -629,6 +634,26 @@ function defParts(df){
       return [{t:'box', a:[0,0,h-t], b:[w,d,h]},
         {t:'box', a:[0,0,0], b:[lg,lg,h-t]}, {t:'box', a:[w-lg,0,0], b:[w,lg,h-t]},
         {t:'box', a:[0,d-lg,0], b:[lg,d,h-t]}, {t:'box', a:[w-lg,d-lg,0], b:[w,d,h-t]}];
+    }
+    case 'sboard': {
+      // スノーボード：基本の向きは「立てる」（板の幅方向 h が鉛直、厚み d に板＋ビンディング）。長さ w。
+      // 薄い板＋ビンディング2個の部品で判定するので、2枚を底（滑走面）同士で合わせて並べられる
+      const t = clamp(d*0.15, 1.2, 3), bl = clamp(w*0.13, 12, 22), st = w*0.175;
+      return [{t:'box', a:[0,0,0], b:[w,t,h]},
+        {t:'box', a:[w/2 - st - bl/2, t, h*0.06], b:[w/2 - st + bl/2, d, h*0.94]},
+        {t:'box', a:[w/2 + st - bl/2, t, h*0.06], b:[w/2 + st + bl/2, d, h*0.94]}];
+    }
+    case 'ski': {
+      // スキー板2本を滑走面同士で合わせた束（板の幅 h が鉛直＝横向きに寝かせた状態が基本）。ビンディングは両側に出る
+      return [{t:'box', a:[0, d/2 - 2, 0], b:[w, d/2 + 2, h]}, {t:'box', a:[w*0.36, 0, h*0.08], b:[w*0.64, d, h*0.92]}];
+    }
+    case 'bikef': {
+      // タイヤ付きの自転車：前後の車輪・フレーム・ハンドル・サドル・クランク
+      const r = Math.min(h*0.36, w*0.2), yc = d/2;
+      // 車輪は厚みを広めにとる（寝かせたとき、車輪の下に物が入り込まないように）
+      return [{t:'box', a:[0, d*0.15, 0], b:[2*r, d*0.85, 2*r]}, {t:'box', a:[w-2*r, d*0.15, 0], b:[w, d*0.85, 2*r]},
+        {t:'box', a:[r*0.9, yc-4, r*0.7], b:[w-r*0.9, yc+4, h*0.8]}, {t:'box', a:[w*0.74, 0, h*0.78], b:[w*0.86, d, h]},
+        {t:'box', a:[w*0.28, yc-7, h*0.8], b:[w*0.4, yc+7, h*0.95]}, {t:'box', a:[w*0.38, d*0.15, r*0.55], b:[w*0.5, d*0.85, r*1.15]}];
     }
     case 'bike': return [
       {t:'box', a:[0, d*0.30, 0], b:[w, d*0.62, h*0.96]},
@@ -1047,6 +1072,31 @@ function findBestR(df, env, sp, concept, rots){
   }
   return best;
 }
+// 並んだスノーボードは底（板）同士を合わせる向きにする（外形は同じまま。他の荷物とぶつかるなら元のまま）
+const RZ2 = mm(RZ, RZ);
+function plateToward(it, R, k, sgn){
+  for(const Y of [I3, RZ2]){ const r = mm(Y, R), rp = relParts(it.def, r), pl = rp.parts[0], c = k ? (pl.y0 + pl.y1)/2 : (pl.x0 + pl.x1)/2;
+    if((c - rp.wd[k]/2)*sgn > 0) return r; }
+  return R;
+}
+function faceBoards(items, pos){
+  const bs = items.filter(it => it.def.shape === 'sboard' && pos[it.id]);
+  const box = it => itemBox({...it, ...pos[it.id]}), partsOf = it => itemParts({...it, ...pos[it.id]});
+  for(const a of bs) for(const b of bs){
+    if(a === b) continue;
+    const A = box(a), B = box(b);
+    for(const k of [0, 1]){
+      const ax = k ? 'y' : 'x', o = k ? 'x' : 'y';
+      if(Math.abs(A[ax+'1'] - B[ax+'0']) > 0.5 || Math.abs(A.z0 - B.z0) > 1) continue;
+      if(Math.min(A[o+'1'], B[o+'1']) - Math.max(A[o+'0'], B[o+'0']) < 20) continue;
+      const old = [pos[a.id].R, pos[b.id].R];
+      pos[a.id] = {...pos[a.id], R:plateToward(a, old[0], k, 1)}; pos[b.id] = {...pos[b.id], R:plateToward(b, old[1], k, -1)};
+      // ほかの荷物とぶつかるなら戻す
+      const mine = [...partsOf(a), ...partsOf(b)], others = items.filter(i => i !== a && i !== b && pos[i.id]).flatMap(partsOf);
+      if(mine.some(p => others.some(q => ov1(p.x0,p.x1,q.x0,q.x1) && ov1(p.y0,p.y1,q.y0,q.y1) && ov1(p.z0,p.z1,q.z0,q.z1)))){ pos[a.id] = {...pos[a.id], R:old[0]}; pos[b.id] = {...pos[b.id], R:old[1]}; }
+    }
+  }
+}
 async function packConcept(concept, items, sp, onTick){
   let bestRes = null;
   for(const ok of concept.orders){
@@ -1062,6 +1112,7 @@ async function packConcept(concept, items, sp, onTick){
       } else pos[it.id] = null;
       if(performance.now() - t0 > 40){ await frame(); t0 = performance.now(); if(onTick) onTick(); }
     }
+    faceBoards(items, pos);
     const res = {pos, vol, n, top};
     if(!bestRes || res.vol > bestRes.vol + 1 || (Math.abs(res.vol - bestRes.vol) <= 1 && res.top < bestRes.top)) bestRes = res;
   }
@@ -1121,6 +1172,8 @@ function sanitizeState(s){
   const cc = Object.assign(vehCfg(car.veh === 'custom' ? 'mid_suv' : car.veh), car.cfg && typeof car.cfg === 'object' ? car.cfg : {});
   for(const k in CAR_CFG_RANGE) cc[k] = clamp(num(cc[k], vehCfg('mid_suv')[k]), ...CAR_CFG_RANGE[k]);
   if(cc.whY1 < cc.whY0) cc.whY1 = cc.whY0;
+  // 一度だけ：ミドルSUVのプリセットを 4:2:4 にした（2026.11.30.4）。寸法を変えていない人だけ中央席を付ける
+  if(!S.m424){ S.m424 = 1; const pv = vehCfg('mid_suv'); if(car.veh === 'mid_suv' && !(cc.mid > 0) && Object.keys(pv).every(k => k === 'mid' || cc[k] === pv[k])) cc.mid = pv.mid; }
   car.cfg = cc;
   if(!Object.keys(SEAT_FOLD).includes(car.seat)) car.seat = 'up';
   fixSeat(car);
@@ -1231,6 +1284,9 @@ function glyph(df){
     case 'L': return `<svg viewBox="0 0 40 40"><path d="M6 22 20 29l14-7v8l-14 7-14-7z" fill="${c}"/><path d="M20 29l14-7v8l-14 7z" ${sh(.2)}/><path d="M6 22l14-7 14 7-14 7z" fill="${c}"/><path d="M6 22l14-7 14 7-14 7z" fill="#fff" opacity=".2"/><path d="M6 8l5-2.5v18L6 26z" fill="${c}"/><path d="M6 8l5-2.5 4 2L10 10z" fill="#fff" opacity=".3"/><path d="M10 10l5-2.5v17.5L10 27.5z" ${sh(.25)}/></svg>`;
     case 'table': return `<svg viewBox="0 0 40 40"><path d="M5 15l15-7 15 7-15 7z" fill="${c}"/><path d="M5 15v2.5l15 7 15-7V15l-15 7z" ${sh(.25)}/><path d="M7 17v13M33 17v13M20 24v12" stroke="${c}" stroke-width="2.4"/></svg>`;
     case 'bike': return `<svg viewBox="0 0 40 40" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="26" r="8"/><circle cx="24" cy="22" r="8" opacity=".45"/><path d="M11 26l7-12h11l-6 12zM18 14l-2-4M29 14l2-5h3"/></svg>`;
+    case 'bikef': return `<svg viewBox="0 0 40 40" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="26" r="7.5"/><circle cx="31" cy="26" r="7.5"/><path d="M9 26l7-11h11l4 11M16 15l-2-4M27 15l1-5h3M16 15l4 11"/></svg>`;
+    case 'ski': return `<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M6 33 32 7l3 1" stroke="${c}" stroke-width="3.4"/><path d="M10 35 36 9l1 3" stroke="${c}" stroke-width="3.4"/><path d="M17 23l5 5M21 19l5 5" stroke="#262a31" stroke-width="3"/></svg>`;
+    case 'sboard': return `<svg viewBox="0 0 40 40"><path d="M3 27 26 12a5 5 0 0 1 9 3L13 30a6 6 0 0 1-10-3z" fill="${c}"/><path d="M10 20l4 6M22 13l4 6" stroke="#262a31" stroke-width="4" stroke-linecap="round"/></svg>`;
     case 'board': return `<svg viewBox="0 0 40 40"><path d="M3 27 26 12a5 5 0 0 1 9 3L13 30a6 6 0 0 1-10-3z" fill="${c}"/><path d="M3 27l10 3 22-15v2L13 32 3 29z" ${sh(.3)}/></svg>`;
     default: return `<svg viewBox="0 0 40 40"><path d="M20 6l14 7-14 7-14-7z" fill="${c}"/><path d="M20 6l14 7-14 7-14-7z" fill="#fff" opacity=".22"/><path d="M6 13l14 7v14L6 27z" fill="${c}"/><path d="M20 20l14-7v14l-14 7z" fill="${c}"/><path d="M20 20l14-7v14l-14 7z" ${sh(.22)}/></svg>`;
   }
@@ -1724,6 +1780,35 @@ const DECO = {
     c.add(rbMesh(0, 0, 0, w, d, h*0.4, Math.min(1.2, h*0.2), c.M));
     c.add(rbMesh(0, 0, h*0.35, w, d, h, Math.min(1.5, h*0.3), c.Wd));
     c.add(rbMesh(w*0.42, -0.0, h*0.2, w*0.58, 1.2, h*0.8, 0.4, c.K)); },
+  sboard(c){ const {w,d,h} = c, t = clamp(d*0.15, 1.2, 3), bl = clamp(w*0.13, 12, 22), st = w*0.175;
+    c.add(rbMesh(0, 0, 0, w, t, h, Math.min(t*0.49, 1.2), c.B, 3));
+    for(const [x, th] of [[w, 0], [0, Math.PI]]){ const nose = new THREE.Mesh(new THREE.CylinderGeometry(h/2, h/2, t, 32, 1, false, th, Math.PI), c.B); nose.scale.set(0.35, 1, 1); nose.position.set(x, t/2, h/2); nose.castShadow = true; c.add(nose); }
+    for(const cx of [w/2 - st, w/2 + st]){
+      c.add(rbMesh(cx - bl/2, t, h*0.08, cx + bl/2, t + 1.6, h*0.92, 0.6, c.K));
+      c.add(rbMesh(cx - bl/2, t, h*0.06, cx + bl/2, d, h*0.06 + 2.4, 1, c.K));
+      for(const z of [h*0.35, h*0.7]) c.add(rbMesh(cx - bl/2 - 0.5, t + 1.6, z - 1.8, cx + bl/2 + 0.5, Math.min(d, t + 6), z + 1.8, 0.8, c.Bd));
+    } },
+  ski(c){ const {w,d,h} = c, y = d/2;
+    for(const s of [-1, 1]){ const y0 = s < 0 ? y - 2 : y, y1 = s < 0 ? y : y + 2;
+      c.add(rbMesh(0, y0, 0, w*0.93, y1, h, 0.5, c.B));
+      c.add(rbMesh(w*0.93, y0, h*0.12, w, y1, h*0.88, 0.5, c.B));   // 先端は少し細く
+      const yb0 = s < 0 ? 0 : y + 2, yb1 = s < 0 ? y - 2 : d;
+      c.add(rbMesh(w*0.36, yb0, h*0.15, w*0.45, yb1, h*0.85, 1, c.K)); c.add(rbMesh(w*0.55, yb0, h*0.15, w*0.64, yb1, h*0.85, 1, c.K));
+      c.add(rbMesh(w*0.45, s < 0 ? y - 3 : y + 2, h*0.3, w*0.55, s < 0 ? y - 2 : y + 3, h*0.7, 0.3, c.M));
+    }
+    for(const x of [w*0.2, w*0.8]) c.add(rbMesh(x - 2, y - 3, -0.3, x + 2, y + 3, h + 0.3, 0.6, c.K)); },
+  bikef(c){ const {w,d,h} = c, r = Math.min(h*0.36, w*0.2), y = d/2;
+    const tireM = new THREE.MeshStandardMaterial({color:0x1d2026, roughness:0.8}); c.mats.push(tireM);
+    for(const cx of [r, w - r]){
+      const t = new THREE.Mesh(new THREE.TorusGeometry(r - 1.5, 1.6, 10, 48), tireM); t.rotation.x = Math.PI/2; t.position.set(cx, y, r); t.castShadow = true; c.add(t);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 3.5, 0.6, 6, 48), c.M); rim.rotation.x = Math.PI/2; rim.position.set(cx, y, r); c.add(rim);
+      for(let i = 0; i < 12; i++){ const a = i/12*Math.PI*2; c.add(tube([cx, y, r], [cx + Math.cos(a)*(r-3.5), y, r + Math.sin(a)*(r-3.5)], 0.18, c.M, 4)); }
+    }
+    const P = (x, z) => [x, y, z], rh = [r, r], bb = [w*0.42, r*0.95], st = [w*0.36, h*0.8], ht = [w*0.76, h*0.8], hl = [w*0.74, h*0.6], fh = [w - r, r];
+    for(const [a, b] of [[rh,bb],[bb,st],[st,rh],[st,ht],[bb,hl],[hl,fh],[ht,hl]]) c.add(tube(P(...a), P(...b), 1.5, c.B, 10));
+    c.add(tube([w*0.8, 1, h*0.95], [w*0.8, d - 1, h*0.95], 1.3, c.K)); c.add(tube(P(...ht), [w*0.8, y, h*0.95], 1.2, c.K));
+    c.add(rbMesh(w*0.28, y - 6, h*0.86, w*0.4, y + 6, h*0.92, 1.5, c.K)); c.add(tube(P(...st), [w*0.34, y, h*0.86], 1.2, c.M));
+    const ck = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 1.5, 24), c.M); ck.position.set(bb[0], y + 4, bb[1]); c.add(ck); },
   board(c){ const {w,d,h} = c;
     c.add(rbMesh(0, 0, 0, w, d, h, Math.min(h*0.48, d*0.45), c.F, 4));
     c.add(rbMesh(w*0.06, d*0.47, h - 0.8, w*0.94, d*0.53, h, 0.3, c.K));
@@ -1822,7 +1907,7 @@ const DECO = {
 };
 const photoTexCache = new Map();
 const DECO_KEY = {crtS:'carton', crtM:'carton', crtL:'carton', fold40:'trunk', pwr:'power', jug:'jug', tank:'tank', tarp:'softbag', sleep:'roll', fire:'slab', wagon:'wagon', golf:'golf', rod:'roll', duffel:'roll', stroll:'softbag',
-  fridge:'fridge', washer:'washer', tvset:'tv', dtable:'desk', dchair:'dchair', chest:'chest', books:'shelf', clcase:'trunk', rack:'shelf', tc30:'trunk', tc50:'trunk', tc70:'trunk', cb35:'cooler', cb50:'cooler', scM:'suitcase', scL:'suitcase', tent:'softbag', mat:'roll', chair2:'roll', ctable:'slab', snow:'board', lowch:'lowchair',
+  snowb:'sboard', ski:'ski', bikef:'bikef', fridge:'fridge', washer:'washer', tvset:'tv', dtable:'desk', dchair:'dchair', chest:'chest', books:'shelf', clcase:'trunk', rack:'shelf', tc30:'trunk', tc50:'trunk', tc70:'trunk', cb35:'cooler', cb50:'cooler', scM:'suitcase', scL:'suitcase', tent:'softbag', mat:'roll', chair2:'roll', ctable:'slab', snow:'board', lowch:'lowchair',
   bedS:'bed', bedSD:'bed', desk120:'desk', desk140:'desk', lowtbl:'desk', ochair:'ochair', sofa2:'sofa', cbox3:'shelf', shelf5:'shelf', plant:'plant'};
 function buildItemObj(it){
   const df = it.def, dims = [df.w, df.d, df.h], wd = relParts(df, it.R).wd;
@@ -1846,7 +1931,7 @@ function buildItemObj(it){
     Tape: M(new THREE.MeshStandardMaterial({color:0xd8c39a, roughness:0.4, transparent:true, opacity:0.85})),
     add: m => { m.castShadow = true; m.receiveShadow = true; vis.add(m); }};
   // 当たり判定用の部品（タップの判定にも使う。作り込みがある場合は見えない）
-  const deco = DECO[DECO_KEY[df.key]] || null, isBike = df.shape === 'bike';
+  const deco = DECO[DECO_KEY[df.key]] || (df.shape === 'sboard' ? DECO.sboard : df.shape === 'bikef' ? DECO.bikef : df.shape === 'ski' ? DECO.ski : null), isBike = df.shape === 'bike';
   const pickMat = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:false, transparent:true, opacity:0});
   const meshes = [];
   for(const q of defParts(df)){
@@ -2448,7 +2533,10 @@ const selItem = () => P().items.find(i => i.id === SEL);
 function autoPlaceOne(it){
   const items = P().items, env = envParts(items, new Set([it.id]));
   const b = findBest(it.def, env, SP, CONCEPTS[S.mode][0], itemRots(it));
-  if(b){ it.p = b.p.map(v => Math.round(v*100)/100); it.R = b.R.slice(); it.placed = true; return true; }
+  if(b){ it.p = b.p.map(v => Math.round(v*100)/100); it.R = b.R.slice(); it.placed = true;
+    // スノーボードを置いたら、隣り合うボードと底同士を合わせる
+    if(it.def.shape === 'sboard'){ const pos = {}; for(const q of items) if(q.placed) pos[q.id] = {p:q.p, R:q.R}; faceBoards(items, pos); for(const q of items) if(pos[q.id]) q.R = pos[q.id].R; }
+    return true; }
   it.placed = false; return false;
 }
 function addKeepOpen(df, el){
