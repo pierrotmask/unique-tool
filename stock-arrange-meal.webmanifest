@@ -1,15 +1,15 @@
 {
-  "name": "かけ算ごはん｜下処理ストック×味付け 日替わり献立",
+  "name": "かけ算ごはん｜作りおき×味付けで毎日のごはん",
   "short_name": "かけ算ごはん",
-  "description": "下処理したストック食材×味付けの掛け算で、毎日違う献立を自動提案するアプリ",
+  "description": "週末の作りおき×味付けで、毎日のごはんと1週間の献立を決めるアプリ",
   "id": "./stock-arrange-meal.html",
   "start_url": "./stock-arrange-meal.html",
   "scope": "./stock-arrange-meal",
   "display": "standalone",
   "orientation": "portrait",
   "lang": "ja",
-  "background_color": "#121614",
-  "theme_color": "#121614",
+  "background_color": "#1A1614",
+  "theme_color": "#1A1614",
   "icons": [
     {
       "src": "stock-arrange-meal-icon-192.png",
@@ -32,7 +32,7 @@
   ],
   "shortcuts": [
     {
-      "name": "今日のアレンジ",
+      "name": "きょうのごはん",
       "url": "./stock-arrange-meal.html?tab=plan",
       "icons": [
         {
