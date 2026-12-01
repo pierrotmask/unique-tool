@@ -315,6 +315,12 @@ svg{display:block}
 .stBar{display:block;height:8px;border-radius:4px;background:var(--line2);overflow:hidden}.stBar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .stDots{display:flex;flex-wrap:wrap;gap:3px}.stDots i{width:10px;height:10px;border-radius:3px;background:var(--ok)}.stDots i.un{background:transparent;box-shadow:inset 0 0 0 2px var(--warn)}
 .tipBtn{margin-left:6px;padding:3px 9px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:11.5px}
+.setCard{gap:8px}.setCard .row{display:flex;align-items:center;gap:8px}.setCard .row b{flex:1;font-size:14px}.setCard .cnt{font-size:12px;color:var(--ink2);font-weight:700}
+.setIcons{display:flex;flex-wrap:wrap;gap:4px}.setIcons .si{position:relative;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--surface)}
+.setIcons .si svg,.setIcons .si img{width:28px!important;height:28px!important}.setIcons .si i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:10px;font-weight:800;background:var(--ink);color:var(--surface);border-radius:7px;padding:0 4px}
+.setIcons .more{font-size:12px;font-weight:700;color:var(--ink2);align-self:center}
+.setCard .btns{justify-content:flex-end}.setCard .btns .btn{flex:0 1 auto}
+.setSave{display:flex;gap:8px;align-items:stretch}.setSave .fld{flex:1}.setSave .btn{flex:0 0 auto}
 .concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .concepts div{background:var(--surface2);border-radius:12px;padding:8px;box-shadow:inset 0 0 0 1px var(--line)}
 .concepts svg{width:22px;height:22px;color:var(--accent);margin-bottom:4px}
@@ -502,7 +508,7 @@ body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.12.01.1';
+const APP_VERSION = '2026.12.01.2';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -585,6 +591,20 @@ const ROOM_ITEMS = [
   {key:'rack',   name:'レンジラック',          shape:'box',  w:60, d:45, h:120, fragile:false,tip:false,color:'#3b3f46',prio:2,kg:15},
   {key:'plant',  name:'観葉植物',              shape:'cyl', axis:'z', w:45,d:45,h:130, fragile:true, tip:false,color:'#3f8f4f',prio:1,kg:15},
 ];
+// 荷物セットの見本（プリセットの key の並び。同じ key は個数分）
+const SET_PRESETS = {
+  car: [
+    {id:'b_snow',  name:'スノボ（2人）',        keys:['snowb','snowb','duffel','duffel','tc30']},
+    {id:'b_ski',   name:'スキー（2人）',        keys:['ski','ski','pole','pole','boots','boots','duffel']},
+    {id:'b_camp',  name:'キャンプ（ファミリー）', keys:['tent','mat','mat','chair2','ctable','cb50','tc50','fold40','jug','tarp']},
+    {id:'b_cycle', name:'サイクリング',          keys:['bikef','duffel']},
+    {id:'b_trip',  name:'帰省・旅行（4人）',     keys:['scL','scL','scM','scM','duffel','crtM']},
+  ],
+  room: [
+    {id:'b_move1', name:'一人暮らしの引越し',    keys:['bedS','desk120','ochair','shelf5','fridge','washer','tvset','cbox3','plant']},
+    {id:'b_dine',  name:'ダイニング',            keys:['dtable','dchair','dchair','dchair','dchair','rack']},
+  ],
+};
 const COLORS = ['#4f7cff','#14a38b','#f0a020','#2fb5a8','#8b5cf6','#3fa9f5','#7a8699','#c2763a','#2e3a4f','#e85d9e','#7a9a3a','#c9b79c'];
 const SHAPES = {box:'直方体', cyl:'円柱', L:'L字・段差', table:'テーブル', bike:'自転車', board:'板状', sboard:'スノーボード', ski:'スキー板', bikef:'自転車（タイヤ付き）'};
 
@@ -1193,10 +1213,14 @@ function sanitizeState(s){
   S.room = room;
   S.customs = (Array.isArray(S.customs) ? S.customs : []).map(sanitizeDef).filter(Boolean).map(d => ({...d, custom:true, key: d.key.startsWith('c_') ? d.key : 'c_' + uid()})).slice(0, 200);
   S.launches = clamp(Math.floor(num(S.launches,0)),0,1e6);
+  // 荷物セット（荷物の顔ぶれだけ。車・部屋の設定や置き場所は持たない）
+  S.sets = (Array.isArray(S.sets) ? S.sets : []).filter(x => x && typeof x === 'object' && (x.mode === 'car' || x.mode === 'room'))
+    .map(x => ({id: okId(x.id) ? x.id : uid(), name: String(x.name || 'セット').slice(0, 40), mode: x.mode, at: num(x.at, Date.now()), items: (Array.isArray(x.items) ? x.items : []).map(sanitizeDef).filter(Boolean).slice(0, 100)}))
+    .filter(x => x.items.length).slice(0, 30);
   // 写真（荷物の正面画像）：参照されていないものは削除して容量を節約
   const ph = S.photos && typeof S.photos === 'object' ? S.photos : {}, used = new Set();
   const mark = d => { if(d && d.img) used.add(d.img); };
-  S.customs.forEach(mark); S.car.items.forEach(i => mark(i.def)); S.room.items.forEach(i => mark(i.def));
+  S.customs.forEach(mark); S.sets.forEach(x => x.items.forEach(mark)); S.car.items.forEach(i => mark(i.def)); S.room.items.forEach(i => mark(i.def));
   // 保存した配置：中身の荷物も点検する（配列でない・壊れたデータで起動できなくなるのを防ぐ）
   S.saves = (Array.isArray(S.saves) ? S.saves : []).filter(x => x && typeof x === 'object' && x.data && typeof x.data === 'object' && !Array.isArray(x.data)).map(x => ({...x, data:{...x.data, items:sanitizeItems(x.data.items)}}));
   S.saves.forEach(x => x.data.items.forEach(i => mark(i.def)));
@@ -2539,6 +2563,36 @@ function autoPlaceOne(it){
     return true; }
   it.placed = false; return false;
 }
+// ---- 荷物セット ----
+const presetDef = k => (S.mode === 'car' ? CAR_ITEMS : ROOM_ITEMS).find(d => d.key === k);
+function setDefs(id){
+  const b = SET_PRESETS[S.mode].find(x => x.id === id); if(b) return {name:b.name, defs:b.keys.map(presetDef).filter(Boolean)};
+  const m = S.sets.find(x => x.id === id && x.mode === S.mode); return m ? {name:m.name, defs:m.items} : null;
+}
+function setCard(id, name, defs, mine){
+  const g = new Map(); for(const d of defs){ const k = d.key + '|' + d.name; g.set(k, {d, n:(g.get(k) || {n:0}).n + 1}); }
+  const icons = [...g.values()].slice(0, 10).map(({d, n}) => `<span class="si" title="${esc(d.name)}">${thumbOrGlyph(d)}${n > 1 ? `<i class="num">×${n}</i>` : ''}</span>`).join('') + (g.size > 10 ? `<span class="more">＋${g.size - 10}</span>` : '');
+  const kg = defs.reduce((s, d) => s + (d.kg || 0), 0);
+  return `<div class="card setCard"><div class="row"><b>${esc(name)}</b><span class="num cnt">${defs.length}個・${fmt(kg)}kg</span></div><div class="setIcons">${icons}</div>
+    <div class="row btns">${mine ? `<button class="btn sm" data-act="setDel" data-v="${id}" aria-label="削除" style="flex:0 0 auto">${ICON.del}</button>` : ''}<button class="btn sm" data-act="setApply" data-v="${id}" data-m="rep">入れ替え</button><button class="btn sm primary" data-act="setApply" data-v="${id}" data-m="add">${ICON.plusSq}追加</button></div></div>`;
+}
+function setsBody(){
+  const mine = S.sets.filter(x => x.mode === S.mode).sort((a, b) => b.at - a.at), n = P().items.length;
+  return `<div class="sec"><h3>今の荷物をセットに保存</h3><div class="setSave"><div class="fld wide"><input type="text" id="setName" maxlength="40" placeholder="例：${S.mode === 'car' ? 'スノボ旅行' : '新居の家具'}" aria-label="セットの名前"></div><button class="btn primary" data-act="setSave" ${n ? '' : 'disabled'}>${ICON.save}保存（${n}個）</button></div></div>
+    <div class="sec"><h3>保存したセット（${mine.length}）</h3><div class="list">${mine.map(x => setCard(x.id, x.name, x.items, true)).join('') || '<p class="note">用途ごとに荷物の組み合わせを保存できます。車や部屋を変えても使えます。</p>'}</div></div>
+    <div class="sec"><h3>見本のセット</h3><div class="list">${SET_PRESETS[S.mode].map(b => setCard(b.id, b.name, b.keys.map(presetDef).filter(Boolean), false)).join('')}</div></div>`;
+}
+// セットを入れる：入れ替え（今の荷物を消す）か追加。大きい・頑丈な物から自動で配置
+function applySet(id, replace){
+  const st = setDefs(id); if(!st) return;
+  pushUndo(); closePlans(true); if(S.sample[S.mode]){ S.sample[S.mode] = 0; renderSample(); }
+  if(replace) P().items = [];
+  const news = st.defs.map(d => newItem(d)); P().items.push(...news);
+  const order = news.slice().sort((a, b) => (a.def.fragile - b.def.fragile) || (relParts(b.def, I3).vol - relParts(a.def, I3).vol));
+  let n = 0; for(const it of order) if(autoPlaceOne(it)) n++;
+  const m = news.length - n; SEL = null; closeSheet(); refresh(); save(); sfx('drop');
+  toast(m ? `「${st.name}」${n}個を配置、${m}個は入りません` : `「${st.name}」の${n}個を配置しました`, !!m, m ? {label:'一覧で確認', act:'openList'} : {label:'最適配置', act:'openAuto'});
+}
 function addKeepOpen(df, el){
   addDef(df, addQty); sfx('drop'); haptic(8);
   const n = P().items.filter(i => i.def.key === df.key).length;
@@ -3074,11 +3128,12 @@ function defCard(df, act, extra=''){
 }
 function sheetAdd(tab){
   addTab = tab || addTab;
-  const tabs = `<div class="tabs">${[['preset','プリセット'],['mine','マイ荷物'],['make','作成']].map(([k,l]) => `<button class="${addTab === k ? 'on' : ''}" data-act="addTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs">${[['preset','プリセット'],['set','セット'],['mine','マイ荷物'],['make','作成']].map(([k,l]) => `<button class="${addTab === k ? 'on' : ''}" data-act="addTab" data-v="${k}">${l}</button>`).join('')}</div>`;
   let body = '', foot = '';
   const qty = `<div class="qty"><span>まとめて追加</span><button data-act="qty" data-v="-1" aria-label="減らす">−</button><b class="num">${addQty}</b><button data-act="qty" data-v="1" aria-label="増やす">＋</button><span>個</span></div>`;
   const cnt = df => { const n = P().items.filter(i => i.def.key === df.key).length; return n ? `<span class="addN num">${n}</span>` : ''; };
-  if(addTab === 'preset'){
+  if(addTab === 'set') body = setsBody();
+  else if(addTab === 'preset'){
     const list = S.mode === 'car' ? CAR_ITEMS : ROOM_ITEMS;
     body = qty + `<div class="grid2 g3">${list.map(d => defCard(d, 'addPreset', cnt(d))).join('')}</div>`;
     foot = `<span class="addCount num">${P().items.length}個</span><button class="btn primary" data-act="addDone">${ICON.check}完了</button>`;
@@ -3549,6 +3604,11 @@ const ACT = {
   // 追加してもシートは閉じない（続けて何点も足せる）。足した数をカードに表示
   addPreset: (v, el) => { const df = (S.mode === 'car' ? CAR_ITEMS : ROOM_ITEMS).find(d => d.key === el.dataset.k); if(df) addKeepOpen(df, el); },
   addCustom: (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(df) addKeepOpen(df, el); },
+  setApply: (v, el) => applySet(v, el.dataset.m === 'rep'),
+  setSave: () => { const items = P().items; if(!items.length) return; const nm = (($('#setName') || {}).value || '').trim() || `セット ${S.sets.filter(x => x.mode === S.mode).length + 1}`;
+    S.sets.unshift({id:uid(), name:nm.slice(0, 40), mode:S.mode, at:Date.now(), items:items.map(i => JSON.parse(JSON.stringify(i.def)))}); S.sets = S.sets.slice(0, 30);
+    if(!save(true)){ S.sets.shift(); return; } toast(`「${nm}」を保存しました（${items.length}個）`); sfx('ok'); sheetAddKeep2('set'); },
+  setDel: async v => { const x = S.sets.find(q => q.id === v); if(!x) return; if(await confirmBox(`「${x.name}」を削除しますか？`, 'セットだけを消します。今の荷物はそのままです。', '削除', true)){ S.sets = S.sets.filter(q => q.id !== v); save(); sheetAddKeep2('set'); } },
   addDone: () => { closeSheet(); if(SEL) select(SEL); },
   qty: v => { addQty = clamp(addQty + (+v), 1, 30); const y = $('#shBody').scrollTop; sheetAdd(); $('#shBody').scrollTop = y; },
   editCustom: (v, el) => { const df = S.customs.find(d => d.key === el.dataset.k); if(!df) return;
@@ -3621,6 +3681,7 @@ const ACT = {
 };
 function sheetSpaceKeep(){ const sb = $('#shBody'), y = sb.scrollTop, op = [...sb.querySelectorAll('details')].map(d => d.open); sheetSpace(); $('#shBody').querySelectorAll('details').forEach((d, i) => { if(op[i]) d.open = true; }); $('#shBody').scrollTop = y; }
 function draftRefresh(){ const pv = draftDef(), el = $('#dPrev'); if(el){ const dm = el.querySelector('.dims'); if(dm) dm.innerHTML = defDimHtml(pv); } syncDgs(); }
+function sheetAddKeep2(tab){ const sb = $('#shBody'), y = sb.scrollTop; sheetAdd(tab); $('#shBody').scrollTop = y; }
 function sheetAddKeep(){ const sb = $('#shBody'), y = sb.scrollTop; sheetAdd('make'); $('#shBody').scrollTop = y; }
 function sheetAutoKeep(){ const sb = $('#shBody'), y = sb.scrollTop; sheetAuto(); $('#shBody').scrollTop = y; }
 document.addEventListener('click', e => {
