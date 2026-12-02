@@ -1817,6 +1817,36 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
 @media (prefers-reduced-motion:reduce){.tstate .ts-ring svg circle:last-child,.tstate .bd-m.on,.mmap .bd-m.on,.sd-bar i{animation:none}}
 .tstate .ts-head{word-break:keep-all;overflow-wrap:anywhere}
 
+/* ---- 種目の詳細（2026.12.02）：同じ数字を並べない・密度を上げる ---- */
+.kpi3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:2px 0 12px}
+.kpi3>div{display:flex;flex-direction:column;gap:2px;padding:10px 10px;border-radius:12px;background:var(--surface-2);min-width:0}
+.kpi3 b{font-size:22px;font-weight:650;line-height:1.1;color:var(--head);white-space:nowrap}
+.kpi3 b small{font-size:11px;font-weight:600;color:var(--text-2);margin-left:2px}
+.kpi3 span{font-size:11px;font-weight:600;color:var(--text-3);line-height:1.35}
+@media (max-width:370px){.kpi3 b{font-size:19px}}
+.rs-opp{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 14%,var(--surface-2));font-size:13px;color:var(--text-2)}
+.rs-opp b{font-size:17px;color:var(--head)}
+.rs-opp span{font-size:12px;color:var(--text-3)}
+.rs-tbl th,.rs-tbl td{padding:9px 6px}
+.rs-tbl td:nth-child(2) b{font-size:15px;color:var(--head)}
+.rs-tbl td:nth-child(3){color:var(--text-2);font-size:13px}
+.rs-tbl td:nth-child(3) small{display:block;font-size:11px;color:var(--text-3)}
+.rs-tbl tr.opp td{background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.rs-tbl em{font-style:normal;font-weight:700;font-size:12px;white-space:nowrap}
+.rs-tbl em.gain{color:var(--ok-2,#30d158)}
+.rs-tbl em.okk{color:var(--text-3)}
+.hist-list{padding:4px 0}
+.hist-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:11px 14px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.hist-row:first-child{border-top:0}
+.hist-row .hd{font-size:12px;font-weight:650;color:var(--text-3);font-variant-numeric:tabular-nums}
+.hist-row .hs{font-size:14px;font-weight:650;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.hist-row .hm{font-style:normal;font-size:12px;margin-left:4px}
+.hist-row .he{font-size:13px;font-weight:650;color:var(--text-2);text-align:right;white-space:nowrap}
+.hist-row .he i{display:block;font-style:normal;font-size:11px}
+.hist-row .he i.up{color:var(--ok-2,#30d158)}.hist-row .he i.down{color:var(--text-3)}
+.note-card{padding:10px 12px}
+.note-card textarea{border:0;background:var(--surface-2);min-height:44px}
+
 </style>
 </head>
 <body>
@@ -1840,7 +1870,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.2.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.2.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -5290,6 +5320,23 @@ const EN = {
   "（あと約*）": " (about * to go)",
   "#日#時間": "{1}d {2}h",
   "#時間": "#h",
+  "最高（直近4週で更新）": "Best (set in the last 4 weeks)",
+  "直近4週の最高": "Best of the last 4 weeks",
+  "直近4週 ・ 前回*": "Last 4 weeks · last *",
+  "直近4週": "Last 4 weeks",
+  "週平均（行った週）": "Weekly avg (weeks trained)",
+  "週平均": "Weekly avg",
+  "今週・#セット": "This week · # sets",
+  "回数ごとの実力": "Strength by reps",
+  "狙いどころ：": "Try this: ",
+  "（今の実績 #kg）": "(current best #kg)",
+  "今の力の目安": "Your capacity now",
+  "メモ（フォームのコツ・設定）": "Notes (form cues, settings)",
+  "その回数帯の実績": "Best in that rep range",
+  "最多の週": "Biggest week",
+  "自分用メモ": "My notes",
+  "*の記録を編集": "Edit the record on *",
+  "目安は推定#RM #kg（直近#か月）から、その回数で限界になる重さ。": "Capacity = the weight that would be your limit at that rep count, from your est. 1RM {2}kg (last 3 months).",
   "帯は目安（週#〜#セット）": "Band = guideline (#–# sets/week)"
 };
 /* 種目の一言説明（英語）：exDesc() が英語のときに使う */
@@ -9402,7 +9449,7 @@ function exDetailHtml(exId, st) {
     <div class="exc-tags" style="margin-bottom:6px"><span style="background:${partColor(ex.part)};color:#fff">${esc(ex.part)}</span><span>${esc(ex.equipment)}</span>${ex.custom ? '<span>自分で追加</span>' : ''}</div>
     ${ex.en && !isEn() ? `<div class="small faint">${esc(ex.en)}</div>` : ''}${exDesc(ex) ? `<p class="ex-desc-full">${esc(exDesc(ex))}</p>` : ''}
     <div class="small" style="margin-top:4px"><b>主に使う：</b>${ex.muscles.map((m) => MUSCLES[m]).join('、') || '-'}</div>${ex.sub.length ? `<div class="small muted"><b>補助：</b>${ex.sub.map((m) => MUSCLES[m]).join('、')}</div>` : ''}
-    <div class="small muted" style="margin-top:4px">目標 ${ex.defaultTargetReps}${unitOf(ex)} ・ 刻み ${fmtNum(ex.stepKg)}kg ・ 休憩 ${fmtSec(restOf(ex))}</div></div></div>
+    </div></div>
     <div class="row" style="margin-top:12px"><button type="button" class="btn btn-primary" data-a="record">${ICON.play}${DB.active ? '進行中に追加' : '記録する'}</button><a class="btn form-vid" href="${esc(formVideoUrl(ex))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(ex.name)}のフォームを動画で見る（YouTube・外部サイト）">${ICON.play}フォーム動画</a></div></div>`;
   if (!recs.length) return h + `<div class="card empty"><div class="big">📊</div><p>まだ記録がありません。記録すると成長グラフや自己ベストが表示されます。</p></div>` + noteHtml(exId);
   const main = mainMetricOf(ex, recs);
@@ -9423,7 +9470,7 @@ function exDetailHtml(exId, st) {
   const fmtV = (v) => (mk === 'volume' ? fmtBig(v) : fmtNum(v));
   const plabel = { '1m': '1か月前', '3m': '3か月前', '6m': '半年前', all: '記録開始' }[st.period];
   h += `<div class="card"><div class="card-h"><h3>${metrics.find((m) => m[0] === mk)[1]}</h3></div>
-    <div class="big2"><div><b>${nowBest ? fmtV(nowBest) : '-'}<small>${unit}</small></b><span>今（直近4週の最高）</span></div><div><b>${fmtV(allBest)}<small>${unit}</small></b><span>これまでの最高</span></div></div>
+    ${detailKpis(exId, ex, mk, nowBest, allBest, unit, fmtV)}
     ${metrics.length > 1 ? `<div class="seg" style="margin-bottom:8px">${metrics.map(([k, l]) => `<button type="button" data-a="metric" data-v="${k}" aria-pressed="${mk === k}">${l}</button>`).join('')}</div>` : ''}
     <div class="seg pill">${PERIODS.map((pp) => `<button type="button" data-a="period" data-v="${pp.key}" aria-pressed="${st.period === pp.key}">${pp.label}${pp.sub ? `<small>${pp.sub}</small>` : ''}</button>`).join('')}</div>`;
   if (pts.length >= 2) {
@@ -9432,39 +9479,65 @@ function exDetailHtml(exId, st) {
     const first4 = before.length ? Math.max(...before) : Math.max(...pts.filter((p) => p.date <= addDays(pts[0].date, 27)).map((p) => p.y));
     const last4 = Math.max(...pts.filter((p) => p.date >= addDays(pts[pts.length - 1].date, -27)).map((p) => p.y));
     const d = last4 - first4; const pct = first4 > 0 ? d / first4 * 100 : null;
-    h += `<div class="delta">${plabel}から <b class="${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmtV(Math.abs(round1(d)))}${unit}</b>${pct != null ? ` <span class="${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">（${d >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%）</span>` : ''} <span class="small faint">4週の最高どうし ${fmtV(first4)} → ${fmtV(last4)}${unit}</span></div>`;
-  } else if (pts.length === 1) h += `<div class="delta small">記録が2回以上になると、伸びを表示します</div>`;
+    if (Math.abs(d) >= 0.05) h += `<div class="delta">${plabel}から <b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${fmtV(Math.abs(round1(d)))}${unit}</b>${pct != null ? ` <span class="${d > 0 ? 'up' : 'down'}">（${d >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%）</span>` : ''}</div>`;
+  }
   if (pts.length) {
     h += chartHtml({ type: 'line', points: pts, kind: mk === 'reps' ? 'reps' : mk === 'volume' ? 'volume' : 'kg', unit, sel, color: partColor(ex.part), tipLabel: (pt) => `${fmtV(pt.y)}${unit}${pt.pr ? ' 🏆' : ''}`, onPoint: (i) => { const pg = pages.find((x) => x.state === st); if (pg && pg.selectPoint) pg.selectPoint(i); }, aria: `${ex.name}の推移` });
-    h += `<p class="chart-note">各回で最も良いセットを示しています。<span style="color:var(--gold);font-weight:800">金色の丸</span>は自己ベストを更新した回。点をタップすると内容を表示します。縦軸は変化が見やすいよう自動調整しています。</p><div class="ptd">${pointDetail(exId, pts[sel])}</div>`;
+    h += `<div class="ptd">${pointDetail(exId, pts[sel])}</div>`;
   } else h += `<div class="chart-box sm"><div class="chart-empty">この期間の記録はありません。期間を広げてみてください。</div></div>`;
   h += '</div>';
   if (!timed && main !== 'reps') {
     const ws = weeklyExVol(exId, 12); const thisW = weekStart(ymd());
     const setsThis = exRecords(exId).filter((r) => r.date >= thisW).reduce((a, r) => a + work(r).length, 0);
     const setsLast = exRecords(exId).filter((r) => r.date >= addDays(thisW, -7) && r.date < thisW).reduce((a, r) => a + work(r).length, 0);
-    h += `<div class="card"><div class="card-h"><h3>ボリューム（週ごと）</h3></div><div class="big2"><div><b>${fmtBig(ws[11])}<small>kg</small></b><span>今週（${setsThis}セット）</span></div><div><b>${fmtBig(ws[10])}<small>kg</small></b><span>先週（${setsLast}セット）</span></div></div>
+    const act = ws.slice(0, 11).filter((v) => v > 0); const avgW = act.length ? act.reduce((a, b) => a + b, 0) / act.length : 0;
+    const setsW = (() => { const from = addDays(thisW, -7 * 11); let n = 0; const wk = new Set(); for (const r of exRecords(exId)) if (r.date >= from && r.date < thisW) { n += work(r).length; wk.add(weekStart(r.date)); } return wk.size ? n / wk.size : 0; })();
+    h += `<div class="card"><div class="card-h"><h3>ボリューム（週ごと）</h3></div><div class="kpi3"><div><b class="num">${fmtBig(avgW)}<small>kg</small></b><span>週平均</span></div><div><b class="num">${fmtNum(round1(setsW))}<small>セット</small></b><span>週平均</span></div>${ws[11] ? `<div><b class="num">${fmtBig(ws[11])}<small>kg</small></b><span>今週・${setsThis}セット</span></div>` : `<div><b class="num">${fmtBig(Math.max(...ws))}<small>kg</small></b><span>最多の週</span></div>`}</div>
       ${chartHtml({ type: 'bar', labels: ws.map((_, i) => { const d = parseYmd(addDays(thisW, -7 * (11 - i))); return `${d.getMonth() + 1}/${d.getDate()}`; }), datasets: [{ label: '総負荷量', data: ws.map(Math.round), color: partColor(ex.part) }], kind: 'volume', aria: '週ごとのボリューム' }, 'sm')}</div>`;
-    const rm = repMaxTable(exId);
-    if (rm.length) h += `<div class="card"><div class="card-h"><h3>${ICON.trophy} 回数別の自己ベスト</h3><button type="button" class="btn btn-ghost btn-sm" data-a="rmCalc" data-id="${esc(exId)}">${ICON.calc}RM計算</button></div><table class="tbl"><tr><th>回数</th><th>重量</th><th>推定1RM</th><th>日付</th></tr>${rm.map((r) => `<tr><td>${r.n}回</td><td><b>${fmtNum(r.w)}kg</b></td><td>${fmtNum(round1(e1rm(r.w, r.n)))}kg</td><td class="faint">${fmtDate(r.date)}</td></tr>`).join('')}</table>
-      <p class="hint">「その回数以上」で挙げた最高重量です。</p></div>`;
-    const b = bestOneRm(exId);
-    if (b && b.e1 && ex.equipment !== '自重') {
-      const ref = ex.part === '全身・WL' ? b.maxW : b.e1;
-      h += `<div class="card"><div class="card-h"><h3>${ICON.percent} %早見表</h3><span class="small faint">基準 ${fmtNum(ref)}kg（${ex.part === '全身・WL' ? '最高重量' : '推定1RM'}）</span></div><table class="tbl"><tr><th>割合</th><th>重量</th><th>目安の回数</th></tr>${[50, 60, 70, 75, 80, 85, 90, 95, 100, 105].map((pc) => `<tr class="${pc === 80 ? 'hl' : ''}"><td>${pc}%</td><td><b>${fmtNum(round2(Math.round(ref * pc / 100 / ex.stepKg) * ex.stepKg))}kg</b></td><td class="faint">${pc >= 100 ? '1' : pc >= 95 ? '1〜2' : pc >= 90 ? '2〜3' : pc >= 85 ? '3〜5' : pc >= 80 ? '5〜6' : pc >= 75 ? '7〜8' : pc >= 70 ? '9〜10' : '12〜'}回</td></tr>`).join('')}</table><p class="hint">回数は一般的な目安です。</p></div>`;
-    }
+    h += repStrengthHtml(exId, ex);
   }
   h += noteHtml(exId);
-  h += `<div class="sec-h"><h2>履歴</h2><span class="small faint">${recs.length}件</span></div>` + recs.slice(0, st.hist).map((r) => {
-    const s2 = setsStats(work(r), ex);
-    return `<div class="card" style="padding:12px 14px"><div class="card-h" style="margin-bottom:4px"><h3>${fmtDate(r.date, true)}${isDemoRec(r) ? '<span class="badge">サンプル</span>' : ''}</h3><button type="button" class="icon-btn" data-a="editSes" data-id="${esc(r.sessionId || 'day_' + r.date)}" aria-label="編集" style="width:40px;height:40px">${ICON.edit}</button></div>
-      <div style="font-weight:750;font-variant-numeric:tabular-nums">${esc(fmtSets(doneSets(r), ex))}</div>
-      <div class="small muted">${timed ? `最長 ${s2.maxR}秒` : s2.vol ? `最大 ${fmtNum(s2.maxW)}kg ・ 推定1RM ${fmtNum(round1(s2.e1rm))}kg ・ 総負荷 ${fmtBig(s2.vol)}kg` : `最多 ${s2.maxR}回`}</div>${r.memo ? `<div class="small muted">📝 ${esc(r.memo)}</div>` : ''}</div>`;
-  }).join('') + (recs.length > st.hist ? `<button type="button" class="btn btn-ghost btn-block" data-a="more">さらに表示（残り${recs.length - st.hist}件）</button>` : '');
+  h += `<div class="sec-h"><h2>履歴</h2><span class="small faint">${recs.length}回</span></div><div class="card hist-list">` + recs.slice(0, st.hist).map((r, k) => {
+    const s2 = setsStats(work(r), ex); const prev = recs[k + 1] ? setsStats(work(recs[k + 1]), ex) : null;
+    const d = !timed && s2.e1rm && prev && prev.e1rm ? round1(s2.e1rm - prev.e1rm) : null;
+    return `<button type="button" class="hist-row" data-a="editSes" data-id="${esc(r.sessionId || 'day_' + r.date)}" aria-label="${fmtDate(r.date, true)}の記録を編集"><span class="hd">${fmtDate(r.date)}</span><span class="hs">${esc(fmtSets(doneSets(r), ex))}${r.memo ? `<i class="hm" title="${esc(r.memo)}">📝</i>` : ''}</span><span class="he num">${timed ? `${s2.maxR}秒` : s2.e1rm ? `${fmtNum(round1(s2.e1rm))}` : `${s2.maxR}回`}${d ? `<i class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${fmtNum(d)}</i>` : ''}</span></button>`;
+  }).join('') + `</div>` + (recs.length > st.hist ? `<button type="button" class="btn btn-ghost btn-block" data-a="more">さらに表示（残り${recs.length - st.hist}件）</button>` : '');
   return h;
 }
+/* 要約：同じ値を2回並べない。今の最高・これまでの最高（違うときだけ）・直近4週の回数 */
+function detailKpis(exId, ex, mk, nowBest, allBest, unit, fmtV) {
+  const n4 = new Set(exRecords(exId).filter((r) => r.date >= addDays(ymd(), -27)).map((r) => r.date)).size;
+  const last = exRecords(exId)[0];
+  const cell = (v, l) => `<div><b class="num">${v}</b><span>${l}</span></div>`;
+  const best = nowBest && Math.abs(nowBest - allBest) < 0.05 ? cell(`${fmtV(allBest)}<small>${unit}</small>`, '最高（直近4週で更新）') : `${cell(`${nowBest ? fmtV(nowBest) : '-'}<small>${unit}</small>`, '直近4週の最高')}${cell(`${fmtV(allBest)}<small>${unit}</small>`, 'これまでの最高')}`;
+  return `<div class="kpi3">${best}${cell(`${n4}<small>回</small>`, `直近4週${last ? ` ・ 前回${fmtRelDay(last.date)}` : ''}`)}</div>`;
+}
+/* 回数ごとの実力：今の推定1RMから出した「その回数でできるはずの重さ」と、実際の自己ベストを並べる。
+   実績が目安より2刻み以上軽い回数は「伸ばせる」＝狙いどころ。実績は重さ×回数の組で意味のあるもの（より重く・より多くを上回られていない記録）だけ */
+function repStrengthHtml(exId, ex) {
+  const rm = repMaxTable(exId); if (!rm.length) return '';
+  const cur = estMax(exId); const st = ex.stepKg || 2.5;
+  const capW = (n) => { const w = planWeight(ex, cur, n, 10) || (cur > 0 ? Math.floor(cur / (1 + n / 30) / st) * st : 0); return round2(w); };
+  const reps = [1, 3, 5, 8, 10, 12, 15];
+  // 実績は回数帯ごと（1 / 2〜3 / 4〜5 / 6〜8 / 9〜10 / 11〜12 / 13〜15回）に、その帯で実際に挙げた最高。同じ記録を何行にも並べない
+  const band = {}; reps.forEach((n, k) => { band[n] = [n, (reps[k + 1] || 99) - 1]; }); band[3] = [2, 3]; band[5] = [4, 5]; band[8] = [6, 8]; band[10] = [9, 10]; band[12] = [11, 12]; band[15] = [13, 15];
+  const best = {};
+  for (const r of exRecords(exId)) for (const s2 of work(r)) { if (!(s2.w > 0) || !(s2.r > 0)) continue; for (const n of reps) { const [a, b] = band[n]; if (s2.r >= a && s2.r <= b && (!best[n] || s2.w > best[n].w || (s2.w === best[n].w && s2.r > best[n].r))) best[n] = { w: s2.w, r: s2.r, date: r.date }; } }
+  const actual = (n) => best[n] || null;
+  // 実際にやった回数帯（最少〜最多）の前後だけ「伸ばせる」を出す（やっていない1RMなどは比べない）
+  const rows = reps.map((n) => {
+    const a = actual(n); const c = cur > 0 ? capW(n) : 0;
+    const gap = a && c ? round2(c - a.w) : 0; const show = gap >= 2 * st;
+    return `<tr class="${show ? 'opp' : ''}"><td>${n}回</td><td><b class="num">${c ? fmtNum(c) + 'kg' : '-'}</b></td><td class="num">${a ? `${fmtNum(a.w)}kg × ${a.r}<small>${fmtDate(a.date)}</small>` : '<span class="faint">-</span>'}</td><td>${show ? `<em class="gain">+${fmtNum(gap)}kg</em>` : a && c && gap <= 0 ? '<em class="okk">✓</em>' : ''}</td></tr>`;
+  }).join('');
+  const opp = reps.map((n) => ({ n, a: actual(n), c: capW(n) })).filter((x) => x.a && x.c && x.c - x.a.w >= 2 * st).sort((x, y) => (y.c - y.a.w) - (x.c - x.a.w))[0];
+  return `<div class="card"><div class="card-h"><h3>${ICON.trophy} 回数ごとの実力</h3><button type="button" class="btn btn-ghost btn-sm" data-a="rmCalc" data-id="${esc(exId)}">${ICON.calc}RM計算</button></div>
+    ${opp ? `<div class="rs-opp">狙いどころ：<b class="num">${fmtNum(opp.c)}kg × ${opp.n}回</b><span>（今の実績 ${fmtNum(opp.a.w)}kg）</span></div>` : ''}
+    <table class="tbl rs-tbl"><tr><th>回数</th><th>今の力の目安</th><th>その回数帯の実績</th><th></th></tr>${rows}</table>
+    <p class="hint">目安は推定1RM ${fmtNum(cur)}kg（直近3か月）から、その回数で限界になる重さ。</p></div>`;
+}
 function noteHtml(exId) {
-  return `<div class="card"><div class="card-h"><h3>${ICON.note} 自分用メモ（フォームのコツ・設定など）</h3></div><textarea class="input" data-in="note" rows="2" maxlength="1000" placeholder="例：グリップは親指1本分ワイド／シート高さ4">${esc(DB.exNotes[exId] || '')}</textarea></div>`;
+  return `<div class="card note-card"><textarea class="input" data-in="note" rows="1" maxlength="1000" placeholder="メモ（フォームのコツ・設定）" aria-label="自分用メモ">${esc(DB.exNotes[exId] || '')}</textarea></div>`;
 }
 
 /* 標準種目の設定（刻み・目標・休憩） */
