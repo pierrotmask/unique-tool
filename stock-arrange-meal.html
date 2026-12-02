@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF6EF">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1614">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F7F4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121614">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="かけ算ごはん">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,41 +15,41 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <title>かけ算ごはん｜作りおき×味付けで毎日のごはん</title>
 <style>
 :root{
-  --bg:#FBF6EF; --card:#FFFFFF; --green:#3C8659; --green-l:#E3F1E7; --green-ll:#F2F8F3;
-  --orange:#EA6A3B; --orange-d:#C4521F; --orange-l:#FDEEE5;
-  --ink:#3A2E28; --sub:#6B5F58; --muted:#9C9089; --line:#EEE4D8; --line2:#F5EEE6;
-  --wa:#3E63B5; --wa-l:#E8EEFA; --yo:#B07A0A; --yo-l:#FBF1D8; --chu:#C9412F; --chu-l:#FCE7E3; --kan:#9547B5; --kan-l:#F4E8F9; --eth:#11807E; --eth-l:#DFF3F1;
-  --ok:#2F8352; --ok-l:#E3F3E8; --soon:#B9741A; --soon-l:#FDF0DA; --over:#C9412F; --over-l:#FCE5E1;
-  --radius:18px; --shadow:0 1px 2px rgba(80,50,30,.04),0 2px 10px rgba(80,50,30,.05);
-  --nav-h:64px; --safe-b:env(safe-area-inset-bottom,0px);
-  --hdr-bg:rgba(251,246,239,.92); --nav-bg:rgba(255,255,255,.96); --seg-bg:#F1E9DF; --sw-off:#D8CEC3; --handle:#DDD2C6; --box-line:#D3C7B9;
-  --fz:#3C6FA0; --fz-l:#E5EFF9; --fr:#2E7B6C; --fr-l:#E2F3EF; --pt:#86623A; --pt-l:#F5EEE4; --info-ink:#7a3d12; --warn-ink:#7a4f0d;
-  --hero1:#EA6A3B; --hero2:#F08B4F;
+  --bg:#F8F7F4; --card:#FFFFFF; --green:#2E5A44; --green-l:#E6EFE9; --green-ll:#F1F6F2;
+  --orange:#D96B27; --orange-d:#B9551A; --orange-l:#FBEDE3;
+  --ink:#1F2A24; --sub:#46524B; --muted:#606B65; --line:#E9E5DD; --line2:#F1EEE8;
+  --wa:#3B5BA9; --wa-l:#E7ECF8; --yo:#A8750A; --yo-l:#FBF0D6; --chu:#C0392B; --chu-l:#FBE4E1; --kan:#8E44AD; --kan-l:#F3E5F8; --eth:#0E7C7B; --eth-l:#DDF1F0;
+  --ok:#2E7D4F; --ok-l:#E3F2E8; --soon:#B7791F; --soon-l:#FCF1DC; --over:#C0392B; --over-l:#FBE4E1;
+  --radius:18px; --shadow:0 1px 2px rgba(31,42,36,.05),0 4px 14px rgba(31,42,36,.06);
+  --nav-h:66px; --safe-b:env(safe-area-inset-bottom,0px);
+  --hdr-bg:rgba(248,247,244,.94); --nav-bg:rgba(255,255,255,.97); --seg-bg:#EEEBE4; --sw-off:#CFCAC0; --handle:#D5CFC4; --box-line:#CBC4B7;
+  --fz:#2C5F8A; --fz-l:#E3EEF8; --fr:#2B6E62; --fr-l:#E3F2EF; --pt:#7A5B2E; --pt-l:#F3EDE2; --info-ink:#7a3d12; --warn-ink:#7a4f0d;
+  --hero1:#2E5A44; --hero2:#3C7258;
   color-scheme:light dark;
 }
-/* ダークモード（端末の設定に連動） */
+/* ダークモード（端末の設定に連動。PWAの上下のシステム領域も theme-color で黒系に揃える） */
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#1A1614; --card:#26201D; --ink:#F3EBE5; --sub:#C9BDB4; --muted:#998D85; --line:#3A312C; --line2:#2F2824;
-    --green:#6CC08E; --green-l:#1F3529; --green-ll:#1C2722;
-    --orange:#F07E52; --orange-d:#F7A27F; --orange-l:#3D251A;
-    --wa:#97B0EE; --wa-l:#1F2843; --yo:#E6BB55; --yo-l:#382C12; --chu:#F38A7D; --chu-l:#3F1F1B; --kan:#CE9CE6; --kan-l:#30203A; --eth:#5ACAC4; --eth-l:#123432;
-    --ok:#77D29B; --ok-l:#183121; --soon:#EBB85A; --soon-l:#352A10; --over:#F38A7D; --over-l:#3D1E1A;
-    --shadow:0 1px 2px rgba(0,0,0,.35),0 2px 10px rgba(0,0,0,.25);
-    --hdr-bg:rgba(26,22,20,.92); --nav-bg:rgba(34,29,26,.97); --seg-bg:#2F2824; --sw-off:#4A403A; --handle:#4A403A; --box-line:#5A4F48;
-    --fz:#90BCE5; --fz-l:#1C2B3B; --fr:#7FCDBB; --fr-l:#16302A; --pt:#DDBC85; --pt-l:#33291B; --info-ink:#F5D0B2; --warn-ink:#EECC8E;
-    --hero1:#C9582D; --hero2:#D9703F;
+    --bg:#121614; --card:#1C2320; --ink:#E6ECE8; --sub:#C4CDC7; --muted:#A3ADA7; --line:#2F3934; --line2:#252D29;
+    --green:#5BA77E; --green-l:#203A2D; --green-ll:#19271F;
+    --orange:#E07A3A; --orange-d:#F4A06A; --orange-l:#3A2617;
+    --wa:#93ABEB; --wa-l:#1E2742; --yo:#E4B851; --yo-l:#372B12; --chu:#F2837A; --chu-l:#3D1E1B; --kan:#CB98E3; --kan-l:#2F1F39; --eth:#55C7C1; --eth-l:#123331;
+    --ok:#73CF97; --ok-l:#173020; --soon:#E9B657; --soon-l:#33290F; --over:#F2877A; --over-l:#3B1D1A;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.35);
+    --hdr-bg:rgba(18,22,20,.94); --nav-bg:rgba(24,30,27,.97); --seg-bg:#252D29; --sw-off:#3A4540; --handle:#3A4540; --box-line:#4A5650;
+    --fz:#8EB9E2; --fz-l:#1B2B3B; --fr:#7CCBB9; --fr-l:#16302A; --pt:#DAB97F; --pt-l:#33291A; --info-ink:#F3CDAE; --warn-ink:#EDCB8C;
+    --hero1:#24493A; --hero2:#2F6049;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
 .wrap{max-width:560px;margin:0 auto}
 /* header */
@@ -479,43 +479,43 @@ a.btn{text-decoration:none;box-sizing:border-box}
   .gb-wa{background:#3B5BA9} .gb-yo{background:#A8750A} .gb-chu{background:#C0392B} .gb-kan{background:#8E44AD} .gb-eth{background:#0E7C7B}
   .btn.green,.logo,.chip.on,.sec-t h2 .num,.sheet-h button,.nav-in button.on:before,.step-n[style*="green"],.isteps li:before,.ksteps li:before,.dict-row .x{background:#2F7A50}
   .sw.on,.chk.on .box,.ck-row.on .box,.prog i,.day-h .dot{background-color:#2F7A50;border-color:#2F7A50}
-  .btn.primary{background:#D9612F}
-  #toast{background:#3A302B;color:#fff}
+  .btn.primary{background:#3A7556}
+  #toast{background:#2C3833;color:#fff}
   .tour-bk+.tour-hole,.tour-hole{box-shadow:0 0 0 9999px rgba(0,0,0,.72)}
   .bk{background:rgba(0,0,0,.6)}
   select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23B3BDB7' stroke-width='2'/%3E%3C/svg%3E")}
-  .seg button.on,.mode button.on,.seg2 button.on{background:#3A312C}
+  .seg button.on,.mode button.on,.seg2 button.on{background:#2C3632}
 }
 
 /* =====================================================================
-   新デザイン（2026.12）：やわらかい丸ゴシック・クリーム地・オレンジを主役に、枠線を減らして余白でまとめる
+   新デザイン（2026.12）：緑を基調に、読みやすいUDフォント・大きめの文字とボタンで、どの世代でも迷わない画面に
    ===================================================================== */
 body{font-weight:500;letter-spacing:.01em}
 b,strong,h1,h2,h3{font-weight:700}
 #hdr{border-bottom:none}
 .hdr-in{padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:8px}
-.logo{background:var(--orange);color:#fff;border-radius:12px;width:36px;height:36px}
-.ttl b{font-size:18px;color:var(--ink);font-weight:900;letter-spacing:.04em}
+.logo{background:var(--green);color:#fff;border-radius:12px;width:36px;height:36px}
+.ttl b{font-size:19px;color:var(--green);font-weight:700;letter-spacing:.02em}
 .help{background:transparent;border:none;color:var(--sub)}
 .pstep{background:var(--card);box-shadow:var(--shadow)}
-.pstep button{background:var(--bg);box-shadow:none;color:var(--orange-d)}
+.pstep button{background:var(--green-l);box-shadow:none;color:var(--green)}
 .pstep b{color:var(--ink)}
 #main{padding-top:6px}
 .page-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 2px 14px}
 .page-h h1{font-size:24px;margin:0;font-weight:900;letter-spacing:.03em}
 .ph-d{font-size:14px;color:var(--sub);font-weight:700}
-.ph-n{font-size:22px;font-weight:900;color:var(--orange-d)}
+.ph-n{font-size:22px;font-weight:700;color:var(--green)}
 .ph-n small{font-size:12px;color:var(--muted);margin-left:2px;font-weight:700}
 .sec-t{margin:24px 2px 10px}
 .sec-t h2{font-size:16px}
 .sec-t small{font-weight:700}
 .card,.list,.dish,.day,.week-sum,.ksec,.kit-ppl,.today-card,.menu-item,.preset{box-shadow:var(--shadow);border:1px solid var(--line2)}
 .btn{border-radius:16px;font-weight:700;min-height:52px;font-size:15.5px;letter-spacing:.02em}
-.btn.primary{background:var(--orange);box-shadow:0 6px 16px rgba(234,106,59,.28)}
-.btn.primary:active{background:var(--orange-d)}
+.btn.primary{background:var(--green);box-shadow:0 4px 12px rgba(46,90,68,.25)}
+.btn.primary:active{background:#24483A}
 .btn.green{background:var(--green);box-shadow:none}
-.btn.soft{background:var(--orange-l);color:var(--orange-d)}
-.btn.outline{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.soft{background:var(--green-l);color:var(--green)}
+.btn.outline{background:var(--card);color:var(--green);border:2px solid var(--green)}
 .btn.ghost{color:var(--sub)}
 .btn.sm{min-height:44px;font-size:14px;border-radius:14px}
 .btn.danger{background:var(--over);color:#fff}
@@ -523,7 +523,7 @@ b,strong,h1,h2,h3{font-weight:700}
 .btn:has(.bsub){flex-direction:column;gap:0}
 .btn-row{gap:10px}
 .chip{border:none;background:var(--card);box-shadow:var(--shadow);font-weight:700}
-.chip.on{background:var(--ink);color:var(--bg)}
+.chip.on{background:var(--green);color:#fff}
 .grp-h{font-size:13px;color:var(--sub);letter-spacing:.02em;margin:20px 4px 8px;justify-content:space-between}
 .grp-h span{color:var(--muted);font-weight:700}
 .srow{padding:12px 10px 12px 12px}
@@ -532,7 +532,7 @@ b,strong,h1,h2,h3{font-weight:700}
 .meta{margin-top:4px}
 .pill{height:22px;font-size:11.5px}
 .stepper{background:var(--bg);border-radius:99px}
-.stepper button{color:var(--orange-d);width:38px}
+.stepper button{color:var(--green);width:44px;height:48px;font-size:24px}
 .stepper .v{font-size:17px;min-width:26px}
 .hint{font-size:12.5px}
 .muted{color:var(--muted);font-size:14px}
@@ -549,15 +549,15 @@ b,strong,h1,h2,h3{font-weight:700}
 .favi{font-style:normal;color:#E8A317}
 .ibtn{width:44px;height:44px;border-radius:14px;color:var(--sub);font-size:20px;flex:none;display:grid;place-items:center}
 .ibtn:active{background:var(--bg)}
-.ibtn-txt{font-size:13px;font-weight:700;color:var(--orange-d);padding:6px 4px}
+.ibtn-txt{font-size:14.5px;font-weight:700;color:var(--green);padding:10px 4px;min-height:44px}
 .welcome-card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line2);padding:26px 18px 18px;text-align:center}
 .welcome-card .wc-art{font-size:34px;letter-spacing:2px;margin-bottom:10px}
 .welcome-card .wc-art i{font-style:normal;color:var(--orange);font-weight:900;margin:0 6px;font-size:24px;vertical-align:4px}
 .welcome-card b{display:block;font-size:17px;line-height:1.6}
 .welcome-card p{margin:6px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7}
 .welcome-card .btn-col{margin-top:18px}
-.today-card{border:none;background:linear-gradient(160deg,var(--orange-l),var(--card) 70%);padding:16px}
-.today-card .tc-h b{font-size:15px;color:var(--orange-d)}
+.today-card{border:2px solid var(--green);background:var(--card);padding:16px}
+.today-card .tc-h b{font-size:17px;color:var(--green)}
 .tc-row{gap:12px;padding:8px 0}
 .tc-emo{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:var(--shadow)}
 .tc-t{flex:1;min-width:0}
@@ -572,7 +572,7 @@ b,strong,h1,h2,h3{font-weight:700}
 .alert-row .ar-go{font-size:12.5px;font-weight:700;color:var(--soon)}
 .note-row{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13px;color:var(--sub);text-align:left;box-shadow:var(--shadow)}
 .note-row span{flex:1}
-.note-row b{color:var(--orange-d);font-size:12.5px}
+.note-row b{color:var(--green);font-size:14px}
 /* こんだて */
 .seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--seg-bg);border-radius:14px;padding:4px;gap:4px;margin:6px 0 16px}
 .seg2 button{height:42px;border-radius:11px;font-weight:700;font-size:14px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px}
@@ -581,7 +581,7 @@ b,strong,h1,h2,h3{font-weight:700}
 .tool-row{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto;scrollbar-width:none}
 .tool-row::-webkit-scrollbar{display:none}
 .tool-row button{flex:1 0 auto;height:38px;padding:0 12px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
-.tool-row button.on{background:var(--ink);color:var(--bg)}
+.tool-row button.on{background:var(--green);color:#fff}
 .wk-opt{border:none;border-radius:16px;margin-top:8px;padding:6px 14px 12px;box-shadow:var(--shadow)}
 .week-sum{margin-top:14px}
 .wk-range{font-size:16px}
@@ -589,13 +589,13 @@ b,strong,h1,h2,h3{font-weight:700}
 .vcell{border-radius:12px}
 .day-h{background:transparent;color:var(--ink);border-bottom:1px solid var(--line2);font-size:14.5px}
 .day-n{font-size:12px;font-weight:700;color:var(--muted)}
-.day.today{outline:2px solid var(--orange)}
+.day.today{outline:2px solid var(--green)}
 .tbadge{background:var(--orange)}
 .swap{background:var(--bg);color:var(--sub);border-radius:99px;height:34px;padding:0 12px}
 .d-name{font-size:16.5px;margin:6px 0 4px}
 .sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sum3>div{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 6px;text-align:center}
-.sum3 b{display:block;font-size:24px;font-weight:900;color:var(--orange-d);line-height:1.2}
+.sum3 b{display:block;font-size:26px;font-weight:700;color:var(--green);line-height:1.2}
 .sum3 b small{font-size:12px}
 .sum3 span{font-size:12px;color:var(--muted);font-weight:700}
 .step-n{border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 8px}
@@ -608,12 +608,12 @@ b,strong,h1,h2,h3{font-weight:700}
 .mode.mode4 button{padding:0 2px;font-size:13px}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 2px;font-size:14px;font-weight:700}
 .set-row.card-like{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px;box-shadow:var(--shadow)}
-.sw.on{background:var(--orange)}
+.sw.on{background:var(--green)}
 .star.on{color:#E8A317}
 /* 設定・シート */
 .sheet,.kit{background:var(--bg)}
 .sheet-h h3{font-size:19px;font-weight:900}
-.sheet-h button{background:var(--ink);color:var(--bg);border-radius:99px}
+.sheet-h button{background:var(--green);color:#fff;border-radius:99px;height:44px;font-size:15px}
 .menu-grp{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
 .menu-grp .menu-item{box-shadow:none;border:none;border-radius:0;border-bottom:1px solid var(--line2);margin:0;padding:12px 14px}
 .menu-grp .menu-item:last-child{border-bottom:none}
@@ -636,12 +636,12 @@ b,strong,h1,h2,h3{font-weight:700}
 .kit h1{font-weight:900}
 .ksec h3{color:var(--ink);font-size:15px;justify-content:space-between}
 .ksec h3 small{font-size:12.5px;color:var(--muted);font-weight:700}
-.ksteps li:before{background:var(--orange)}
+.ksteps li:before{background:var(--green)}
 .krow .q{color:var(--orange-d)}
 .kit-foot .btn-row{margin-top:0}
 /* 案内 */
 .tour-bub b{color:var(--ink)}
-.tour-hole:after{border-color:#FFB48F}
+.tour-hole:after{border-color:#F7C59F}
 .iz-box{background:var(--bg);border:none;padding:12px 4px}
 .iz-box.iz-out{background:var(--orange-l)}
 .iz-e{font-size:24px}
@@ -650,19 +650,21 @@ b,strong,h1,h2,h3{font-weight:700}
 /* ナビ */
 #nav{border-top:1px solid var(--line2)}
 .nav-in button{font-size:11px;gap:2px}
-.nav-in button.on{color:var(--orange-d)}
+.nav-in button.on{color:var(--green)}
 .nav-in button.on:before{display:none}
 .nav-in button.on svg{stroke-width:2.3}
 .nav-in .bdg{background:var(--orange)}
-#toast{border-radius:99px;background:#3A2E28}
+#toast{border-radius:16px;background:#22302A;top:auto;bottom:calc(var(--nav-h) + var(--safe-b) + 12px);transform:translateX(-50%) translateY(16px);font-size:15px;padding:13px 18px}
+#toast.show{transform:translateX(-50%) translateY(0)}
 @media (prefers-color-scheme: dark){
-  .logo{background:#D9612F}
-  .chip.on,.tool-row button.on{background:#F3EBE5;color:#1A1614}
-  .sheet-h button{background:#F3EBE5;color:#1A1614}
+  .logo,.chip.on,.tool-row button.on,.sheet-h button,.btn.primary{background:#3A7556;color:#fff}
+  .btn.soft{color:#9FD8B7}
+  .btn.outline{color:#9FD8B7;border-color:#5BA77E}
+  .today-card{border-color:#5BA77E}
   .nav-in button.on:before{display:none}
   .btn.primary{box-shadow:none}
-  .sw.on{background:#D9612F}
-  .ksteps li:before{background:#D9612F}
+  .sw.on{background:#3A7556}
+  .ksteps li:before{background:#3A7556}
 }
 @media (max-width:374px){
   .page-h h1{font-size:21px}
@@ -674,6 +676,53 @@ b,strong,h1,h2,h3{font-weight:700}
 .bk-sub .gdot.g-wa{color:var(--wa)} .bk-sub .gdot.g-yo{color:var(--yo)} .bk-sub .gdot.g-chu{color:var(--chu)} .bk-sub .gdot.g-kan{color:var(--kan)} .bk-sub .gdot.g-eth{color:var(--eth)}
 .canp{font-style:normal;color:var(--ok);font-weight:700}
 .fav-row .fx2 b{margin-top:0;font-size:15px}
+
+/* 見やすさ・押しやすさ（どの世代でも）：本文16px・小さい文字も13px以上・押せる所は高さ44〜48px以上 */
+body{font-size:16px;font-weight:400;letter-spacing:0;line-height:1.6}
+.page-h h1{font-weight:700;letter-spacing:.02em}
+.sec-t h2{font-size:17px}
+.btn{min-height:54px;font-size:16.5px}
+.btn.sm{min-height:48px;font-size:15px}
+.hint,.muted{font-size:14px}
+.sinfo .nm{font-size:17px}
+.pill{height:26px;font-size:13px;padding:0 9px}
+.stepper .v{font-size:19px;min-width:30px}
+.drow-t b{font-size:17px}
+.drow-t small,.tc-t small,.bk-sub,.menu-item small,.bk-h small{font-size:13.5px}
+.chip{height:42px;font-size:14.5px;padding:0 16px}
+.swap{height:42px;font-size:14px;padding:0 14px}
+.ibtn{width:auto;min-width:48px;height:48px;padding:0 10px;font-size:14px;font-weight:700;color:var(--green);background:var(--green-ll);border-radius:14px;gap:2px;display:flex;align-items:center}
+.d-name{font-size:17.5px}
+.tc-t b{font-size:17px}
+.grp-h{font-size:14.5px}
+.nav-in{height:var(--nav-h)}
+:root{--nav-h:70px}
+.nav-in button{font-size:13px;gap:3px}
+.nav-in button svg{width:27px;height:27px}
+.mode button,.seg2 button{height:46px;font-size:15px}
+.mode.mode4 button{font-size:14px}
+.tool-row button{height:44px;font-size:14.5px}
+.typ,.g,.mth,.tagx{font-size:12.5px}
+.krow{font-size:19px}
+.ksteps li{font-size:18px}
+.menu-item{font-size:16px;min-height:60px}
+.chk .ct b{font-size:16.5px}
+.chk .ct small{font-size:13.5px}
+.chk .amt{font-size:15.5px}
+.inp{height:48px}
+.search .inp{height:48px}
+.sortsel{height:48px;font-size:15px}
+.tour-bub b{font-size:18px}
+.tour-txt{font-size:15.5px}
+.iz-box b{font-size:14px}
+.day-n,.wk-range small,.sum3 span{font-size:13.5px}
+.covered,.tip{font-size:14px}
+@media (max-width:374px){ .btn{font-size:15.5px} .drow-t b{font-size:16px} .mode.mode4 button{font-size:12.5px} .chip{padding:0 12px} }
+.sub-dish{flex-wrap:wrap}
+.sub-dish .sdn{flex:1 1 100%}
+.sub-dish .swap{flex:none}
+#toast{width:max-content;max-width:calc(100% - 32px)}
+@media (max-width:374px){ .stepper button{width:34px;height:44px;font-size:22px} .stepper .v{min-width:24px;font-size:18px} .srow{gap:8px} .sinfo .nm{font-size:16px} .pill{padding:0 7px} }
 </style>
 </head>
 <body>
@@ -3258,7 +3307,7 @@ function todayCardHTML(){
 function dishEmoji(d){ const ps=dishParts(d); const p=ps.map(id=>PART[id]).find(x=>x.category==='protein')||PART[ps[0]]; return p?p.emoji:(d.type==='汁物'?'🍲':'🍽️'); }
 function dishRowA(d,i){
   const b=BASE[d.baseId], fav=dishFav(d), m=b?estMinutes(b,d):null;
-  return `<div class="drow"><button class="drow-m" data-act="open" data-ref="A:${i}"><span class="drow-e g-${GCLS[d.genre]}">${dishEmoji(d)}</span><span class="drow-t"><b>${esc(dishName(d))}</b><small>${d.type}・${GSHORT[d.genre]}・${b?`${m?`${m}分`:b.time}`:''}${fav?' <i class="favi">★</i>':''}</small></span></button><button class="ibtn" data-act="swapA" data-i="${i}" aria-label="ほかの料理に入れかえる">↻</button></div>`;
+  return `<div class="drow"><button class="drow-m" data-act="open" data-ref="A:${i}"><span class="drow-e g-${GCLS[d.genre]}">${dishEmoji(d)}</span><span class="drow-t"><b>${esc(dishName(d))}</b><small>${d.type}・${GSHORT[d.genre]}・${b?`${m?`${m}分`:b.time}`:''}${fav?' <i class="favi">★</i>':''}</small></span></button><button class="ibtn" data-act="swapA" data-i="${i}" aria-label="ほかの料理に入れかえる">↻ かえる</button></div>`;
 }
 function todayHead(){ const d=new Date(); return `<div class="page-h"><h1>きょうのごはん</h1><span class="ph-d">${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）</span></div>`; }
 function renderModeA(){
@@ -3272,7 +3321,7 @@ function renderModeA(){
   if(!S.suggestions) makeSuggestions();
   const sg=S.suggestions||[];
   const my=(S.myRecipes||[]).filter(myCookable);
-  return todayHead()+tc+`<div class="sec-t"><h2>${tc?'ほかにも作れます':'ストックで作れるもの'}</h2><button class="ibtn-txt" data-act="shuffle">🔀 入れかえ</button></div>
+  return todayHead()+tc+`<div class="sec-t"><h2>${tc?'ほかにも作れます':'ストックで作れるもの'}</h2><button class="ibtn-txt" data-act="shuffle">🔀 全部かえる</button></div>
     ${sg.length?`<div class="list">${sg.map((d,i)=>dishRowA(d,i)).join('')}</div>`:`<div class="card empty"><p>食材を足すと提案できます</p></div>`}
     <button class="btn soft" style="margin-top:12px" data-act="wantSheet">🔍 食べたいもので探す</button>
     ${bookTodayHTML()}
@@ -3322,7 +3371,7 @@ function renderModeB(){
           <button class="d-name" data-act="open" data-ref="${ref}">${esc(dishName(x))}</button>
           ${x.done||past?'':`<div class="d-act"><button class="swap" data-act="swap" data-d="${di}" data-j="${j}">↻ 変える</button>${BASES.some(z=>z.gochiso)?(isGochisoDish(x)?`<button class="swap" data-act="swapMode" data-d="${di}" data-m="quick">時短に</button>`:`<button class="swap" data-act="swapMode" data-d="${di}" data-m="gochiso">🍷 ごちそうに</button>`):''}</div>`}</div>`;
         return `<div class="sub-dish"><button class="sdn" data-act="open" data-ref="${ref}"><div class="d-top">${gBadge(x.genre)}<span class="typ">${x.type}</span>${dishLabel(x)}${wantTag}${dishOK(x)?'':dishOffTag(x)}${fav?'<span style="color:#E8A317">★</span>':''}</div><b>${esc(dishName(x))}</b>${x.done?'<span class="ok-mark">✓ 作った</span>':''}</button>
-          ${x.done||past?'':`<button class="swap" data-act="swap" data-d="${di}" data-j="${j}" aria-label="変える">↻</button><button class="rmx" data-act="rmDish" data-d="${di}" data-j="${j}" aria-label="この品を外す">×</button>`}</div>`;
+          ${x.done||past?'':`<button class="swap" data-act="swap" data-d="${di}" data-j="${j}">↻ 変える</button><button class="swap" data-act="rmDish" data-d="${di}" data-j="${j}">外す</button>`}</div>`;
       }).join('')}${past||!todo?'':ADD_OPEN===di?`<div class="day-add"><span>追加：</span><button class="swap" data-act="addDish" data-d="${di}" data-t="副菜">🥗 副菜</button>${d.dishes.some(x=>x.type==='汁物')?'':`<button class="swap" data-act="addDish" data-d="${di}" data-t="汁物">🍲 汁物</button>`}<button class="addbtn" style="color:var(--muted)" data-act="addOpen" data-d="-1">やめる</button></div>`
         :d.dishes.length<5?`<div class="day-add"><button class="addbtn" data-act="addOpen" data-d="${di}">＋ 1品追加</button></div>`:''}</div></div>`;
   }).join('');
@@ -3538,7 +3587,7 @@ const WELCOME_TOUR = [
 const TIPS = {
   today:{ cond:()=>S.tab==='plan'&&S.mode==='A'&&document.querySelector('#main .drow'), steps:[
     { sel:'#main .drow-m', title:'タップで作り方', text:'作ったら「作った」を押すと、ストックが減ります。' },
-    { sel:'#main .drow .ibtn', title:'気分じゃなければ', text:'↻ でほかの料理に入れかえます。' } ] },
+    { sel:'#main .drow .ibtn', title:'気分じゃなければ', text:'「かえる」で、ほかの料理に入れかえます。' } ] },
   week:{ cond:()=>S.tab==='plan'&&S.mode==='B'&&S.draft&&document.querySelector('#main [data-act=confirm]'), steps:[
     { sel:'#main [data-act=confirm]', title:'決まったら', text:'買い物リストと下ごしらえの手順ができます。' } ] },
   shop:{ cond:()=>S.tab==='shop'&&document.querySelector('#main [data-act=prepDone]'), steps:[
@@ -3995,7 +4044,7 @@ function closeModalUI(){ closeModal(); popOv(); }
 /* =====================================================================
    14. PWA（ホーム画面に追加・オフライン・自動アップデート・引き継ぎ）
    ===================================================================== */
-const APP_VERSION = '2026.12.01.1';
+const APP_VERSION = '2026.12.01.2';
 const SW_FILE = 'stock-arrange-meal-sw.js', SW_SCOPE = './stock-arrange-meal';
 const PWA = { deferred:null };
 const isHttp = ()=>/^https?:$/.test(location.protocol);
