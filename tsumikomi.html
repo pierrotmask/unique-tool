@@ -508,7 +508,7 @@ body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.12.03.2';
+const APP_VERSION = '2026.12.03.3';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -2172,7 +2172,7 @@ function pick(e){
     if(d < bd){ bd = d; best = {id:it.id, point:d2t((b.x0+b.x1)/2, (b.y0+b.y1)/2, b.z1)}; } }
   return best;
 }
-let lastTap = {id:null, t:0};
+let lastTap = {id:null, t:0, x:0, y:0};   // 直前の「動かさずに離したタップ」（ダブルタップ＋上下ドラッグのズーム用）
 function panBy(dx, dy){
   const upp = 2*cam.r*Math.tan(camera.fov*Math.PI/360)/view.clientHeight;
   const right = new THREE.Vector3().setFromMatrixColumn(curCam().matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(curCam().matrix, 1);
@@ -2181,10 +2181,15 @@ function panBy(dx, dy){
 const rLim = () => { const f = fitR(); return [f*0.18, f*3.2]; };
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
-  canvas.setPointerCapture(e.pointerId);
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
   hideHint(); cam.anim = null; closePops();
   if(ptrs.size === 1){
+    // Google マップのように：ダブルタップした指を離さず上下にドラッグ → ズーム（下で拡大・上で縮小）
+    const now = performance.now();
+    if(e.button === 0 && now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){
+      G = {type:'zoom', sy:e.clientY, r0:cam.r, moved:false, id:lastTap.id}; lastTap = {id:null, t:0, x:0, y:0}; return;
+    }
     const h = (e.button === 0 && !e.shiftKey && !STEP) ? pick(e) : null;
     if(h){ select(h.id); G = {type:'pend', id:h.id, sx:e.clientX, sy:e.clientY, point:h.point}; }
     else G = {type:(e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit', sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, moved:false, t:performance.now()};
@@ -2203,6 +2208,9 @@ canvas.addEventListener('pointermove', e => {
     if(Math.hypot(e.clientX - G.sx, e.clientY - G.sy) > 5){ G.moved = true; view.classList.add('gest'); }
     if(G.type === 'orbit'){ cam.theta -= dx*0.0085; cam.phi = clamp(cam.phi - dy*0.0085, 0.02, Math.PI*0.66); if(G.moved && cam.view){ cam.view = ''; use2D = false; markCam(); } applyCam(); }
     else panBy(dx, dy);
+  } else if(G.type === 'zoom'){
+    const dy = e.clientY - G.sy; if(Math.abs(dy) > 6){ G.moved = true; view.classList.add('gest'); }
+    if(G.moved){ const [lo, hi] = rLim(); cam.r = clamp(G.r0*Math.exp(-dy*0.009), lo, hi); if(cam.view){ cam.view = ''; markCam(); } applyCam(); }
   } else if(G.type === 'pend'){
     if(Math.hypot(e.clientX - G.sx, e.clientY - G.sy) > 4) beginDrag(G.id, G.point, e);
   } else if(G.type === 'drag') moveDrag(e);
@@ -2218,8 +2226,13 @@ function ptrEnd(e){
   ptrs.delete(e.pointerId); if(!ptrs.size) view.classList.remove('gest');
   if(!G) return;
   if(G.type === 'drag'){ endDrag(); G = null; }
-  else if(G.type === 'orbit'){ if(!G.moved && performance.now() - G.t < 400 && ptrs.size === 0) select(null); G = null; }
-  else if(G.type === 'pend'){ const now = performance.now(); if(lastTap.id === G.id && now - lastTap.t < 320){ rotateSel('yaw'); lastTap = {id:null, t:0}; } else lastTap = {id:G.id, t:now}; G = null; }
+  else if(G.type === 'orbit'){ if(!G.moved && performance.now() - G.t < 500 && ptrs.size === 0){ select(null); lastTap = {id:null, t:performance.now(), x:G.sx, y:G.sy}; } G = null; }
+  else if(G.type === 'pend'){ lastTap = {id:G.id, t:performance.now(), x:G.sx, y:G.sy}; G = null; }
+  else if(G.type === 'zoom'){
+    // 動かさなかったら普通のダブルタップ：荷物の上なら回転、何もない所なら一段拡大
+    if(!G.moved){ if(G.id && SEL === G.id) rotateSel('yaw'); else { const [lo, hi] = rLim(); tweenCam(cam.theta, cam.phi, clamp(cam.r*0.6, lo, hi), cam.target.clone()); } }
+    G = null;
+  }
   else if(G.type === 'pinch'){ if(ptrs.size === 1){ const [p] = [...ptrs.values()]; G = {type:'orbit', sx:p.x, sy:p.y, lx:p.x, ly:p.y, moved:true, t:0}; } else G = null; }
   else G = null;
 }
@@ -2566,8 +2579,30 @@ function placePlanBar(){
 function flashItem(id){ const o = itemObjs.get(id); if(o) o.flash = performance.now(); }
 function select(id){
   if(SEL === id) return;
-  SEL = id; renderSel(); paintItems(performance.now()); dirty = true;
+  SEL = id; renderSel(); paintItems(performance.now()); dirty = true; histLater();
 }
+// 戻るボタン（ブラウザ・Android）：アプリ内で何か開いている間は履歴を1つ積み、戻るで一番上のものを閉じる
+let histOn = false, histIgnore = 0, histQ = false;
+const popOpen = () => document.querySelector('#camBar .pop.open, #selMore.open, #lockPop.open, #seatBar.open');
+function anyLayer(){ return isModalOpen() || !!sheetKind || !!popOpen() || !!STEP || !!PLANS || !!SEL; }
+function histSync(){
+  histQ = false; const want = anyLayer();
+  if(want && !histOn){ try{ history.pushState({tsumikomi:1}, ''); histOn = true; }catch(_){} }
+  else if(!want && histOn){ histOn = false; histIgnore++; history.back(); }
+}
+function histLater(){ if(!histQ){ histQ = true; setTimeout(histSync, 0); } }
+addEventListener('popstate', () => {
+  if(histIgnore){ histIgnore--; return; }
+  if(!histOn) return;
+  histOn = false;
+  if(isModalOpen()) mdClose(false);
+  else if(popOpen()) closePops();
+  else if(sheetKind) closeSheet();
+  else if(STEP) stepEnd();
+  else if(PLANS) closePlans();
+  else if(SEL) select(null);
+  histLater();   // まだ開いているものがあれば積み直す
+});
 let hintT = 0;
 function hideHint(){ const h = $('#hint'); if(!h.classList.contains('hide')){ h.classList.add('hide'); S.hintSeen = 1; save(); } }
 
@@ -2773,6 +2808,7 @@ function applyPlan(i){
   SEL = null; renderPlanBar(); refresh(); save();
 }
 function renderPlanBar(){
+  histLater();
   const pb = $('#planBar');
   if(!PLANS){ pb.classList.add('hidden'); return; }
   const tp = PLANS.tip ? `<button class="pchip tip" data-act="tipSeat"><span class="n">💡 ${seatLabel(PLANS.tip.seat)}</span><span class="m num">${PLANS.tip.n}/${PLANS.list[0].total}</span></button>` : '';
@@ -2807,6 +2843,7 @@ function loadOrder(items, sp){
   return {order:out, dep};
 }
 function stepStart(){
+  histLater();
   document.body.classList.add('stepOn');
   if(!AN || !AN.placed){ toast('配置済みの荷物がありません', true); return; }
   select(null); const lo = loadOrder(P().items, SP);
@@ -2815,6 +2852,7 @@ function stepStart(){
   syncItems(); renderStep(); stepPlay(true);
 }
 function stepEnd(){
+  histLater();
   document.body.classList.remove('stepOn');
   if(!STEP) return; clearInterval(stepTimer); STEP = null; $('#stepBar').classList.add('hidden'); $('#stepBtn').classList.remove('on');
   for(const o of itemObjs.values()){ o.outer.visible = true; if(o.num){ o.outer.remove(o.num); o.num.material.dispose(); o.num = null; } }
@@ -2858,23 +2896,23 @@ function applyStep(t){
    ===================================================================== */
 let sheetKind = '', sheetPrev = '', toastT = 0;
 function openSheet(kind, title, body, foot){
-  sheetKind = kind; dirty = true;
+  sheetKind = kind; dirty = true; histLater();
   $('#shTitle').textContent = title; $('#shBody').innerHTML = body; if(kind !== sheetPrev) $('#shBody').scrollTop = 0; sheetPrev = kind;
   const f = $('#shFoot'); if(foot){ f.innerHTML = foot; f.style.display = ''; } else { f.innerHTML = ''; f.style.display = 'none'; }
   $('#sheet').classList.add('on'); $('#sheet').inert = false; $('#backdrop').classList.add('on'); document.body.classList.add('sheetOn');
   if(!matchMedia('(pointer: coarse)').matches){ const x = $('#sheet .sh .x'); if(x && !$('#sheet').contains(document.activeElement)) x.focus({preventScroll:true}); }
 }
-function closeSheet(){ sheetKind = ''; sheetPrev = ''; DIMF = ''; dirty = true; $('#sheet').classList.remove('on'); $('#sheet').inert = true; document.body.classList.remove('sheetOn'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+function closeSheet(){ sheetKind = ''; sheetPrev = ''; DIMF = ''; dirty = true; histLater(); $('#sheet').classList.remove('on'); $('#sheet').inert = true; document.body.classList.remove('sheetOn'); $('#backdrop').classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 function toast(msg, bad, act){ const t = $('#toast'); t.textContent = msg; if(act){ const b = document.createElement('button'); b.className = 'tAct'; b.dataset.act = act.act; if(act.v) b.dataset.v = act.v; b.textContent = act.label; t.appendChild(b); } t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 5000 : 2400); }
 function busy(on, txt){ $('#busy').classList.toggle('on', on); if(txt) $('#busyText').textContent = txt; }
 let mdRes = null;
 function confirmBox(title, text, yes='OK', danger){
   $('#mdTitle').textContent = title; $('#mdText').textContent = text; $('#mdYes').textContent = yes;
   $('#mdYes').className = 'btn ' + (danger ? 'danger' : 'primary');
-  $('#modal').classList.add('on'); $('#modal').inert = false; $('#mdNo').focus({preventScroll:true});
+  $('#modal').classList.add('on'); $('#modal').inert = false; histLater(); $('#mdNo').focus({preventScroll:true});
   return new Promise(r => { mdRes = r; });
 }
-function mdClose(v){ $('#modal').classList.remove('on'); $('#modal').inert = true; if(mdRes){ const r = mdRes; mdRes = null; r(v); } }
+function mdClose(v){ $('#modal').classList.remove('on'); $('#modal').inert = true; histLater(); if(mdRes){ const r = mdRes; mdRes = null; r(v); } }
 const isModalOpen = () => $('#modal').classList.contains('on');
 
 /* ---------- 図の上で寸法を入力（寸法線の上に入力欄） ---------- */
@@ -3572,6 +3610,7 @@ function sheetHelp(){
   const body = `<div class="gest">
     ${g(ic('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L5 16.5a1.5 1.5 0 0 1 2.5-1.6L9 17"/>',1.6),'1本指ドラッグ','360度回転')}
     ${g(ic('<path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"/>',1.6),'2本指','ピンチでズーム・移動')}
+    ${g(ic('<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',1.6),'ダブルタップ＋上下','指を離さず下で拡大・上で縮小（片手でズーム）')}
     ${g(ICON.cube,'荷物をタップ','選んでそのままドラッグ')}
     ${g(ICON.rotY,'水平回転・縦横','90度ずつ回転')}
     ${g(ICON.stack,'上に積む','近くの頑丈な荷物へ')}
@@ -3739,7 +3778,7 @@ document.addEventListener('click', e => {
   const f = ACT[el.dataset.act]; if(!f) return;
   e.preventDefault(); e.stopPropagation();
   if(STEP && !/^(step|cam|layer|labels|bodyVis|closeSheet|md|openMenu|theme|help)/.test(el.dataset.act)) stepEnd();
-  f(el.dataset.v, el);
+  f(el.dataset.v, el); histLater();
 });
 // 数値の入力：全角も受け付け、数字でない・範囲外のときは理由を伝える（黙って書き換えない）
 function readNum(t, lo, hi, unit, cur){
@@ -3864,7 +3903,7 @@ async function boot(){
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register(APP + '-sw.js', {scope:'./' + APP}).catch(() => {});
   setTimeout(checkUpdate, 3000);
-  window.__tsumikomi = {get S(){ return S; }, get SP(){ return SP; }, get AN(){ return AN; }, get PLANS(){ return PLANS; }, get SEL(){ return SEL; }, get STEP(){ return STEP; }, get use2D(){ return use2D; }, curCam, loadOrder, checkUpdate, renderer, get dirty(){ return dirty; }, get dimF(){ return DIMF; }, dimCount: () => { updateDims(); let n = 0; dimG.traverse(o => { if(o.isSprite) n++; }); return n; }, analyzeList, buildSpace, itemParts, slopeG, refresh, settleItems, select, cam, camera, camPreset, d2t, applyCam, findBest, packConcept, makeCode, parseCode, CONCEPTS, newItem, CAR_ITEMS, ROOM_ITEMS, relParts, itemBox, rotateSel, stackSel, runAuto, applyPlan, ACT};
+  window.__tsumikomi = {get S(){ return S; }, get SP(){ return SP; }, get AN(){ return AN; }, get PLANS(){ return PLANS; }, get SEL(){ return SEL; }, get STEP(){ return STEP; }, get use2D(){ return use2D; }, curCam, loadOrder, checkUpdate, renderer, get dirty(){ return dirty; }, get dimF(){ return DIMF; }, get G(){ return G; }, get lastTap(){ return lastTap; }, get ptrN(){ return ptrs.size; }, dimCount: () => { updateDims(); let n = 0; dimG.traverse(o => { if(o.isSprite) n++; }); return n; }, analyzeList, buildSpace, itemParts, slopeG, refresh, settleItems, select, cam, camera, camPreset, d2t, applyCam, findBest, packConcept, makeCode, parseCode, CONCEPTS, newItem, CAR_ITEMS, ROOM_ITEMS, relParts, itemBox, rotateSel, stackSel, runAuto, applyPlan, ACT};
 }
 boot();
 </script>
