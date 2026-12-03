@@ -51,14 +51,5 @@
         }
       ]
     }
-  ],
-  "share_target": {
-    "action": "./stock-arrange-meal.html",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "rtitle",
-      "text": "rtext"
-    }
-  }
+  ]
 }

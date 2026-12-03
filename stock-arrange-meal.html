@@ -557,7 +557,9 @@ b,strong,h1,h2,h3{font-weight:700}
 .welcome-card p{margin:6px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7}
 .welcome-card .btn-col{margin-top:18px}
 /* レシートで追加 */
-.rc-entry{margin-top:10px}
+.rc-entry{margin-top:12px}
+.rc-gal{display:flex;align-items:center;justify-content:center;min-height:44px;margin:4px auto 0;padding:0 14px;width:max-content;max-width:100%;font-size:14px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.rc-first{font-size:13px;color:var(--sub);line-height:1.7;margin:0;text-align:center}
 .rc-file{position:relative;overflow:hidden;cursor:pointer}
 .rc-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .rc-lead{margin:2px 2px 12px;font-size:15px;line-height:1.7;color:var(--ink)}
@@ -583,16 +585,6 @@ b,strong,h1,h2,h3{font-weight:700}
 .rc-line{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line2)}
 .rc-line span{font-size:14px;overflow-wrap:anywhere}
 .rc-sheet .btn-col{margin-top:16px}
-.rc-way{background:var(--card);border-radius:18px;padding:14px 14px 16px;box-shadow:var(--shadow);margin-top:14px}
-.rc-way .btn-col{margin-top:10px}
-.rc-way .rc-tips{background:var(--bg);margin:12px 0 0}
-.rc-way-h{display:flex;align-items:center;gap:8px}
-.rc-way-h b{font-size:16.5px}
-.rc-way-h small{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green);background:var(--green-l);border-radius:99px;padding:3px 10px;white-space:nowrap}
-.rc-no{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
-.rc-steps{margin:10px 0 12px;padding-left:24px;font-size:15px;line-height:1.75;color:var(--ink)}
-.rc-steps li{margin:2px 0}
-.rc-ta{width:100%;min-height:200px;font-size:16px;line-height:1.6;padding:12px;resize:vertical;font-family:inherit}
 .rc-row{flex-wrap:wrap}
 .rc-alts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin:0 0 2px 40px}
 .rc-alts span{font-size:13px;color:var(--sub);margin-right:2px}
@@ -634,6 +626,8 @@ b,strong,h1,h2,h3{font-weight:700}
 .vcell{border-radius:12px}
 .day-h{background:transparent;color:var(--ink);border-bottom:1px solid var(--line2);font-size:14.5px}
 .day-n{font-size:12px;font-weight:700;color:var(--muted)}
+.day-edit{min-height:40px;margin:-8px -8px -8px 2px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:800;color:var(--green);background:var(--bg)}
+.day-edit.on{background:var(--green);color:#fff}
 .day.today{outline:2px solid var(--green)}
 .tbadge{background:var(--orange)}
 .swap{background:var(--bg);color:var(--sub);border-radius:99px;height:34px;padding:0 12px}
@@ -3279,12 +3273,12 @@ function renderStock(){
   const many=S.stock.length>=6;
   const list = S.stock.length ? (grp('protein','肉・魚・卵・豆腐')+grp('veg','野菜・きのこ') || `<div class="card empty"><p>見つかりません</p></div>`)
     : `<div class="welcome-card"><div class="wc-art">🧊</div><b>まだ何もありません</b><p>週末に下ごしらえした食材を<br>入れておきましょう</p>
-       <div class="btn-col"><button class="btn primary" data-act="openAdd">＋ 食材を追加</button><button class="btn soft" data-act="receipt">📷 レシートを撮って追加</button><button class="btn soft" data-act="presetSheet">セットでまとめて追加</button></div></div>`;
+       <div class="btn-col">${rcCam('primary','📷 レシートを撮って追加')}<button class="btn soft" data-act="openAdd">＋ 食材を選んで追加</button><button class="btn soft" data-act="presetSheet">セットでまとめて追加</button></div>${rcGal()}</div>`;
   const remind=(!S.lastBackupAt||daysSince(S.lastBackupAt)>=30)&&S.stock.length>=5&&!driveState().lastAt;
   return `<div class="page-h"><h1>ストック</h1>${total?`<span class="ph-n">${total}<small>食分</small></span>`:''}</div>
     ${soon?`<button class="alert-row ${F==='soon'?'on':''}" data-act="sfilter" data-f="soon"><span>⏰</span><b>早めに使う</b><span class="ar-n">${soon}品</span><span class="ar-go">${F==='soon'?'すべて表示':'›'}</span></button>`:''}
-    ${S.stock.length?`<div class="btn-row"><button class="btn primary" data-act="openAdd">＋ 追加</button><button class="btn soft" data-act="presetSheet">セットで追加</button></div>
-      <button class="btn soft rc-entry" data-act="receipt">📷 レシートを撮って追加</button>`:''}
+    ${S.stock.length?`<div class="rc-entry">${rcCam('primary','📷 レシートを撮って追加')}${rcGal()}</div>
+      <div class="btn-row" style="margin-top:4px"><button class="btn soft" data-act="openAdd">＋ 選んで追加</button><button class="btn soft" data-act="presetSheet">セットで追加</button></div>`:''}
     ${many?`<div class="search-row" style="margin-top:14px"><div class="search"><span aria-hidden="true">🔍</span><input id="stock_q" type="search" class="inp" placeholder="さがす" value="${esc(STOCK_Q)}" autocomplete="off"></div>
       <select class="inp sortsel" data-act-change="stockSort" aria-label="並べ替え">${[['rem','期限順'],['name','名前順'],['count','多い順'],['new','新しい順']].map(([v,l])=>`<option value="${v}" ${(S.stockSort||'rem')===v?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="chips" style="margin-top:10px">${[['all','すべて'],['protein','肉・魚など'],['veg','野菜'],['freeze','冷凍'],['fridge','冷蔵'],['pantry','常備']].filter(([k])=>k==='all'||cnt(k)>0||F===k).map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-act="sfilter" data-f="${k}">${l}</button>`).join('')}</div>`:''}
@@ -3301,7 +3295,7 @@ function renderAddSheet(){
   $('#sheet').innerHTML=`<div class="bk" data-act="backdrop" data-close="sheet"><div class="sheet">
     <div class="handle"></div>
     <div class="sheet-h"><h3>食材を追加</h3><button data-act="closeSheet">完了</button></div>
-    <button class="btn soft rc-entry" data-act="receipt" style="margin:0 0 12px">📷 レシートを撮って追加</button>
+    <div class="btn-row" style="margin:0 0 12px">${rcCam('soft','📷 レシートを撮る')}${rcCam('soft','🖼 写真から',true)}</div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:13px;color:var(--sub);font-weight:700">1回で</span>
       <div class="seg">${[1,2,4].map(n=>`<button class="${S.addQty===n?'on':''}" data-act="addQty" data-n="${n}">${n}食分</button>`).join('')}</div></div>
     <div class="search" style="margin:8px 0 4px"><span aria-hidden="true">🔍</span><input id="add_q" type="search" class="inp" placeholder="さがす（例：ぶた、ねぎ）" autocomplete="off"></div>
@@ -3409,20 +3403,20 @@ function renderModeB(){
   html+=p.days.map((d,di)=>{
     const m=d.dishes[0], isT=d.date===tdy, past=d.date<tdy;
     if(!d.dishes.length) return `<div class="day ${isT?'today':''} ${past?'past':''}"><div class="day-h"><span class="dot gb-wa"></span>${fmtDate(d.date)}${isT?'<span class="tbadge">今日</span>':''}<span style="flex:1"></span><span style="font-size:11.5px;font-weight:700;color:var(--sub)">お休み</span></div><div class="day-b"><p class="muted" style="margin:0">お休み</p></div></div>`;
-    const todo=d.dishes.some(x=>!x.done);
-    return `<div class="day ${isT?'today':''} ${past?'past':''}"><div class="day-h"><span class="dot gb-${m?GCLS[m.genre]:'wa'}"></span>${fmtDate(d.date)}${isT?'<span class="tbadge">今日</span>':''}<span style="flex:1"></span><span class="day-n">${todo?`${d.dishes.length}品`:'✓ 作った'}</span></div>
+    const todo=d.dishes.some(x=>!x.done), ed=WK_EDIT===di&&!past&&todo;
+    return `<div class="day ${isT?'today':''} ${past?'past':''}"><div class="day-h"><span class="dot gb-${m?GCLS[m.genre]:'wa'}"></span>${fmtDate(d.date)}${isT?'<span class="tbadge">今日</span>':''}<span style="flex:1"></span><span class="day-n">${todo?`${d.dishes.length}品`:'✓ 作った'}</span>${past||!todo?'':`<button class="day-edit ${ed?'on':''}" data-act="wkEdit" data-d="${di}" aria-expanded="${ed}">${ed?'完了':'✎ 変更'}</button>`}</div>
       ${isT&&todo?`<div class="d-act" style="padding:10px 14px 0"><button class="swap" data-act="cookDay" data-id="${p.id}" data-di="${di}">✓ 作った</button><button class="swap" data-act="shiftDay" data-id="${p.id}" data-di="${di}">明日にずらす</button></div>`:''}
       <div class="day-b">${d.dishes.map((x,j)=>{
         const ref=`W:${di}:${j}`, fav=dishFav(x), wantTag=x.want?'<span class="tagx" style="background:var(--orange-l)">🍽 食べたい</span>':'';
         if(j===0) return `<div class="day-main"><div class="d-top">${gBadge(x.genre)}<span class="typ">${x.type}</span>${dishLabel(x)}${wantTag}${dishOK(x)?'':dishOffTag(x)}${x.done?'<span class="ok-mark">✓ 作った</span>':''}<span class="sp"></span><button class="star ${fav?'on':''}" data-act="fav" data-ref="${ref}">${fav?'★':'☆'}</button></div>
           <button class="d-name" data-act="open" data-ref="${ref}">${esc(dishName(x))}</button>
-          ${x.done||past?'':`<div class="d-act"><button class="swap" data-act="swap" data-d="${di}" data-j="${j}">↻ 変える</button>${BASES.some(z=>z.gochiso)?(isGochisoDish(x)?`<button class="swap" data-act="swapMode" data-d="${di}" data-m="quick">時短に</button>`:`<button class="swap" data-act="swapMode" data-d="${di}" data-m="gochiso">🍷 ごちそうに</button>`):''}</div>`}</div>`;
+          ${x.done||!ed?'':`<div class="d-act"><button class="swap" data-act="swap" data-d="${di}" data-j="${j}">↻ 変える</button>${BASES.some(z=>z.gochiso)?(isGochisoDish(x)?`<button class="swap" data-act="swapMode" data-d="${di}" data-m="quick">時短に</button>`:`<button class="swap" data-act="swapMode" data-d="${di}" data-m="gochiso">🍷 ごちそうに</button>`):''}</div>`}</div>`;
         return `<div class="sub-dish"><button class="sdn" data-act="open" data-ref="${ref}"><div class="d-top">${gBadge(x.genre)}<span class="typ">${x.type}</span>${dishLabel(x)}${wantTag}${dishOK(x)?'':dishOffTag(x)}${fav?'<span style="color:#E8A317">★</span>':''}</div><b>${esc(dishName(x))}</b>${x.done?'<span class="ok-mark">✓ 作った</span>':''}</button>
-          ${x.done||past?'':`<button class="swap" data-act="swap" data-d="${di}" data-j="${j}">↻ 変える</button><button class="swap" data-act="rmDish" data-d="${di}" data-j="${j}">外す</button>`}</div>`;
-      }).join('')}${past||!todo?'':ADD_OPEN===di?`<div class="day-add"><span>追加：</span><button class="swap" data-act="addDish" data-d="${di}" data-t="副菜">🥗 副菜</button>${d.dishes.some(x=>x.type==='汁物')?'':`<button class="swap" data-act="addDish" data-d="${di}" data-t="汁物">🍲 汁物</button>`}<button class="addbtn" style="color:var(--muted)" data-act="addOpen" data-d="-1">やめる</button></div>`
+          ${x.done||!ed?'':`<button class="swap" data-act="swap" data-d="${di}" data-j="${j}">↻ 変える</button><button class="swap" data-act="rmDish" data-d="${di}" data-j="${j}">外す</button>`}</div>`;
+      }).join('')}${!ed?'':ADD_OPEN===di?`<div class="day-add"><span>追加：</span><button class="swap" data-act="addDish" data-d="${di}" data-t="副菜">🥗 副菜</button>${d.dishes.some(x=>x.type==='汁物')?'':`<button class="swap" data-act="addDish" data-d="${di}" data-t="汁物">🍲 汁物</button>`}<button class="addbtn" style="color:var(--muted)" data-act="addOpen" data-d="-1">やめる</button></div>`
         :d.dishes.length<5?`<div class="day-add"><button class="addbtn" data-act="addOpen" data-d="${di}">＋ 1品追加</button></div>`:''}</div></div>`;
   }).join('');
-  html+=`<div class="confirm-bar">${p.confirmed?`<button class="btn green" data-act="weekSub" data-v="shop">🛒 買い物リストを見る</button>`:`<button class="btn primary" data-act="confirm">この献立に決める</button>`}</div>`;
+  html+=`<div class="confirm-bar">${p.confirmed?`<button class="btn green" data-act="weekSub" data-v="shop">🛒 買い物リストを見る</button>`:`<button class="btn primary" data-act="confirm" data-go="shop">この献立に決めて買い物リストへ</button>`}</div>`;
   return html;
 }
 
@@ -3503,7 +3497,9 @@ function dictByBase(bid){
 /* ---------- タブ4：買い物＆下処理 ---------- */
 function renderShop(){
   const plan=activePlan();
-  if(!plan) return `<div class="welcome-card"><div class="wc-art">🛒</div><b>献立を決めると<br>買い物リストができます</b>
+  if(!plan) return S.draft&&!S.draft.confirmed?`<div class="welcome-card"><div class="wc-art">🛒</div><b>作った献立は、まだ決めていません</b><p>決めると、買い物リストと<br>下ごしらえの手順ができます</p>
+    <div class="btn-col"><button class="btn primary" data-act="confirm" data-go="shop">この献立に決める</button><button class="btn soft" data-act="goWeek">献立を見る</button></div></div>`
+    :`<div class="welcome-card"><div class="wc-art">🛒</div><b>献立を決めると<br>買い物リストができます</b>
     <div class="btn-col"><button class="btn primary" data-act="goWeek">献立を作る</button></div></div>`;
   plan.shopChecks=plan.shopChecks||{}; plan.prepChecks=plan.prepChecks||{}; plan.seasonChecks=plan.seasonChecks||{};
   const sh=computeShopping(plan);
@@ -3626,7 +3622,7 @@ const WELCOME_TOUR = [
         <p class="iz-lead">週末に下ごしらえした食材から、<br>毎日ちがう料理を決めてくれます。</p>
         <div class="iz-flow"><span>① 食材を入れる</span><i>›</i><span>② 作る</span><i>›</i><span>③ 作ったを押す</span></div>
         <p class="iz-foot">無料・登録なし</p>`; } },
-  { sel:'#nav [data-v=stock]', title:'ストック', text:'下ごしらえした食材をここに入れます。' },
+  { sel:'#nav [data-v=stock]', title:'ストック', text:'買ってきたら、レシートを撮るだけで食材が入ります。' },
   { sel:'#nav [data-v=today]', title:'きょう', text:'今あるもので作れる料理が出ます。' },
   { sel:'#nav [data-v=week]', title:'こんだて', text:'1週間分と買い物リストをまとめて作れます。' },
   { sel:'#hdr .help', title:'設定', text:'バックアップ（Googleドライブ）や家族との共有はここから。', last:true },
@@ -3636,7 +3632,8 @@ const TIPS = {
     { sel:'#main .drow-m', title:'タップで作り方', text:'作ったら「作った」を押すと、ストックが減ります。' },
     { sel:'#main .drow .ibtn', title:'気分じゃなければ', text:'「かえる」で、ほかの料理に入れかえます。' } ] },
   week:{ cond:()=>S.tab==='plan'&&S.mode==='B'&&S.draft&&document.querySelector('#main [data-act=confirm]'), steps:[
-    { sel:'#main [data-act=confirm]', title:'決まったら', text:'買い物リストと下ごしらえの手順ができます。' } ] },
+    { sel:'#main .day-edit', title:'料理を変えたいとき', text:'「✎ 変更」で、入れかえ・追加ができます。' },
+    { sel:'#main [data-act=confirm]', title:'決まったら', text:'押すと、そのまま買い物リストへ進みます。' } ] },
   shop:{ cond:()=>S.tab==='shop'&&document.querySelector('#main [data-act=prepDone]'), steps:[
     { sel:'#main [data-act=prepDone]', title:'下ごしらえが終わったら', text:'ここを押すと、まとめてストックに入ります。' } ] },
 };
@@ -4157,7 +4154,7 @@ function rcParse(text){
     const m=rcMatch(body);
     if(!m||!m.id||NG.some(w=>c.includes(w))){
       // 「2コ×単98」など、前の行の数量だけの行
-      // 「2コ×単98」「1/4」「250g」など、前の行の量だけの行（Googleレンズは量を別の行にすることがある）
+      // 「2コ×単98」「1/4」「250g」など、前の行の量だけの行（量を別の行に書くレシートもある）
       const q=rcQty(rcStripPrice(sp).trim().replace(/\s+/g,'_'));
       if(prev&&(q.cnt||q.frac||q.grams)&&!/[ア-ヴ一-龠]{2}/.test(body.replace(/単|個|点|本|袋|束|株|玉|枚|切|丁|缶|尾|カツト|分ノ/g,''))){
         let ch=false; ['cnt','frac','grams'].forEach(k=>{ if(q[k]&&!prev.q[k]){ prev.q[k]=q[k]; if(k==='cnt') prev.q.cntU=q.cntU; ch=true; } });
@@ -4395,81 +4392,71 @@ function rcLoadLib(){
     s.onload=()=>window.Tesseract?res():rej(new Error('lib')); s.onerror=()=>{ OCR_LIB=null; s.remove(); rej(new Error('lib')); }; document.head.appendChild(s); });
   return OCR_LIB;
 }
-let RCPT=null;   // {stage:'pick'|'busy'|'result', items, rest, pct, msg, thumb, job, worker}
-function rcStop(){ if(RCPT&&RCPT.worker){ try{ RCPT.worker.terminate(); }catch(e){} RCPT.worker=null; } if(RCPT&&RCPT.stage==='busy') RCPT=null; }
+let RCPT=null;   // {stage:'busy'|'result', items, rest, pct, msg, thumb, job, err}
+// 入口（押すとすぐカメラ。押した瞬間に読み取りの準備を始める）
+function rcCam(cls,label,gallery){ return `<label class="btn ${cls} rc-file">${label}<input type="file" accept="image/*" ${gallery?'':'capture="environment"'} data-act-change="rcFile"></label>`; }
+function rcGal(){ return `<label class="rc-gal rc-file">撮っておいた写真から読む<input type="file" accept="image/*" data-act-change="rcFile"></label>`; }
+// 読み取りエンジンは1つを使い回す（2枚目からはすぐ読める）。しばらく使わなければ片付ける
+let OCR_W=null, OCR_READY=false, RC_LOG=null, RC_IDLE=0;
+function rcUsed(){ try{ return !!localStorage.getItem('kakezan-ocr-used'); }catch(e){ return false; } }
+function rcIdle(){ clearTimeout(RC_IDLE); RC_IDLE=setTimeout(()=>{ if(!(RCPT&&RCPT.stage==='busy')) rcKill(); },300000); }
+function rcKill(){ const p=OCR_W; OCR_W=null; OCR_READY=false; if(p) p.then(w=>{ try{ w.terminate(); }catch(e){} },()=>{}); }
+function rcWarm(){
+  rcIdle();
+  if(OCR_W) return OCR_W;
+  const p=rcLoadLib().then(()=>Tesseract.createWorker('jpn',1,{workerPath:OCR_SRC.worker,corePath:OCR_SRC.core,langPath:OCR_SRC.lang,logger:m=>{ RC_LOG&&RC_LOG(m); }}))
+    .then(async w=>{ await w.setParameters({tessedit_pageseg_mode:'4',preserve_interword_spaces:'1',user_defined_dpi:'300'}); if(OCR_W===p) OCR_READY=true; return w; });   // 途中で片付けた分は rcKill が止める
+  p.catch(()=>{ if(OCR_W===p){ OCR_W=null; OCR_READY=false; } });
+  OCR_W=p; return p;
+}
+function rcStop(){ if(RCPT&&RCPT.stage==='busy'){ RC_LOG=null; rcKill(); RCPT=null; } }
 async function rcRun(file){
-  const keep=RCPT&&RCPT.items?RCPT.items:[], keepRest=RCPT&&RCPT.rest?RCPT.rest:[];
+  const keep=RCPT&&RCPT.items?RCPT.items:[], keepRest=RCPT&&RCPT.rest?RCPT.rest:[], shots=RCPT&&RCPT.shots||0;
   const job=Date.now()+Math.random();
-  RCPT={stage:'busy',items:keep,rest:keepRest,pct:0,msg:'画像を準備中…',thumb:'',job};
-  renderReceiptSheet();
+  const wasOpen=!!$('#sheet').innerHTML;
+  RCPT={stage:'busy',items:keep,rest:keepRest,pct:2,msg:'写真を整えています…',thumb:'',job,shots,first:!rcUsed()};
+  renderReceiptSheet(); if(!wasOpen) pushOv();
+  const wp=rcWarm(); wp.catch(()=>{});
   const alive=()=>RCPT&&RCPT.job===job&&$('#sheet .rc-sheet');
-  const back=(msg)=>{ if(!alive()) return; RCPT.worker=null; RCPT.stage=keep.length||keepRest.length?'result':'pick'; RCPT.err=msg; renderReceiptSheet(); };
+  const back=(msg)=>{ RC_LOG=null; if(!alive()) return; Object.assign(RCPT,{stage:'result',job:null,err:msg}); renderReceiptSheet(); };
+  const net=()=>navigator.onLine?'読み取りの準備ができませんでした。少し待ってからもう一度お試しください':'はじめて使うときはインターネットにつないでください';
+  RC_LOG=m=>{ if(!alive()) return; const p=+m.progress||0;
+    if(m.status==='recognizing text'){ RCPT.pct=RCPT.pass>=2?Math.max(RCPT.pct,75+Math.round(p*25)):Math.max(RCPT.pct,35+Math.round(p*(RCPT.pass===1?40:65))); RCPT.msg=RCPT.pass>=2?'見えにくい所を読み直し中…':'読み取り中…'; }
+    else if(!OCR_READY){ RCPT.pct=Math.max(RCPT.pct,Math.min(34,5+Math.round(p*29))); }
+    rcProgress(); };
   let im;
   try{ im=await rcImage(file); }catch(e){ return back('写真を開けませんでした。別の写真で試してください'); }
   if(!alive()) return;
-  RCPT.thumb=im.thumb; RCPT.msg=window.Tesseract?'読み取り中…':'読み取りの準備中…（初回は少し時間がかかります）'; RCPT.pct=3; renderReceiptSheet();
-  try{ await rcLoadLib(); }catch(e){ return back(navigator.onLine?'読み取りの準備ができませんでした。少し待ってからもう一度お試しください':'はじめて使うときはインターネットにつないでください'); }
+  RCPT.thumb=im.thumb; RCPT.pct=Math.max(RCPT.pct,OCR_READY?30:5); RCPT.msg=OCR_READY?'読み取り中…':'読み取りの準備中…'; renderReceiptSheet();
+  let w; try{ w=await wp; }catch(e){ return back(net()); }
   if(!alive()) return;
   let text='', extra=[];
   try{
-    const w=await Tesseract.createWorker('jpn',1,{workerPath:OCR_SRC.worker,corePath:OCR_SRC.core,langPath:OCR_SRC.lang,
-      logger:m=>{ if(!alive()) return; const p=+m.progress||0;
-        if(m.status==='recognizing text'){ RCPT.pct=RCPT.pass===2?Math.max(RCPT.pct,75+Math.round(p*25)):35+Math.round(p*(RCPT.pass===1?40:65)); RCPT.msg=RCPT.pass===2?'見えにくい所を読み直し中…':'読み取り中…'; }
-        else { RCPT.pct=Math.max(RCPT.pct,Math.min(34,5+Math.round(p*29))); }
-        rcProgress(); }});
-    if(!alive()){ w.terminate(); return; }
-    RCPT.worker=w;
-    await w.setParameters({tessedit_pageseg_mode:'4',preserve_interword_spaces:'1',user_defined_dpi:'300'});
     const r=await rcOCR(im,w,n=>{ if(alive()){ RCPT.pass=n; if(n>=2){ RCPT.pct=Math.max(RCPT.pct,n===2?75:88); RCPT.msg='見えにくい所を読み直し中…'; rcProgress(); } } });
     text=r.text; extra=r.extra||[];
-    w.terminate();
-  }catch(e){ if(RCPT&&RCPT.worker){ try{ RCPT.worker.terminate(); }catch(_){} } return back(navigator.onLine?'うまく読み取れませんでした。もう一度撮ってください':'はじめて使うときはインターネットにつないでください'); }
+  }catch(e){ if(!alive()) return; rcKill(); return back(navigator.onLine?'うまく読み取れませんでした。もう一度撮ってください':'はじめて使うときはインターネットにつないでください'); }
+  RC_LOG=null; rcIdle();
+  try{ localStorage.setItem('kakezan-ocr-used','1'); }catch(e){}
   if(!alive()) return;
   const r=rcParse(text);
-  RCPT={stage:'result',items:rcMerge(keep.concat(r.items,extra)),rest:keepRest.concat(r.rest).slice(0,20),job:null,shots:((RCPT&&RCPT.shots)||0)+1,text};
+  RCPT={stage:'result',items:rcMerge(keep.concat(r.items,extra)),rest:keepRest.concat(r.rest).slice(0,20),job:null,shots:shots+1,text,
+    err:r.items.length||extra.length||keep.length?null:(r.rest.length?'食材の名前が読み取れませんでした。下の行から選ぶか、もう一度撮ってください':'文字が読み取れませんでした。明るい所で、食材の行が大きく写るように撮ってください')};
   renderReceiptSheet();
   const sh=$('#sheet .sheet'); if(sh) sh.scrollTop=0;
 }
 function rcProgress(){ const b=$('#sheet .rc-prog i'), t=$('#sheet .rc-msg'); if(b) b.style.width=RCPT.pct+'%'; if(t) t.textContent=RCPT.msg; }
-// Googleレンズ／iPhoneの文字認識でコピーした文字を使う（いちばん正確）
-function rcLensHTML(){
-  const ios=isIOS(), and=isAndroid();
-  const iSteps='<li>カメラを開いてレシートに向ける</li><li>右下の［テキスト認識表示］ボタンを押す</li><li>「すべてをコピー」を押す</li>';
-  const aSteps='<li>Googleレンズ（Googleアプリやカメラのレンズのマーク）でレシートを撮る</li><li>「テキスト」→「すべて選択」→「コピー」</li>';
-  return `<div class="rc-way"><div class="rc-way-h"><span class="rc-no">2</span><b>${ios?'iPhoneの文字認識':'Googleレンズ'}でコピー</b><small>いちばん正確</small></div>
-    <ol class="rc-steps">${ios?iSteps:and?aSteps:`<li><b>iPhone</b>：カメラの［テキスト認識表示］→「すべてをコピー」</li><li><b>Android</b>：Googleレンズ →「テキスト」→「すべて選択」→「コピー」</li>`}<li>このアプリに戻って、下のボタンを押す</li></ol>
-    <button class="btn soft" data-act="rcPaste">📋 コピーした文字を読み込む</button></div>`;
-}
-// 文字（コピー・共有されたもの）から結果を作る
-function rcFromText(text,via){
-  const keep=RCPT&&RCPT.items?RCPT.items:[], keepRest=RCPT&&RCPT.rest?RCPT.rest:[];
-  const r=rcParse(text);
-  RCPT={stage:'result',items:rcMerge(keep.concat(r.items)),rest:keepRest.concat(r.rest).slice(0,20),job:null,via:via||'text',text,
-    err:r.items.length||r.rest.length?null:'食材が見つかりませんでした。レシートの文字をコピーしたか確かめてください'};
-  renderReceiptSheet(); const sh=$('#sheet .sheet'); if(sh) sh.scrollTop=0;
-}
-async function rcPaste(){
-  let t='';
-  try{ if(navigator.clipboard&&navigator.clipboard.readText) t=await navigator.clipboard.readText(); }catch(e){}
-  if(t&&t.trim()){ rcFromText(t,'text'); return; }
-  RCPT=Object.assign(RCPT||{items:[],rest:[]},{stage:'paste',prev:RCPT&&RCPT.stage==='result'?'result':'pick',err:null});
-  renderReceiptSheet(); setTimeout(()=>{ const ta=$('#rc_text'); ta&&ta.focus(); },250);
-}
-function rcPicker(primary){
-  return `<div class="btn-col">
-    <label class="btn ${primary?'primary':'soft'} rc-file">📷 レシートを撮る<input type="file" accept="image/*" capture="environment" data-act-change="rcFile"></label>
-    <label class="btn soft rc-file">🖼 撮った写真から選ぶ<input type="file" accept="image/*" data-act-change="rcFile"></label></div>`;
-}
 function renderReceiptSheet(){
-  const R=RCPT||{stage:'pick'};
+  const R=RCPT; if(!R) return;
   const err=R.err?`<div class="rc-err" role="alert">⚠ ${esc(R.err)}</div>`:'';
-  let inner;
+  let inner, title='レシートで追加';
   if(R.stage==='busy'){
     inner=`<div class="rc-busy">${R.thumb?`<img class="rc-thumb" src="${R.thumb}" alt="">`:''}
       <div class="rc-msg" aria-live="polite">${esc(R.msg)}</div><div class="prog rc-prog"><i style="width:${R.pct}%"></i></div>
+      ${R.first?`<p class="rc-first">🔒 読み取りはこの端末の中だけで行い、写真は外に送りません。<br>初回だけ読み取り用のデータ（約6MB）を読み込みます。</p>`:''}
       <button class="btn soft" data-act="rcCancel">やめる</button></div>`;
-  } else if(R.stage==='result'){
+  } else {
     const on=R.items.filter(x=>x.on), tot=on.reduce((a,x)=>a+x.n,0);
+    if(R.items.length) title=`${R.items.length}品 見つかりました`;
     const opt=(sel)=>['protein','veg'].map(cat=>`<optgroup label="${cat==='protein'?'肉・魚・卵・豆腐':'野菜・きのこ'}">${PARTS.filter(p=>p.category===cat).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.short)}</option>`).join('')}</optgroup>`).join('');
     const row=(it,i)=>{ const p=PART[it.id], alts=rcAlts(it.id), st=STORAGE[it.st];
       return `<div class="rc-row ${it.on?'':'off'}">
@@ -4482,33 +4469,18 @@ function renderReceiptSheet(){
         ${alts.length>1?`<div class="rc-alts" role="group" aria-label="下ごしらえを選ぶ"><span>下ごしらえ</span>${alts.map(id=>`<button class="chip ${id===it.id?'on':''}" data-act="rcAlt" data-i="${i}" data-id="${id}" aria-pressed="${id===it.id}">${esc(PART[id].short)}</button>`).join('')}</div>`:''}
       </div>`; };
     inner=`${err}
-      ${R.items.length?`<p class="rc-lead">見つかった食材です。数は<b>食分</b>（1回の料理で使う量）。違うところは直してください。</p>
-        <div class="list">${R.items.map(row).join('')}</div>`
-      :`<div class="card empty"><p><b>食材が見つかりませんでした</b><br>明るい所で、食材の行が大きく写るように撮ってください</p></div>`}
+      ${R.items.length?`<p class="rc-lead">数は<b>食分</b>（1回の料理で使う量）。このままでよければ、下のボタンを押すだけです。</p>
+        <div class="list">${R.items.map(row).join('')}</div>`:''}
       ${R.rest.length?`<details class="rc-more" ${R.items.length?'':'open'}><summary>読み取れなかった行（${R.rest.length}）</summary>
         <p class="hint">食材なら選ぶと上に入ります</p>
         ${R.rest.map((x,i)=>`<div class="rc-line"><span>${esc(x.text)}</span><select class="inp rc-sel" data-act-change="rcAssign" data-i="${i}" aria-label="${esc(x.text)}の食材"><option value="">食材ではない</option>${opt('')}</select></div>`).join('')}
       </details>`:''}
       <div class="btn-col">
-        <label class="btn soft rc-file">📷 続けてもう1枚撮る<input type="file" accept="image/*" capture="environment" data-act-change="rcFile"></label>
-        <button class="btn soft" data-act="rcPaste">📋 コピーした文字を読み込む</button>
-        ${R.items.length?'':`<button class="btn soft" data-act="rcManual">手で選んで追加</button>`}
+        ${R.items.length?rcCam('soft','📷 続けてもう1枚'):`${rcCam('primary','📷 もう一度撮る')}${rcCam('soft','🖼 撮っておいた写真から',true)}<button class="btn soft" data-act="rcManual">＋ 選んで追加</button>`}
       </div>
-      ${R.via!=='text'&&(!R.items.length||R.rest.length>=2)?`<p class="rc-note">💡 うまく読めないときは、Googleレンズ（iPhoneはカメラの「テキスト認識表示」）で文字をコピーして「コピーした文字を読み込む」を押すと、より正確に読めます。</p>`:''}
       ${R.items.length?`<div class="rc-foot"><button class="btn primary" data-act="rcAdd" ${on.length?'':'disabled'}>ストックに入れる（${on.length}品・${tot}食分）</button></div>`:''}`;
-  } else if(R.stage!=='paste'){
-    inner=`${err}<p class="rc-lead">レシートの食材と量（キャベツ 1/4 など）を読み取って、ストックに入れます。やり方は2つです。</p>
-      <div class="rc-way"><div class="rc-way-h"><span class="rc-no">1</span><b>このアプリで撮る</b><small>かんたん</small></div>
-        ${rcPicker(true)}
-        <ul class="rc-tips"><li>明るい所で、レシートを平らにして</li><li>食材の行が大きく写るように（少しの傾きはOK）</li></ul>
-        <p class="rc-note">🔒 読み取りはこの端末の中で行い、写真は外に送りません。初回だけ読み取り用のデータ（約6MB）を読み込みます。</p></div>
-      ${rcLensHTML()}`;
-  } else {
-    inner=`${err}<p class="rc-lead">コピーした文字をここに貼り付けて（長押し →「ペースト」）、「読み取る」を押してください。</p>
-      <textarea id="rc_text" class="inp rc-ta" rows="8" placeholder="例）キャベツ 1/4  ¥98" aria-label="レシートの文字">${esc(R.paste||'')}</textarea>
-      <div class="btn-col"><button class="btn primary" data-act="rcPasteGo">読み取る</button><button class="btn soft" data-act="rcBack">戻る</button></div>`;
   }
-  sheetShell('レシートで追加',`<div class="rc-sheet">${inner}</div>`);
+  sheetShell(title,`<div class="rc-sheet">${inner}</div>`);
 }
 function rcKeep(fn){ const sh=$('#sheet .sheet'), sc=sh?sh.scrollTop:0, op=$('#sheet .rc-more'); const o=op&&op.open; fn(); const s2=$('#sheet .sheet'); if(s2) s2.scrollTop=sc; const o2=$('#sheet .rc-more'); if(o2&&op) o2.open=o; }
 function rcAdd(){
@@ -4627,7 +4599,7 @@ function closeModalUI(){ closeModal(); popOv(); }
 /* =====================================================================
    14. PWA（ホーム画面に追加・オフライン・自動アップデート・引き継ぎ）
    ===================================================================== */
-const APP_VERSION = '2026.12.03.3';
+const APP_VERSION = '2026.12.03.4';
 const SW_FILE = 'stock-arrange-meal-sw.js', SW_SCOPE = './stock-arrange-meal';
 const PWA = { deferred:null };
 const isHttp = ()=>/^https?:$/.test(location.protocol);
@@ -5083,7 +5055,7 @@ function recipeRow(r,opts={}){
     <b>${esc(r.name)}</b><small class="bk-sub"><span class="gdot g-${GCLS[r.genre]}"></span>${GSHORT[r.genre]}・${r.type}・${esc(r.time)}${ok?'':`・${genreOn(r.genre)?esc(r.eq.split('|').map(eqName)[0].replace(/（.*?）/,''))+'が必要':'設定でOFF'}`}${can&&opts.pill!==false?'　<i class="canp">ストックで作れる</i>':''}</small><small class="bk-sub">${esc(sub)}</small></button>
     ${opts.unfav?`<button class="x" data-act="rFav" data-id="${r.id}" aria-label="お気に入りから外す">×</button>`:`<button class="star ${fav?'on':''}" data-act="rFav" data-id="${r.id}" aria-label="お気に入り">${fav?'★':'☆'}</button>`}</div>`;
 }
-let BOOK_Q='', WK_OPT=false, ADD_OPEN=-1;
+let BOOK_Q='', WK_OPT=false, ADD_OPEN=-1, WK_EDIT=-1;   // WK_EDIT：こんだてで「変更」を開いている日
 function renderBook(){
   const gsel=S.bookGenre||'all', tsel=S.bookType||'all';
   const vis=RECIPES.filter(r=>genreOn(r.genre)), hiddenN=RECIPES.length-vis.length;
@@ -5465,15 +5437,11 @@ const ACTIONS={
   // stock
   openAdd:()=>{ renderAddSheet(); pushOv(); },
   presetSheet:()=>{ renderPresetSheet(); pushOv(); },
-  receipt:()=>{ const had=!!$('#sheet').innerHTML; RCPT=null; renderReceiptSheet(); if(!had) pushOv(); },
-  rcCancel:()=>{ const k=RCPT; rcStop(); RCPT=k&&(k.items.length||k.rest.length)?Object.assign(k,{stage:'result',job:null,worker:null,err:null}):null; renderReceiptSheet(); },
+  rcCancel:()=>{ const k=RCPT; rcStop(); if(k&&(k.items.length||k.rest.length)){ RCPT=Object.assign(k,{stage:'result',job:null,err:null}); renderReceiptSheet(); } else closeSheetUI(); },
   rcToggle:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(it){ it.on=!it.on; rcKeep(renderReceiptSheet); } },
   rcStep:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(it){ it.n=Math.max(1,Math.min(60,it.n+(+ds.d))); it.on=true; rcKeep(renderReceiptSheet); } },
   rcSt:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(it){ it.st=STORAGE_ORDER[(STORAGE_ORDER.indexOf(it.st)+1)%3]; rcKeep(renderReceiptSheet); } },
   rcAdd:()=>rcAdd(),
-  rcPaste:()=>rcPaste(),
-  rcPasteGo:()=>{ const ta=$('#rc_text'), t=ta?ta.value:''; if(!t.trim()){ toast('文字を貼り付けてください'); ta&&ta.focus(); return; } rcFromText(t,'text'); },
-  rcBack:()=>{ if(RCPT){ RCPT.stage=RCPT.prev==='result'&&(RCPT.items.length||RCPT.rest.length)?'result':'pick'; RCPT.err=null; } renderReceiptSheet(); },
   rcAlt:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(!it||!PART[ds.id]||it.id===ds.id) return; it.id=ds.id; if(it.q&&!it.label.includes('＋')) Object.assign(it,rcAmount(it.id,it.q)); it.st=PART[it.id].storageType; RCPT.items=rcMerge(RCPT.items); rcKeep(renderReceiptSheet); },
   rcManual:()=>{ RCPT=null; renderAddSheet(); },
   addPreset:ds=>{ $('#sheet').innerHTML=''; popOv(); addPreset(ds.id); },
@@ -5513,7 +5481,7 @@ const ACTIONS={
     if(MODAL&&MODAL.ref===ds.ref) MODAL.dish=d;
     render(); if(MODAL) renderModal(); autoDrive(); toast(`🍽 いただきます！ ${msg}`, ()=>{ if(pref) forPlanDish(pref,x=>delete x.done); restore(snap); });
   },
-  genWeek:()=>{ ADD_OPEN=-1; S.draft=generateWeek(false); render(); toast('📅 1週間の献立を作成しました'); },
+  genWeek:()=>{ ADD_OPEN=-1; WK_EDIT=-1; S.draft=generateWeek(false); render(); toast('📅 1週間の献立を作成しました'); },
   planStart:ds=>{ S.planStart=ds.v; render(); toast({mon:'次の月曜から1週間で作ります',today:'今日から1週間で作ります',tmr:'明日から1週間で作ります'}[ds.v]); },
   weekendModeSel:ds=>ACTIONS.weekendMode(ds),
   wkOpt:()=>{ WK_OPT=!WK_OPT; render(); },
@@ -5529,7 +5497,7 @@ const ACTIONS={
     const k=replanPlan(pl); if(!k){ toast('組み直せる日がありません（献立の期間が終わっています）'); return; } render();
     const lackN=planShortage(pl).length;
     toast(`🔄 ${k}日分を組み直しました（最近食べた料理とかぶらないように）${lackN&&shortageMatters(pl)?'。ストックで足りない分は買い物タブに出ています':''}`, ()=>{ const o=JSON.parse(before); pl.days=o.days; pl.core=o.core; syncPlan(pl); render(); }); },
-  genNext:()=>{ ADD_OPEN=-1; if(!S.history.length) toast('確定済みの履歴がないため、新規で作成しました'); else toast('🔄 先週と違う組み合わせで作成しました'); S.draft=generateWeek(true); render(); },
+  genNext:()=>{ ADD_OPEN=-1; WK_EDIT=-1; if(!S.history.length) toast('確定済みの履歴がないため、新規で作成しました'); else toast('🔄 先週と違う組み合わせで作成しました'); S.draft=generateWeek(true); render(); },
   fixEquip:()=>{ const p=S.draft; let ok=0, ng=0;
     p.days.forEach((d,di)=>d.dishes.forEach((x,j)=>{ if(!dishOK(x)){ if(swapDish(di,j)) ok++; else ng++; } }));
     render(); toast(ng?`${ok}品を差し替えました（${ng}品は代わりが見つかりませんでした）`:`↻ ${ok}品を今の設定に合う料理に差し替えました`); },
@@ -5537,6 +5505,7 @@ const ACTIONS={
   swapMode:ds=>{ if(swapDish(+ds.d,0,ds.m)){ render(); toast(ds.m==='gochiso'?'🍷 ごちそうに変更しました':'⚡ 時短の料理に変更しました'); } else toast(ds.m==='gochiso'?'手持ちの食材・設定で作れるごちそうがありません':'他に条件を満たす料理がありません'); },
   swap:ds=>{ if(swapDish(+ds.d,+ds.j)){ render(); toast('↻ 別のアレンジに差し替えました'); } else toast('他に条件を満たす組み合わせがありません'); },
   addOpen:ds=>{ ADD_OPEN=+ds.d; render(); },
+  wkEdit:ds=>{ const d=+ds.d; WK_EDIT=WK_EDIT===d?-1:d; ADD_OPEN=-1; render(); },
   shareApp:async()=>{ const r=await shareApp(); if(r==='copied') toast('📋 アプリのリンクをコピーしました。LINEなどに貼り付けて送ってください'); },
   wantSheet:()=>{ const had=!!$('#sheet').innerHTML; WANT_Q=''; WANT_CACHE={}; renderWantSheet(); if(!had) pushOv(); setTimeout(()=>{ const i=$('#want_q'); if(i&&!('ontouchstart' in window)) i.focus(); },50); },
   wantDay:ds=>{ WANT_DAY=+ds.v; renderWantSheet(); },
@@ -5551,15 +5520,18 @@ const ACTIONS={
   dishSet:ds=>{ S.dishSet=ds.v; const p=S.draft; let added=0, before=null;
     if(p&&p.days[p.days.length-1].date>=todayStr()){ before=JSON.stringify(p.days); added=fillDishSet(p); if(added) p.confirmed=false; }
     render(); toast(added?`品数を「${DISH_SETS[ds.v].label}」にしました。今の献立にも${added}品追加しました`:`品数を「${DISH_SETS[ds.v].label}」にしました（次の献立作成から）`, added?()=>{ p.days=JSON.parse(before); render(); }:null); },
-  confirm:()=>{
+  confirm:ds=>{
     const p=S.draft; if(!p) return;
+    WK_EDIT=-1; ADD_OPEN=-1;
     p.people=S.people; p.confirmed=true; p.confirmedAt=Date.now();
     const old=S.history.find(h=>h.id===p.id);
     const copy=JSON.parse(JSON.stringify(p));
     copy.names=copy.days.map(d=>d.dishes.map(dishName));
     if(old){ copy.shopChecks=old.shopChecks; copy.seasonChecks=old.seasonChecks; ['prepDone','prepDoneAt','buySnapshot','prepChecks'].forEach(k=>{ if(old[k]!=null) copy[k]=old[k]; }); }   // 仕込み済みの状態は再確定しても保つ
     S.history=[copy,...S.history.filter(h=>h.id!==p.id)].slice(0,12);
-    S.activePlanId=p.id; render(); autoDrive(); toast('✅ 確定しました。買い物リストに反映！');
+    S.activePlanId=p.id;
+    if(ds&&ds.go==='shop'){ S.weekSub='shop'; S.mode='B'; S.tab='shop'; render(); window.scrollTo(0,0); autoDrive(); toast('✅ 献立を決めました。買い物リストです'); return; }
+    render(); autoDrive(); toast('✅ 確定しました。買い物リストに反映！');
   },
   goWeek:()=>{ S.tab='plan'; S.mode='B'; S.weekSub='plan'; render(); window.scrollTo(0,0); },
   // fav
@@ -5609,6 +5581,8 @@ document.addEventListener('change',e=>{ const t=e.target, a=t.dataset&&t.dataset
   else if(a==='rcAssign'){ const x=RCPT&&RCPT.rest[+t.dataset.i]; if(x&&PART[t.value]){ RCPT.rest.splice(+t.dataset.i,1);
       const it=Object.assign({id:t.value,src:x.text,q:x.q,on:true,st:PART[t.value].storageType},rcAmount(t.value,x.q)); RCPT.items=rcMerge(RCPT.items.concat([it])); rcKeep(renderReceiptSheet); } }
 });
+// レシートの入口に触れた瞬間に読み取りエンジンの準備を始める（カメラを構えている間に終わる）
+['pointerdown','click'].forEach(ev=>document.addEventListener(ev,e=>{ const l=e.target&&e.target.closest&&e.target.closest('.rc-file'); if(l&&(navigator.onLine||window.Tesseract)) rcWarm().catch(()=>{}); },{capture:true,passive:true}));
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(TOUR) endTour(); else if(MODAL) closeModalUI(); else if($('#sheet').innerHTML) closeSheetUI(); } });
 
 // ショートカット（?tab=plan など）から開いたとき
@@ -5619,11 +5593,7 @@ if(isStandalone()) askPersist();
 const INCOMING_HASH=(()=>{ const m=location.hash.match(/^#m=([0-9A-Za-z]+)/); if(!m) return null; const href=location.href; try{ history.replaceState(null,'',location.pathname); }catch(e){} try{ return Object.assign(shortToPlan(m[1]),{link:href}); }catch(e){ setTimeout(()=>toast('献立リンクを読み取れませんでした'),300); return null; } })();
 window.addEventListener('hashchange',()=>{ const m=location.hash.match(/^#m=([0-9A-Za-z]+)/); if(!m) return; const href=location.href; try{ history.replaceState(null,'',location.pathname); }catch(e){}
   try{ INCOMING=Object.assign(shortToPlan(m[1]),{link:href}); if(TOUR) endTour(true); renderIncomingSheet(); pushOv(); }catch(e){ toast('献立リンクを読み取れませんでした'); } });
-// Android：Googleレンズなどから「共有」された文字（ホーム画面版の share_target）
-const SHARED_TEXT=(()=>{ const q=new URLSearchParams(location.search); if(!q.has('rtext')&&!q.has('rtitle')) return null;
-  try{ history.replaceState(null,'',location.pathname); }catch(e){} return [q.get('rtitle'),q.get('rtext')].filter(Boolean).join('\n').slice(0,20000); })();
-if(SHARED_TEXT!==null){ S.tab='stock'; render(); rcFromText(SHARED_TEXT,'text'); pushOv(); }
-else if(INCOMING_HASH){ INCOMING=INCOMING_HASH; S.tutorialSeen||(tipsReady=false); renderIncomingSheet(); pushOv(); }
+if(INCOMING_HASH){ INCOMING=INCOMING_HASH; S.tutorialSeen||(tipsReady=false); renderIncomingSheet(); pushOv(); }
 else if(FRESH_INSTALL && isStandalone() && isIOS() && !instState().importAsked){ renderMigrateSheet(true); pushOv(); }
 else if(!S.tutorialSeen) startWelcome(); else { tipsReady=true; maybeTip(); }
 setTimeout(()=>updateFlow(false),3000);
