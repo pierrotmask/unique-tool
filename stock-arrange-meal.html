@@ -556,6 +556,51 @@ b,strong,h1,h2,h3{font-weight:700}
 .welcome-card b{display:block;font-size:17px;line-height:1.6}
 .welcome-card p{margin:6px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7}
 .welcome-card .btn-col{margin-top:18px}
+/* レシートで追加 */
+.rc-entry{margin-top:10px}
+.rc-file{position:relative;overflow:hidden;cursor:pointer}
+.rc-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.rc-lead{margin:2px 2px 12px;font-size:15px;line-height:1.7;color:var(--ink)}
+.rc-tips{margin:14px 0 6px;padding:12px 14px 12px 32px;background:var(--card);border-radius:14px;font-size:14.5px;line-height:1.9;color:var(--sub)}
+.rc-busy{display:grid;gap:12px;justify-items:center;padding:6px 0 4px}
+.rc-thumb{max-width:150px;max-height:200px;border-radius:10px;box-shadow:var(--shadow);object-fit:contain;background:#fff}
+.rc-msg{font-weight:700;font-size:16px;text-align:center}
+.rc-busy .prog{width:100%;height:12px}
+.rc-row{display:flex;align-items:flex-start;gap:8px;padding:12px 10px;border-bottom:1px solid var(--line2)}
+.rc-row:last-child{border-bottom:none}
+.rc-row.off .sinfo,.rc-row.off .rc-emo,.rc-row.off .rc-n{opacity:.45}
+.rc-ck{width:44px;height:48px;display:grid;place-items:center;flex:none;margin:-2px -4px 0 -6px}
+.rc-row.on .box,.rc-ck[aria-checked=true] .box{background:var(--green);border-color:var(--green)}
+.rc-emo{font-size:26px;line-height:1;margin-top:8px;flex:none}
+.rc-row .sinfo{flex:1;min-width:0}
+.rc-row .nm{font-weight:700;font-size:15.5px;line-height:1.4}
+.rc-src{font-size:13px;color:var(--sub);margin:2px 0 4px;overflow-wrap:anywhere}
+.rc-sel{height:46px;font-size:15px;margin:2px 0 4px;width:100%;padding:0 10px}
+.rc-n{display:grid;justify-items:center;flex:none}
+.rc-n small{font-size:12.5px;color:var(--sub);margin-top:2px}
+.rc-more{margin:14px 0 4px;background:var(--card);border-radius:14px;padding:4px 14px 10px}
+.rc-more summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:15px;cursor:pointer;color:var(--sub)}
+.rc-line{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line2)}
+.rc-line span{font-size:14px;overflow-wrap:anywhere}
+.rc-sheet .btn-col{margin-top:16px}
+.rc-way{background:var(--card);border-radius:18px;padding:14px 14px 16px;box-shadow:var(--shadow);margin-top:14px}
+.rc-way .btn-col{margin-top:10px}
+.rc-way .rc-tips{background:var(--bg);margin:12px 0 0}
+.rc-way-h{display:flex;align-items:center;gap:8px}
+.rc-way-h b{font-size:16.5px}
+.rc-way-h small{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green);background:var(--green-l);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.rc-no{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.rc-steps{margin:10px 0 12px;padding-left:24px;font-size:15px;line-height:1.75;color:var(--ink)}
+.rc-steps li{margin:2px 0}
+.rc-ta{width:100%;min-height:200px;font-size:16px;line-height:1.6;padding:12px;resize:vertical;font-family:inherit}
+.rc-row{flex-wrap:wrap}
+.rc-alts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin:0 0 2px 40px}
+.rc-alts span{font-size:13px;color:var(--sub);margin-right:2px}
+.rc-alts .chip{min-height:40px;font-size:14px}
+.rc-foot{position:sticky;bottom:calc(-18px - var(--safe-b));margin:14px -16px 0;padding:12px 16px calc(18px + var(--safe-b));background:var(--bg);box-shadow:0 -6px 14px rgba(0,0,0,.06);z-index:3}
+.rc-err{background:var(--soon-l);color:var(--warn-ink);border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:700;margin:0 0 12px;line-height:1.6}
+.rc-note{font-size:13px;color:var(--sub);line-height:1.7;margin:12px 2px 0}
+@media (max-width:374px){ .rc-row{gap:6px;padding:12px 6px} .rc-emo{display:none} .rc-row .stepper button{width:36px} .rc-alts{margin-left:34px} }
 .today-card{border:2px solid var(--green);background:var(--card);padding:16px}
 .today-card .tc-h b{font-size:17px;color:var(--green)}
 .tc-row{gap:12px;padding:8px 0}
@@ -3234,11 +3279,12 @@ function renderStock(){
   const many=S.stock.length>=6;
   const list = S.stock.length ? (grp('protein','肉・魚・卵・豆腐')+grp('veg','野菜・きのこ') || `<div class="card empty"><p>見つかりません</p></div>`)
     : `<div class="welcome-card"><div class="wc-art">🧊</div><b>まだ何もありません</b><p>週末に下ごしらえした食材を<br>入れておきましょう</p>
-       <div class="btn-col"><button class="btn primary" data-act="openAdd">＋ 食材を追加</button><button class="btn soft" data-act="presetSheet">セットでまとめて追加</button></div></div>`;
+       <div class="btn-col"><button class="btn primary" data-act="openAdd">＋ 食材を追加</button><button class="btn soft" data-act="receipt">📷 レシートを撮って追加</button><button class="btn soft" data-act="presetSheet">セットでまとめて追加</button></div></div>`;
   const remind=(!S.lastBackupAt||daysSince(S.lastBackupAt)>=30)&&S.stock.length>=5&&!driveState().lastAt;
   return `<div class="page-h"><h1>ストック</h1>${total?`<span class="ph-n">${total}<small>食分</small></span>`:''}</div>
     ${soon?`<button class="alert-row ${F==='soon'?'on':''}" data-act="sfilter" data-f="soon"><span>⏰</span><b>早めに使う</b><span class="ar-n">${soon}品</span><span class="ar-go">${F==='soon'?'すべて表示':'›'}</span></button>`:''}
-    ${S.stock.length?`<div class="btn-row"><button class="btn primary" data-act="openAdd">＋ 追加</button><button class="btn soft" data-act="presetSheet">セットで追加</button></div>`:''}
+    ${S.stock.length?`<div class="btn-row"><button class="btn primary" data-act="openAdd">＋ 追加</button><button class="btn soft" data-act="presetSheet">セットで追加</button></div>
+      <button class="btn soft rc-entry" data-act="receipt">📷 レシートを撮って追加</button>`:''}
     ${many?`<div class="search-row" style="margin-top:14px"><div class="search"><span aria-hidden="true">🔍</span><input id="stock_q" type="search" class="inp" placeholder="さがす" value="${esc(STOCK_Q)}" autocomplete="off"></div>
       <select class="inp sortsel" data-act-change="stockSort" aria-label="並べ替え">${[['rem','期限順'],['name','名前順'],['count','多い順'],['new','新しい順']].map(([v,l])=>`<option value="${v}" ${(S.stockSort||'rem')===v?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="chips" style="margin-top:10px">${[['all','すべて'],['protein','肉・魚など'],['veg','野菜'],['freeze','冷凍'],['fridge','冷蔵'],['pantry','常備']].filter(([k])=>k==='all'||cnt(k)>0||F===k).map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-act="sfilter" data-f="${k}">${l}</button>`).join('')}</div>`:''}
@@ -3255,6 +3301,7 @@ function renderAddSheet(){
   $('#sheet').innerHTML=`<div class="bk" data-act="backdrop" data-close="sheet"><div class="sheet">
     <div class="handle"></div>
     <div class="sheet-h"><h3>食材を追加</h3><button data-act="closeSheet">完了</button></div>
+    <button class="btn soft rc-entry" data-act="receipt" style="margin:0 0 12px">📷 レシートを撮って追加</button>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:13px;color:var(--sub);font-weight:700">1回で</span>
       <div class="seg">${[1,2,4].map(n=>`<button class="${S.addQty===n?'on':''}" data-act="addQty" data-n="${n}">${n}食分</button>`).join('')}</div></div>
     <div class="search" style="margin:8px 0 4px"><span aria-hidden="true">🔍</span><input id="add_q" type="search" class="inp" placeholder="さがす（例：ぶた、ねぎ）" autocomplete="off"></div>
@@ -3938,6 +3985,542 @@ function renderBackupSheet(){
 }
 
 /* =====================================================================
+   11-a2. レシートを撮ってストックに追加
+   ・文字の読み取りは端末の中（Tesseract.js）。画像は外に送らない
+   ・初回だけ読み取り用のデータ（約6MB）をCDNから読み込み、以後は端末に保存される
+   ・「キャベツ 1/4」「2コ×単98」「250g」などの量を読んで、食分に直す
+   ===================================================================== */
+const OCR_SRC={
+  lib:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js',
+  worker:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',
+  core:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.1.2',
+  lang:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/jpn@1.0.0/4.0.0_best_int'
+};
+// レシートでの書き方 → 食材（先頭が既定。同じ食材から作る下ごしらえは結果画面で選べる）
+const RC_ALIAS={
+  p_mune:'鶏むね,鶏ムネ,むね肉,鶏胸,胸肉,若鶏むね,むね',
+  p_momo:'鶏もも,もも肉,鶏腿,若鶏もも,もも',
+  p_sasami:'ささみ,笹身',
+  p_tebamoto:'手羽元,てばもと',
+  p_torihiki:'鶏ひき,鶏挽,鶏ミンチ,とりひき',
+  p_butahiki:'豚ひき,豚挽,豚ミンチ,ぶたひき',
+  p_hikiniku:'合いびき,合びき,合挽,あいびき,ひき肉,挽肉,挽き肉,ミンチ',
+  p_butakoma:'豚こま,豚小間,豚切落,豚切り落,豚肉こま,ぶたこま,豚こま切れ',
+  p_butabara:'豚バラ,ぶたばら,バラ肉,豚三枚',
+  p_gyukoma:'牛こま,牛小間,牛切落,牛切り落,牛肉こま,ぎゅうこま,牛こま切れ,牛細切',
+  p_sake:'鮭,さけ,しゃけ,サーモン,銀鮭,秋鮭,紅鮭,時鮭',
+  p_shiromi:'たら,鱈,白身魚',
+  p_buri:'ぶり,鰤,はまち',
+  p_ebi:'えび,海老,むきえび',
+  p_seafood:'シーフード',
+  p_tuna:'ツナ,シーチキン',
+  p_saba:'サバ缶,鯖缶,サバ水煮,鯖水煮',
+  p_tofu:'豆腐,木綿,もめん,絹ごし',
+  p_atsuage:'厚揚,厚あげ,生揚',
+  p_aburaage:'油揚,油あげ,あぶらあげ,薄揚',
+  p_tamago:'卵,玉子,たまご,鶏卵',
+  p_egg:'ゆで卵,ゆでたまご,ゆで玉子,煮卵,味玉',
+  p_sausage:'ウインナー,ウィンナー,ソーセージ,シャウエッセン,アルトバイエルン,ポークビッツ',
+  p_bacon:'ベーコン',
+  p_ham:'ハム',
+  p_chikuwa:'ちくわ,竹輪',
+  p_kanikama:'カニカマ,カニ風味',
+  p_daizu:'大豆,蒸し大豆',
+  v_ninjin:'人参,にんじん',
+  v_cabbage:'キャベツ',
+  v_tamanegi:'玉ねぎ,たまねぎ,玉葱,新玉,王ねぎ',
+  v_broccoli:'ブロッコリ',
+  v_kinoko:'しめじ,ぶなしめじ,まいたけ,舞茸,えのき,エリンギ,しいたけ,椎茸,きのこ,マッシュルーム,なめこ',
+  v_horenso:'ほうれん草,ほうれんそう,法蓮草',
+  v_komatsuna:'小松菜,こまつな',
+  v_nasu:'なす,茄子',
+  v_jagaimo:'じゃがいも,じゃが芋,馬鈴薯,男爵,メークイン,メイクイン,キタアカリ,新じゃが',
+  v_piman:'ピーマン',
+  v_moyashi:'もやし',
+  v_negi:'長ねぎ,長葱,白ねぎ,ねぎ,葱,青ねぎ,小ねぎ,万能ねぎ',
+  v_kabocha:'かぼちゃ,南瓜',
+  v_hakusai:'白菜,はくさい',
+  v_tomato:'トマト',
+  v_daikon:'大根,だいこん',
+  v_paprika:'パプリカ',
+  v_gobo:'ごぼう,牛蒡',
+  v_renkon:'れんこん,蓮根',
+  v_ingen:'いんげん',
+  v_asupara:'アスパラ',
+  v_nira:'にら,韮',
+  v_chingensai:'チンゲン,青梗菜',
+  v_satoimo:'里芋,さといも',
+  v_satsuma:'さつまいも,さつま芋,薩摩芋,甘藷,安納芋,紅はるか,シルクスイート',
+  v_kyuri:'きゅうり,胡瓜',
+  v_mixveg:'ミックスベジ',
+  v_corn:'コーン',
+  v_edamame:'枝豆,えだまめ',
+  v_lettuce:'レタス',
+  v_mizuna:'水菜,みずな',
+  v_toumyou:'豆苗,とうみょう',
+  v_nagaimo:'長芋,長いも,ながいも,山芋,やまいも,大和芋,自然薯',
+  v_okra:'オクラ',
+  v_zucchini:'ズッキーニ',
+  v_minitomato:'ミニトマト,プチトマト,トマトベリー',
+  v_kabu:'かぶ,蕪',
+  v_takenoko:'たけのこ,筍,竹の子',
+  v_konnyaku:'こんにゃく,蒟蒻,しらたき,糸こん',
+  v_hijiki:'ひじき',
+  v_wakame:'わかめ',
+  v_wamix:'和風野菜,筑前煮',
+  v_cutmix:'カット野菜,野菜炒め,炒め用'
+};
+const RC_IGNORE='玉子豆腐,たらこ,明太,バニラ,鶏ガラ,ガラスープ';   // 食材名を含むが別物
+const RC_NG='ケチャップ,ジュース,ドレッシング,スープ,ソース,チップ,フレーク,ポップ,ふりかけ,の素,ドリンク,アイス,ゼリー,プリン,ヨーグルト,チョコ,スナック,カレー,シチュー,パン,弁当,おにぎり,寿司,餃子,ギョーザ,コロッケ,フライ,天ぷら,唐揚,から揚,焼鳥,やきとり,ハンバーグ,シュウマイ,春巻,ふりかけ';
+const RC_SKIP=/値引|割引|クーポン|小計|合計|釣|預リ|お預|対象|点数|レジ袋|領収|TEL|電話|ポイント|税/;
+function rcNorm(s){
+  let t=String(s||'').normalize('NFKC').replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+  t=t.replace(/[ァィゥェォッャュョヮヵヶ]/g,c=>({'ァ':'ア','ィ':'イ','ゥ':'ウ','ェ':'エ','ォ':'オ','ッ':'ツ','ャ':'ヤ','ュ':'ユ','ョ':'ヨ','ヮ':'ワ','ヵ':'カ','ヶ':'ケ'})[c]);
+  t=t.replace(/([ア-ヴ])[\-‐－―−一~〜]/g,'$1ー').replace(/[\\￥]/g,'¥');
+  // カタカナに挟まれた「漢字のそっくり文字」をカタカナに（ミ二トマト→ミニトマト など）
+  const LK={'二':'ニ','口':'ロ','力':'カ','工':'エ','夕':'タ','卜':'ト','八':'ハ'};
+  t=t.replace(/[二口力工夕卜八]/g,(c,i)=>(/[ア-ヴー]/.test(t[i-1]||'')||/[ア-ヴー]/.test(t[i+1]||''))?LK[c]:c);
+  return t;
+}
+let RC_DICT=null;   // [[正規化した書き方, partId|null], ...] 長い順
+function rcDict(){
+  if(RC_DICT) return RC_DICT;
+  const d=[];
+  Object.entries(RC_ALIAS).forEach(([id,s])=>{ if(PART[id]) s.split(',').concat(PART[id].short).forEach(a=>d.push([rcNorm(a).replace(/\s/g,''),id])); });
+  RC_IGNORE.split(',').forEach(a=>d.push([rcNorm(a),null]));
+  const seen=new Set(); RC_DICT=d.filter(([a])=>(a.length>=2||/[一-龠]/.test(a))&&!seen.has(a)&&seen.add(a)).sort((a,b)=>b[0].length-a[0].length);
+  return RC_DICT;
+}
+const RC_NGN=()=>RC_NG.split(',').map(rcNorm);
+// 濁点・半濁点を外し、OCRが濁点を読み違えた記号（" ~ ^ など）も消す（半角カナのレシート対策）
+const rcBare=s=>s.normalize('NFD').replace(/[\u3099\u309A゛゜"'`~^“”″・*＊]/g,'').normalize('NFC');
+function rcMatch(c){   // c：空白を除いた正規化済みの行
+  const D=rcDict();
+  const b=rcBare(c);
+  const fz=(x)=>{ for(let i=0;i+x.length<=b.length;i++){ let miss=0; for(let k=0;k<x.length&&miss<2;k++) if(b[i+k]!==x[k]) miss++; if(miss<=1) return true; } return false; };
+  for(const [a,id] of D){ const i=c.indexOf(a); if(i>=0){
+    // 「トマト」が当たっても、1文字違いの「ミニトマト」など、もっと長い名前があればそちら
+    for(const [a2,id2] of D){ if(a2.length>=a.length+2&&a2.length>=4&&a2.includes(a)&&id2!==id&&fz(rcBare(a2))) return {id:id2,a:a2,i:-1}; }
+    return {id,a,i}; } }
+  for(const [a,id] of D){ if(a.length<3) continue; if(b.includes(rcBare(a))) return {id,a,i:-1}; }
+  for(const [a,id] of D){ if(a.length<4) continue;   // 1文字だけ読み違えたもの
+    const x=rcBare(a); if(x.length<4) continue;
+    if(fz(x)) return {id,a,i:-1}; }
+  return null;
+}
+function rcStripPrice(sp){   // sp：空白ありの正規化済みの行
+  let t=sp.replace(/(?:@|単)\s*[\d,]+/g,' ').replace(/¥\s*-?[\d,.]+/g,' ').replace(/-?[\d,]+\s*円/g,' ');
+  t=t.replace(/\s-?[\d,.]{2,7}\s*(?:外|内|軽|※|\*|T|K|非)?\s*$/,' ').replace(/\s(?:外|内|軽|※|\*)\s*$/,'');
+  return t;
+}
+function rcQty(q){   // q：食材名と値段を除いた残り（空白なし）
+  let frac=null,cnt=null,grams=null,pack=null,packU='',m;
+  q=q.replace(/(\d)[OoＯ〇]/g,'$10').replace(/[OoＯ〇](\d)/g,'0$1').replace(/[lI|](?=[\/⁄]\d)/g,'1');
+  q=q.replace(/([二四八])分ノ([一二三])/,(x,a,b)=>({'二':2,'四':4,'八':8})[a]+'分ノ'+({'一':1,'二':2,'三':3})[b]);
+  if(m=q.match(/([1-3])[\/⁄|]([2348])(?!\d)/)){ frac=m[1]/m[2]; q=q.replace(m[0],''); }
+  else if(m=q.match(/([2348])分ノ([1-3])/)){ frac=m[2]/m[1]; q=q.replace(m[0],''); }
+  else if(/半分|半玉|半割|半カツト|ハーフ/.test(q)) frac=0.5;
+  if(m=q.match(/(\d+(?:\.\d+)?)kg/i)) grams=Math.round(m[1]*1000);
+  else if(m=q.match(/(\d{2,4})g(?![a-z])/i)) grams=+m[1];
+  q=q.replace(/\d+(?:\.\d+)?k?g/ig,'');
+  if(m=q.match(/(\d{1,2})(本|個|枚|切|尾|コ|ケ|P)?入/)){ pack=+m[1]; packU=({'コ':'個','ケ':'個','P':'個'})[m[2]]||m[2]||'個'; q=q.replace(/\d+(?:本|個|枚|切|尾|コ|ケ|P)?入リ?/g,''); }
+  let cntU='';
+  if(m=q.match(/(\d{1,2})_?(コ|個|点|ケ|パツク|P|本|ボン|ホン|ポン|袋|束|株|玉|枚|切|丁|缶|尾)/)){ cnt=+m[1]; cntU=m[2]; }
+  else if(m=q.match(/[×xX*]_?(\d{1,2})(?!\d)/)) cnt=+m[1];
+  else if(m=q.match(/(?:^|\D)(\d{1,2})_?[×xX*]/)) cnt=+m[1];
+  if(cnt!=null&&(cnt<1||cnt>20)) cnt=null;
+  return {frac,cnt,grams,pack,packU,cntU};
+}
+function rcAmount(id,q){   // 食分と、レシートの量の表示
+  const p=PART[id], u=p.purchaseUnit;
+  let g;
+  if(q.grams) g=q.grams;
+  const per=+((u.item.match(/(\d+)(?:個|本|枚)入/)||[])[1]||0), piece=/本|個|枚|切|株|玉/.test(u.unit);
+  const pcs=per&&q.cnt&&/コ|個|ケ|本|ボン|ホン|ポン/.test(q.cntU||'');   // 「卵 10コ」＝10個（10パックではない）
+  if(!q.grams){ g=pcs?q.cnt/per*u.grams:(q.cnt||1)*(q.frac||1)*u.grams;
+    if(!pcs&&q.pack&&per) g=g*q.pack/per; else if(!pcs&&q.pack&&piece) g*=q.pack; }
+  const n=Math.max(1,Math.min(40,Math.round(g/p.grams)));
+  const fr=q.frac?({0.25:'1/4',0.5:'1/2',0.75:'3/4',0.125:'1/8'})[q.frac]||'':'';
+  const label=q.grams?`${q.grams}g`:fr?`${fr}${u.unit}${q.cnt>1?'×'+q.cnt:''}`
+    :pcs?`${q.cnt}${/本|ボン|ホン|ポン/.test(q.cntU)?'本':'個'}`:q.pack&&per?`${q.pack}${q.packU}入${q.cnt>1?'×'+q.cnt:''}`:q.pack&&piece?`${q.pack*(q.cnt||1)}${u.unit}`:`${q.cnt||1}${u.unit}`;
+  return {n,label};
+}
+function rcParse(text){
+  const NG=RC_NGN(), items=[], rest=[]; let prev=null, priced=0;
+  String(text||'').split(/\r?\n/).forEach(raw=>{
+    const sp=rcNorm(raw).replace(/\s+/g,' ').trim(); if(!sp) return;
+    const c=sp.replace(/\s/g,'');
+    const hasPrice=/¥\s*\d|\d\s*円|\s\d{2,5}\s*(?:外|内|軽|※|\*)?$/.test(sp);
+    if(RC_SKIP.test(c)){ prev=null; return; }
+    if(hasPrice) priced++;
+    const body=rcStripPrice(sp).replace(/\s/g,'');
+    const m=rcMatch(body);
+    if(!m||!m.id||NG.some(w=>c.includes(w))){
+      // 「2コ×単98」など、前の行の数量だけの行
+      // 「2コ×単98」「1/4」「250g」など、前の行の量だけの行（Googleレンズは量を別の行にすることがある）
+      const q=rcQty(rcStripPrice(sp).trim().replace(/\s+/g,'_'));
+      if(prev&&(q.cnt||q.frac||q.grams)&&!/[ア-ヴ一-龠]{2}/.test(body.replace(/単|個|点|本|袋|束|株|玉|枚|切|丁|缶|尾|カツト|分ノ/g,''))){
+        let ch=false; ['cnt','frac','grams'].forEach(k=>{ if(q[k]&&!prev.q[k]){ prev.q[k]=q[k]; if(k==='cnt') prev.q.cntU=q.cntU; ch=true; } });
+        if(ch) Object.assign(prev,rcAmount(prev.id,prev.q)); return; }
+      if(!body.replace(/[\d,.\-¥円※*()（）_]/g,'')) return;   // 値段だけの行は、前の食材とのつながりを切らない
+      prev=null;
+      const left=c.replace(/¥?[\d,.\-:\/()（）%*※]+|[¥円]/g,'');
+      if(!m&&hasPrice&&left.length>=2&&rest.length<15) rest.push({text:raw.trim().replace(/\s+/g,' '),q:q});
+      return;
+    }
+    // 量は区切り（空白→_）を残して読む（「1/4」と後ろの値段がくっつかないように）
+    const qb=rcStripPrice(sp).trim().replace(/\s+/g,'_'), q=rcQty(qb.includes(m.a)?qb.replace(m.a,'_'):qb);
+    const it={id:m.id,src:raw.trim().replace(/\s+/g,' '),q,on:true,st:PART[m.id].storageType};
+    Object.assign(it,rcAmount(m.id,q)); items.push(it); prev=it;
+  });
+  return {items,rest,priced};
+}
+// 同じ食材はまとめる
+function rcMerge(list){
+  const out=[];
+  list.forEach(it=>{ const ex=out.find(o=>o.id===it.id);
+    if(ex){ ex.n=Math.min(60,ex.n+it.n); ex.label+=' ＋ '+it.label; ex.src+=' ／ '+it.src; } else out.push(Object.assign({},it)); });
+  return out;
+}
+// 同じ買い物から作る下ごしらえ（鶏むね→蒸し鶏／そぎ切り など）
+const rcBase=id=>PART[id].purchaseUnit.item.replace(/（.*?）|\(.*?\)/g,'');
+const rcAlts=id=>PARTS.filter(p=>p.id===id||rcBase(p.id)===rcBase(id)).map(p=>p.id);
+
+/* ---- 画像の下ごしらえ：レシート部分を切り出し → 傾きを直す → 文字の大きさをそろえる → 2通りの画像（濃淡／白黒） ---- */
+function rcLoadImg(file){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{ URL.revokeObjectURL(url); res(img); }; img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('image')); }; img.src=url; }); }
+function rcCv(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
+function rcGray(src,w,h){   // 描いて濃淡の配列にする
+  const c=rcCv(w,h), x=c.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(src,0,0,c.width,c.height);
+  const a=x.getImageData(0,0,c.width,c.height).data, g=new Uint8ClampedArray(c.width*c.height);
+  for(let i=0,j=0;j<g.length;i+=4,j++) g[j]=(a[i]*299+a[i+1]*587+a[i+2]*114)/1000;
+  return {g,w:c.width,h:c.height};
+}
+function rcPut(g,w,h){ const c=rcCv(w,h), x=c.getContext('2d'), d=x.createImageData(w,h);
+  for(let i=0,j=0;j<g.length;i+=4,j++){ d.data[i]=d.data[i+1]=d.data[i+2]=g[j]; d.data[i+3]=255; } x.putImageData(d,0,0); return c; }
+function rcOtsu(g){ const h=new Float64Array(256); for(let i=0;i<g.length;i++) h[g[i]]++;
+  let sum=0; for(let i=0;i<256;i++) sum+=i*h[i]; let sB=0,wB=0,best=0,t=128;
+  for(let i=0;i<256;i++){ wB+=h[i]; if(!wB) continue; const wF=g.length-wB; if(!wF) break; sB+=i*h[i]; const mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>best){ best=v; t=i; } }
+  return t; }
+function rcSmall(src,sw,sh,L){ const s=Math.min(1,L/Math.max(sw,sh)); return Object.assign(rcGray(src,sw*s,sh*s),{s}); }
+// 紙（明るい部分）の範囲。机などが写っていれば切り落とす
+function rcPaper(src,sw,sh){
+  const m=rcSmall(src,sw,sh,700); m.g=rcMedian(rcMedian(m.g,m.w,m.h),m.w,m.h); const t=rcOtsu(m.g);
+  const run=(n,len,frac)=>{ let bs=0,be=n,cs=-1,best=0; for(let i=0;i<=n;i++){ const ok=i<n&&frac(i)>0.45; if(ok&&cs<0) cs=i; if(!ok&&cs>=0){ if(i-cs>best){ best=i-cs; bs=cs; be=i; } cs=-1; } } return [bs,be]; };
+  const rowF=y=>{ let c=0; for(let x=0;x<m.w;x++) if(m.g[y*m.w+x]>t) c++; return c/m.w; };
+  const [y0,y1]=run(m.h,m.w,rowF);
+  const colF=x=>{ let c=0; for(let y=y0;y<y1;y++) if(m.g[y*m.w+x]>t) c++; return c/Math.max(1,y1-y0); };
+  const [x0,x1]=run(m.w,m.h,colF);
+  const W=x1-x0,H=y1-y0;
+  if(W<m.w*0.15||H<m.h*0.15||(W>m.w*0.94&&H>m.h*0.94)) return {x:0,y:0,w:sw,h:sh};
+  const px=m.w*0.015, py=m.h*0.015;
+  const X0=Math.max(0,x0-px),Y0=Math.max(0,y0-py),X1=Math.min(m.w,x1+px),Y1=Math.min(m.h,y1+py);
+  return {x:X0/m.s,y:Y0/m.s,w:(X1-X0)/m.s,h:(Y1-Y0)/m.s};
+}
+// 台形補正：紙の四隅を探す。2つの方法（明るさで分ける／なめらかにつながる範囲を広げる）で探す
+function rcQuadOf(lab,m){   // 塊の外側の4点（左上・右上・右下・左下）
+  const W=m.w,H=m.h,N=W*H; let n=0,s0=1e9,s1=-1e9,d0=1e9,d1=-1e9,tl,br,tr,bl;
+  for(let i=0;i<N;i++){ if(!lab[i]) continue; n++; const x=i%W,y=(i/W)|0,s=x+y,d=x-y;
+    if(s<s0){ s0=s; tl=[x,y]; } if(s>s1){ s1=s; br=[x,y]; } if(d>d1){ d1=d; tr=[x,y]; } if(d<d0){ d0=d; bl=[x,y]; } }
+  if(n<N*0.1||n>N*0.97) return null;                  // 紙が見つからない／画面いっぱい
+  const q=[tl,tr,br,bl];
+  let area=0; for(let i=0;i<4;i++){ const a=q[i],b=q[(i+1)%4]; area+=a[0]*b[1]-b[0]*a[1]; } area=Math.abs(area)/2;
+  if(area<N*0.08) return null;
+  for(let i=0;i<4;i++){ const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4]; if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])<=0) return null; }
+  if(q.every(([x,y])=>(x<W*0.03||x>W*0.97)&&(y<H*0.03||y>H*0.97))) return null;
+  return q;
+}
+function rcQuad(src){
+  const m=rcSmall(src,src.width,src.height,600); m.g=rcMedian(rcMedian(m.g,m.w,m.h),m.w,m.h);
+  const W=m.w,H=m.h,N=W*H,g=m.g,stk=new Int32Array(N), cands={};
+  // A) 明るさで分けて、いちばん大きい明るい塊
+  { const t=rcOtsu(g), lab=new Int32Array(N); let best=0,bestN=0,id=0;
+    for(let i=0;i<N;i++){ if(lab[i]||g[i]<=t) continue; id++; let n=0,sp=0; stk[sp++]=i; lab[i]=id;
+      while(sp){ const k=stk[--sp]; n++; const x=k%W;
+        if(x>0&&!lab[k-1]&&g[k-1]>t){ lab[k-1]=id; stk[sp++]=k-1; }
+        if(x<W-1&&!lab[k+1]&&g[k+1]>t){ lab[k+1]=id; stk[sp++]=k+1; }
+        if(k>=W&&!lab[k-W]&&g[k-W]>t){ lab[k-W]=id; stk[sp++]=k-W; }
+        if(k<N-W&&!lab[k+W]&&g[k+W]>t){ lab[k+W]=id; stk[sp++]=k+W; } }
+      if(n>bestN){ bestN=n; best=id; } }
+    const mk=new Uint8Array(N); for(let i=0;i<N;i++) mk[i]=lab[i]===best?1:0; const q=rcQuadOf(mk,m); if(q) cands.A=q; }
+  // B) 中央付近のいちばん明るい所から、なめらかにつながる範囲（影のような緩やかな明暗は越え、紙の縁の段差で止まる）
+  { let seed=-1,sv=-1; for(let y=(H*0.3)|0;y<H*0.7;y++) for(let x=(W*0.3)|0;x<W*0.7;x++){ const i=y*W+x; if(g[i]>sv){ sv=g[i]; seed=i; } }
+    if(seed>=0&&sv>=60){ const lab=new Uint8Array(N), low=sv*0.3; let sp=0; stk[sp++]=seed; lab[seed]=1;
+      while(sp){ const k=stk[--sp], x=k%W, v=g[k];
+        const t=n=>{ if(!lab[n]&&g[n]>low&&Math.abs(g[n]-v)<14){ lab[n]=1; stk[sp++]=n; } };
+        if(x>0) t(k-1); if(x<W-1) t(k+1); if(k>=W) t(k-W); if(k<N-W) t(k+W); }
+      const q=rcQuadOf(lab,m); if(q) cands.B=q; } }
+  // B（縁の段差で止まる）が取れればそれを優先。Bは失敗するときは机まで広がって無効になるので、そのときはA
+  const q=cands.B||cands.A; if(!q) return null;
+  // 少し外側に広げて、端の文字を切らない
+  const cx=q.reduce((a,p)=>a+p[0],0)/4, cy=q.reduce((a,p)=>a+p[1],0)/4;
+  return q.map(([x,y])=>[(cx+(x-cx)*1.01)/m.s,(cy+(y-cy)*1.01)/m.s]);
+}
+// 紙の本当の縦横比（遠近を考えた推定。Zhang & He の方法）
+function rcAspect(q,W,H){
+  const c=[W/2,H/2], v=p=>[p[0]-c[0],p[1]-c[1],1], m1=v(q[0]),m2=v(q[1]),m4=v(q[2]),m3=v(q[3]);
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const k2=dt(cr(m1,m4),m3)/dt(cr(m2,m4),m3), k3=dt(cr(m1,m4),m2)/dt(cr(m3,m4),m2);
+  const n2=m2.map((x,i)=>k2*x-m1[i]), n3=m3.map((x,i)=>k3*x-m1[i]);
+  const f2=-(n2[0]*n3[0]+n2[1]*n3[1])/(n2[2]*n3[2]);
+  let r=(f2>0&&isFinite(f2))?Math.sqrt((n2[0]*n2[0]/f2+n2[1]*n2[1]/f2+n2[2]*n2[2])/(n3[0]*n3[0]/f2+n3[1]*n3[1]/f2+n3[2]*n3[2]))
+                           :Math.sqrt((n2[0]*n2[0]+n2[1]*n2[1])/(n3[0]*n3[0]+n3[1]*n3[1]));
+  return isFinite(r)&&r>0?r:0;   // 幅÷高さ
+}
+// 四隅 → 長方形（射影変換）
+function rcWarp(src,q){
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let w=Math.max(dist(q[0],q[1]),dist(q[3],q[2])), h=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
+  const r=rcAspect(q,src.width,src.height);
+  if(r&&r>w/h/2.2&&r<w/h*2.2) h=w/r;                   // 遠近で縮んだ高さを戻す（推定が変なら使わない）
+  const k=Math.min(1,Math.sqrt(6e6/(w*h))); w=Math.max(8,Math.round(w*k)); h=Math.max(8,Math.round(h*k));
+  // (u,v)→(x,y) の8係数を解く
+  const D=[[0,0],[w,0],[w,h],[0,h]], A=[], B=[];
+  for(let i=0;i<4;i++){ const [u,v]=D[i],[x,y]=q[i];
+    A.push([u,v,1,0,0,0,-u*x,-v*x]); B.push(x); A.push([0,0,0,u,v,1,-u*y,-v*y]); B.push(y); }
+  for(let i=0;i<8;i++){ let p=i; for(let j=i+1;j<8;j++) if(Math.abs(A[j][i])>Math.abs(A[p][i])) p=j;
+    [A[i],A[p]]=[A[p],A[i]]; [B[i],B[p]]=[B[p],B[i]]; if(Math.abs(A[i][i])<1e-12) return null;
+    for(let j=0;j<8;j++){ if(j===i) continue; const f=A[j][i]/A[i][i]; for(let k2=i;k2<8;k2++) A[j][k2]-=f*A[i][k2]; B[j]-=f*B[i]; } }
+  const Hm=B.map((b,i)=>b/A[i][i]);
+  const G=rcGray(src,src.width,src.height), o=new Uint8ClampedArray(w*h), SW=G.w, SH=G.h;
+  for(let v=0;v<h;v++) for(let u=0;u<w;u++){
+    const z=Hm[6]*u+Hm[7]*v+1, x=(Hm[0]*u+Hm[1]*v+Hm[2])/z, y=(Hm[3]*u+Hm[4]*v+Hm[5])/z;
+    if(x<0||y<0||x>=SW-1||y>=SH-1){ o[v*w+u]=255; continue; }
+    const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*SW+x0, g=G.g;
+    o[v*w+u]=(g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+SW]*(1-fx)+g[i+SW+1]*fx)*fy; }
+  return rcPut(o,w,h);
+}
+function rcCrop(src,r){ const c=rcCv(r.w,r.h); c.getContext('2d').drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height); return c; }
+// 傾き：文字の黒い点を行方向に投影して、いちばん行がそろう角度を探す
+function rcSkew(src){
+  const m=rcSmall(src,src.width,src.height,900), ink=rcInk(m);
+  let xs=[],ys=[]; for(let y=0;y<m.h;y++) for(let x=0;x<m.w;x++) if(ink[y*m.w+x]){ xs.push(x); ys.push(y); }
+  if(xs.length<50) return {deg:0};
+  const step=Math.max(1,Math.floor(xs.length/50000));
+  const N=Math.ceil(Math.hypot(m.w,m.h))*2+4, bins=new Float64Array(N);
+  const score=deg=>{ const a=deg*Math.PI/180, sn=Math.sin(a), cs=Math.cos(a); bins.fill(0);
+    for(let i=0;i<xs.length;i+=step){ bins[(ys[i]*cs-xs[i]*sn+N/2)|0]++; } let s=0; for(let i=0;i<N;i++) s+=bins[i]*bins[i]; return s; };
+  let best=0,bs=-1; for(let d=-30;d<=30;d+=1){ const s=score(d); if(s>bs){ bs=s; best=d; } }
+  let fine=best; for(let d=best-1;d<=best+1.001;d+=0.1){ const s=score(d); if(s>bs){ bs=s; fine=d; } }
+  return {deg:Math.abs(fine)<0.3?0:fine};
+}
+function rcRotate(src,deg){
+  if(!deg) return src;
+  const a=deg*Math.PI/180, W=src.width,H=src.height, nw=Math.abs(W*Math.cos(a))+Math.abs(H*Math.sin(a)), nh=Math.abs(W*Math.sin(a))+Math.abs(H*Math.cos(a));
+  const c=rcCv(nw,nh), x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  x.translate(c.width/2,c.height/2); x.rotate(-a); x.drawImage(src,-W/2,-H/2); return c;
+}
+// 1行の高さ（文字の大きさ）を測る
+function rcLineH(src){
+  const m=rcSmall(src,src.width,src.height,900), ink=rcInk(m), runs=[], rc=new Array(m.h).fill(0); let cs=-1;
+  for(let y=0;y<m.h;y++) for(let x=0;x<m.w;x++) if(ink[y*m.w+x]) rc[y]++;
+  const so=rc.slice().sort((a,b)=>a-b), lo=so[Math.floor(m.h*0.1)], hi=so[Math.floor(m.h*0.9)], th=Math.max(m.w*0.01,lo+(hi-lo)*0.25);
+  for(let y=0;y<=m.h;y++){ const on=y<m.h&&rc[y]>th; if(on&&cs<0) cs=y; if(!on&&cs>=0){ if(y-cs>=2) runs.push(y-cs); cs=-1; } }
+  if(runs.length<3) return 0;
+  runs.sort((a,b)=>a-b); const r=runs[runs.length>>1];
+  return r>m.h/6?0:r/m.s;
+}
+function rcBoxMean(g,w,h,r){   // 周り(2r+1)四方の平均
+  const tmp=new Float32Array(g.length), mean=new Float32Array(g.length), P=new Float64Array(Math.max(w,h)+1);
+  for(let y=0;y<h;y++){ const b=y*w; for(let x=0;x<w;x++) P[x+1]=P[x]+g[b+x];
+    for(let x=0;x<w;x++){ const lo=Math.max(0,x-r), hi=Math.min(w,x+r+1); tmp[b+x]=(P[hi]-P[lo])/(hi-lo); } }
+  for(let x=0;x<w;x++){ for(let y=0;y<h;y++) P[y+1]=P[y]+tmp[y*w+x];
+    for(let y=0;y<h;y++){ const lo=Math.max(0,y-r), hi=Math.min(h,y+r+1); mean[y*w+x]=(P[hi]-P[lo])/(hi-lo); } }
+  return mean;
+}
+function rcInk(m){   // 紙の上の文字（周りより暗く、周りは明るい）。先にザラつきを除く
+  m.g=rcMedian(m.g,m.w,m.h);
+  const mean=rcBoxMean(m.g,m.w,m.h,Math.max(6,Math.round(Math.max(m.w,m.h)/60))), t=rcOtsu(m.g), ink=new Uint8Array(m.g.length);
+  for(let i=0;i<ink.length;i++) ink[i]=m.g[i]<mean[i]*0.82&&mean[i]>t*0.9?1:0;
+  return ink;
+}
+function rcBlur(g,w,h){ const m=rcBoxMean(g,w,h,1), o=new Uint8ClampedArray(g.length); for(let i=0;i<g.length;i++) o[i]=m[i]; return o; }
+function rcMedian(g,w,h){ const o=new Uint8ClampedArray(g.length), v=new Array(9);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=y*w+x; if(!x||!y||x===w-1||y===h-1){ o[i]=g[i]; continue; }
+    let k=0; for(let dy=-w;dy<=w;dy+=w) for(let dx=-1;dx<=1;dx++) v[k++]=g[i+dy+dx]; v.sort((a,b)=>a-b); o[i]=v[4]; } return o; }
+// 明るさのムラに強い白黒化（周りの平均と比べる）
+function rcBinarize(g,w,h,win){
+  const mean=rcBoxMean(g,w,h,Math.max(4,win>>1)), o=new Uint8ClampedArray(g.length);
+  for(let i=0;i<g.length;i++) o[i]=g[i]<mean[i]*0.86?0:255; return o;
+}
+function rcStretch(g){ const h=new Uint32Array(256); for(let i=0;i<g.length;i++) h[g[i]]++;
+  let lo=0,hi=255,acc=0; for(;lo<255;lo++){ acc+=h[lo]; if(acc>g.length*0.01) break; } acc=0; for(;hi>0;hi--){ acc+=h[hi]; if(acc>g.length*0.02) break; }
+  const k=hi>lo+20?255/(hi-lo):1, o=new Uint8ClampedArray(g.length); for(let i=0;i<g.length;i++) o[i]=(g[i]-lo)*k; return o; }
+async function rcImage(file){
+  const img=await rcLoadImg(file);
+  let W=img.naturalWidth,H=img.naturalHeight, s0=Math.min(1,3200/Math.max(W,H),9e6/(W*H));
+  let c=rcCv(W*s0,H*s0); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const q=rcQuad(c), wp=q&&rcWarp(c,q);                          // 1) 台形補正（紙の四隅→長方形）
+  c=wp||rcCrop(c,rcPaper(c,c.width,c.height));                  //    四隅が取れなければ、レシート部分を四角く切り出す
+  const sk=rcSkew(c); c=rcRotate(c,sk.deg);                     // 2) 傾き
+  if(sk.deg) c=rcCrop(c,rcPaper(c,c.width,c.height));           //    回したあとの余白を落とす
+  const lh=rcLineH(c);                                          // 3) 文字の大きさをそろえる（1行≒44px）
+  let s=lh?Math.min(3,Math.max(0.35,44/lh)):Math.min(1,2400/Math.max(c.width,c.height));
+  s=Math.min(s,Math.sqrt(4.5e6/(c.width*c.height)));
+  const G=rcGray(c,c.width*s,c.height*s);
+  // ザラつきの強さ（中央値との差の平均）。強ければ先にならす
+  const md=rcMedian(G.g,G.w,G.h); let nz=0; for(let i=0;i<G.g.length;i+=7) nz+=Math.abs(G.g[i]-md[i]); nz/=G.g.length/7;
+  if(nz>2.5){ G.g=md; if(nz>4) G.g=rcMedian(G.g,G.w,G.h); if(nz>6) G.g=rcBlur(G.g,G.w,G.h); }
+  const A=rcPut(rcStretch(G.g),G.w,G.h);                        // 4) 濃淡のまま（くっきり）
+  const lineH=lh?lh*s:40;
+  const Bf=()=>rcPut(rcBinarize(nz>2.5?G.g:rcMedian(G.g,G.w,G.h),G.w,G.h,Math.round(lineH*1.6)|1),G.w,G.h);   //    ザラつきを除いて白黒
+  const tc=rcCv(Math.min(320,A.width*320/Math.max(A.width,A.height)),Math.min(320,A.height*320/Math.max(A.width,A.height)));
+  tc.getContext('2d').drawImage(A,0,0,tc.width,tc.height);
+  const Sf=()=>{ const c2=rcCv(Math.min(A.width*1.6,6000),A.height), x2=c2.getContext('2d'); x2.imageSmoothingQuality='high'; x2.drawImage(A,0,0,c2.width,c2.height); return c2; };
+  return {canvas:A,alt:Bf,wide:Sf,thumb:tc.toDataURL('image/jpeg',0.7),deg:sk.deg,quad:!!wp};
+}
+// 2通りで読み、食材がよく取れた方を使う
+const rcScore=(r,conf)=>r.items.length*100-r.rest.length*25+conf;
+async function rcOCR(im,w,onStage){
+  onStage&&onStage(1);
+  const a=await w.recognize(im.canvas), ta=a.data.text||'', pa=rcParse(ta), ca=a.data.confidence||0;
+  if(ca>=88&&!pa.rest.length&&pa.items.length&&pa.items.length>=pa.priced*0.75) return {text:ta,conf:ca,pass:'A',p:pa};
+  onStage&&onStage(2);
+  const b=await w.recognize(im.alt()), tb=b.data.text||'', pb=rcParse(tb), cb=b.data.confidence||0;
+  let best=rcScore(pb,cb)>rcScore(pa,ca)?{text:tb,conf:cb,pass:'B',p:pb}:{text:ta,conf:ca,pass:'A',p:pa};
+  if(best.p.items.length<Math.max(1,best.p.priced*0.75)&&im.wide){   // 半角カナなどで取りこぼしが多いときだけ
+    onStage&&onStage(3);
+    const c=await w.recognize(im.wide()), pc=rcParse(c.data.text||'');
+    const have=new Set(best.p.items.map(x=>rcBase(x.id)));
+    const add=pc.items.filter(x=>!have.has(rcBase(x.id))&&have.add(rcBase(x.id)));
+    if(add.length) best={...best,extra:add,pass:best.pass+'+C'};
+  }
+  return best;
+}
+let OCR_LIB=null;
+function rcLoadLib(){
+  if(window.Tesseract) return Promise.resolve();
+  if(OCR_LIB) return OCR_LIB;
+  OCR_LIB=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=OCR_SRC.lib; s.async=true;
+    s.onload=()=>window.Tesseract?res():rej(new Error('lib')); s.onerror=()=>{ OCR_LIB=null; s.remove(); rej(new Error('lib')); }; document.head.appendChild(s); });
+  return OCR_LIB;
+}
+let RCPT=null;   // {stage:'pick'|'busy'|'result', items, rest, pct, msg, thumb, job, worker}
+function rcStop(){ if(RCPT&&RCPT.worker){ try{ RCPT.worker.terminate(); }catch(e){} RCPT.worker=null; } if(RCPT&&RCPT.stage==='busy') RCPT=null; }
+async function rcRun(file){
+  const keep=RCPT&&RCPT.items?RCPT.items:[], keepRest=RCPT&&RCPT.rest?RCPT.rest:[];
+  const job=Date.now()+Math.random();
+  RCPT={stage:'busy',items:keep,rest:keepRest,pct:0,msg:'画像を準備中…',thumb:'',job};
+  renderReceiptSheet();
+  const alive=()=>RCPT&&RCPT.job===job&&$('#sheet .rc-sheet');
+  const back=(msg)=>{ if(!alive()) return; RCPT.worker=null; RCPT.stage=keep.length||keepRest.length?'result':'pick'; RCPT.err=msg; renderReceiptSheet(); };
+  let im;
+  try{ im=await rcImage(file); }catch(e){ return back('写真を開けませんでした。別の写真で試してください'); }
+  if(!alive()) return;
+  RCPT.thumb=im.thumb; RCPT.msg=window.Tesseract?'読み取り中…':'読み取りの準備中…（初回は少し時間がかかります）'; RCPT.pct=3; renderReceiptSheet();
+  try{ await rcLoadLib(); }catch(e){ return back(navigator.onLine?'読み取りの準備ができませんでした。少し待ってからもう一度お試しください':'はじめて使うときはインターネットにつないでください'); }
+  if(!alive()) return;
+  let text='', extra=[];
+  try{
+    const w=await Tesseract.createWorker('jpn',1,{workerPath:OCR_SRC.worker,corePath:OCR_SRC.core,langPath:OCR_SRC.lang,
+      logger:m=>{ if(!alive()) return; const p=+m.progress||0;
+        if(m.status==='recognizing text'){ RCPT.pct=RCPT.pass===2?Math.max(RCPT.pct,75+Math.round(p*25)):35+Math.round(p*(RCPT.pass===1?40:65)); RCPT.msg=RCPT.pass===2?'見えにくい所を読み直し中…':'読み取り中…'; }
+        else { RCPT.pct=Math.max(RCPT.pct,Math.min(34,5+Math.round(p*29))); }
+        rcProgress(); }});
+    if(!alive()){ w.terminate(); return; }
+    RCPT.worker=w;
+    await w.setParameters({tessedit_pageseg_mode:'4',preserve_interword_spaces:'1',user_defined_dpi:'300'});
+    const r=await rcOCR(im,w,n=>{ if(alive()){ RCPT.pass=n; if(n>=2){ RCPT.pct=Math.max(RCPT.pct,n===2?75:88); RCPT.msg='見えにくい所を読み直し中…'; rcProgress(); } } });
+    text=r.text; extra=r.extra||[];
+    w.terminate();
+  }catch(e){ if(RCPT&&RCPT.worker){ try{ RCPT.worker.terminate(); }catch(_){} } return back(navigator.onLine?'うまく読み取れませんでした。もう一度撮ってください':'はじめて使うときはインターネットにつないでください'); }
+  if(!alive()) return;
+  const r=rcParse(text);
+  RCPT={stage:'result',items:rcMerge(keep.concat(r.items,extra)),rest:keepRest.concat(r.rest).slice(0,20),job:null,shots:((RCPT&&RCPT.shots)||0)+1,text};
+  renderReceiptSheet();
+  const sh=$('#sheet .sheet'); if(sh) sh.scrollTop=0;
+}
+function rcProgress(){ const b=$('#sheet .rc-prog i'), t=$('#sheet .rc-msg'); if(b) b.style.width=RCPT.pct+'%'; if(t) t.textContent=RCPT.msg; }
+// Googleレンズ／iPhoneの文字認識でコピーした文字を使う（いちばん正確）
+function rcLensHTML(){
+  const ios=isIOS(), and=isAndroid();
+  const iSteps='<li>カメラを開いてレシートに向ける</li><li>右下の［テキスト認識表示］ボタンを押す</li><li>「すべてをコピー」を押す</li>';
+  const aSteps='<li>Googleレンズ（Googleアプリやカメラのレンズのマーク）でレシートを撮る</li><li>「テキスト」→「すべて選択」→「コピー」</li>';
+  return `<div class="rc-way"><div class="rc-way-h"><span class="rc-no">2</span><b>${ios?'iPhoneの文字認識':'Googleレンズ'}でコピー</b><small>いちばん正確</small></div>
+    <ol class="rc-steps">${ios?iSteps:and?aSteps:`<li><b>iPhone</b>：カメラの［テキスト認識表示］→「すべてをコピー」</li><li><b>Android</b>：Googleレンズ →「テキスト」→「すべて選択」→「コピー」</li>`}<li>このアプリに戻って、下のボタンを押す</li></ol>
+    <button class="btn soft" data-act="rcPaste">📋 コピーした文字を読み込む</button></div>`;
+}
+// 文字（コピー・共有されたもの）から結果を作る
+function rcFromText(text,via){
+  const keep=RCPT&&RCPT.items?RCPT.items:[], keepRest=RCPT&&RCPT.rest?RCPT.rest:[];
+  const r=rcParse(text);
+  RCPT={stage:'result',items:rcMerge(keep.concat(r.items)),rest:keepRest.concat(r.rest).slice(0,20),job:null,via:via||'text',text,
+    err:r.items.length||r.rest.length?null:'食材が見つかりませんでした。レシートの文字をコピーしたか確かめてください'};
+  renderReceiptSheet(); const sh=$('#sheet .sheet'); if(sh) sh.scrollTop=0;
+}
+async function rcPaste(){
+  let t='';
+  try{ if(navigator.clipboard&&navigator.clipboard.readText) t=await navigator.clipboard.readText(); }catch(e){}
+  if(t&&t.trim()){ rcFromText(t,'text'); return; }
+  RCPT=Object.assign(RCPT||{items:[],rest:[]},{stage:'paste',prev:RCPT&&RCPT.stage==='result'?'result':'pick',err:null});
+  renderReceiptSheet(); setTimeout(()=>{ const ta=$('#rc_text'); ta&&ta.focus(); },250);
+}
+function rcPicker(primary){
+  return `<div class="btn-col">
+    <label class="btn ${primary?'primary':'soft'} rc-file">📷 レシートを撮る<input type="file" accept="image/*" capture="environment" data-act-change="rcFile"></label>
+    <label class="btn soft rc-file">🖼 撮った写真から選ぶ<input type="file" accept="image/*" data-act-change="rcFile"></label></div>`;
+}
+function renderReceiptSheet(){
+  const R=RCPT||{stage:'pick'};
+  const err=R.err?`<div class="rc-err" role="alert">⚠ ${esc(R.err)}</div>`:'';
+  let inner;
+  if(R.stage==='busy'){
+    inner=`<div class="rc-busy">${R.thumb?`<img class="rc-thumb" src="${R.thumb}" alt="">`:''}
+      <div class="rc-msg" aria-live="polite">${esc(R.msg)}</div><div class="prog rc-prog"><i style="width:${R.pct}%"></i></div>
+      <button class="btn soft" data-act="rcCancel">やめる</button></div>`;
+  } else if(R.stage==='result'){
+    const on=R.items.filter(x=>x.on), tot=on.reduce((a,x)=>a+x.n,0);
+    const opt=(sel)=>['protein','veg'].map(cat=>`<optgroup label="${cat==='protein'?'肉・魚・卵・豆腐':'野菜・きのこ'}">${PARTS.filter(p=>p.category===cat).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.short)}</option>`).join('')}</optgroup>`).join('');
+    const row=(it,i)=>{ const p=PART[it.id], alts=rcAlts(it.id), st=STORAGE[it.st];
+      return `<div class="rc-row ${it.on?'':'off'}">
+        <button class="rc-ck" data-act="rcToggle" data-i="${i}" role="checkbox" aria-checked="${it.on}" aria-label="${esc(p.name)}を入れる"><span class="box">${it.on?'✓':''}</span></button>
+        <span class="rc-emo" aria-hidden="true">${p.emoji}</span>
+        <div class="sinfo"><div class="nm">${esc(p.name)}</div>
+          <div class="rc-src">レシート：${esc(it.label)}</div>
+          <div class="meta"><button class="pill st-${it.st}" data-act="rcSt" data-i="${i}" aria-label="保存場所を変える">${st.label}</button></div></div>
+        <div class="rc-n"><div class="stepper"><button data-act="rcStep" data-i="${i}" data-d="-1" aria-label="減らす">−</button><div class="v">${it.n}</div><button data-act="rcStep" data-i="${i}" data-d="1" aria-label="増やす">＋</button></div><small>食分</small></div>
+        ${alts.length>1?`<div class="rc-alts" role="group" aria-label="下ごしらえを選ぶ"><span>下ごしらえ</span>${alts.map(id=>`<button class="chip ${id===it.id?'on':''}" data-act="rcAlt" data-i="${i}" data-id="${id}" aria-pressed="${id===it.id}">${esc(PART[id].short)}</button>`).join('')}</div>`:''}
+      </div>`; };
+    inner=`${err}
+      ${R.items.length?`<p class="rc-lead">見つかった食材です。数は<b>食分</b>（1回の料理で使う量）。違うところは直してください。</p>
+        <div class="list">${R.items.map(row).join('')}</div>`
+      :`<div class="card empty"><p><b>食材が見つかりませんでした</b><br>明るい所で、食材の行が大きく写るように撮ってください</p></div>`}
+      ${R.rest.length?`<details class="rc-more" ${R.items.length?'':'open'}><summary>読み取れなかった行（${R.rest.length}）</summary>
+        <p class="hint">食材なら選ぶと上に入ります</p>
+        ${R.rest.map((x,i)=>`<div class="rc-line"><span>${esc(x.text)}</span><select class="inp rc-sel" data-act-change="rcAssign" data-i="${i}" aria-label="${esc(x.text)}の食材"><option value="">食材ではない</option>${opt('')}</select></div>`).join('')}
+      </details>`:''}
+      <div class="btn-col">
+        <label class="btn soft rc-file">📷 続けてもう1枚撮る<input type="file" accept="image/*" capture="environment" data-act-change="rcFile"></label>
+        <button class="btn soft" data-act="rcPaste">📋 コピーした文字を読み込む</button>
+        ${R.items.length?'':`<button class="btn soft" data-act="rcManual">手で選んで追加</button>`}
+      </div>
+      ${R.via!=='text'&&(!R.items.length||R.rest.length>=2)?`<p class="rc-note">💡 うまく読めないときは、Googleレンズ（iPhoneはカメラの「テキスト認識表示」）で文字をコピーして「コピーした文字を読み込む」を押すと、より正確に読めます。</p>`:''}
+      ${R.items.length?`<div class="rc-foot"><button class="btn primary" data-act="rcAdd" ${on.length?'':'disabled'}>ストックに入れる（${on.length}品・${tot}食分）</button></div>`:''}`;
+  } else if(R.stage!=='paste'){
+    inner=`${err}<p class="rc-lead">レシートの食材と量（キャベツ 1/4 など）を読み取って、ストックに入れます。やり方は2つです。</p>
+      <div class="rc-way"><div class="rc-way-h"><span class="rc-no">1</span><b>このアプリで撮る</b><small>かんたん</small></div>
+        ${rcPicker(true)}
+        <ul class="rc-tips"><li>明るい所で、レシートを平らにして</li><li>食材の行が大きく写るように（少しの傾きはOK）</li></ul>
+        <p class="rc-note">🔒 読み取りはこの端末の中で行い、写真は外に送りません。初回だけ読み取り用のデータ（約6MB）を読み込みます。</p></div>
+      ${rcLensHTML()}`;
+  } else {
+    inner=`${err}<p class="rc-lead">コピーした文字をここに貼り付けて（長押し →「ペースト」）、「読み取る」を押してください。</p>
+      <textarea id="rc_text" class="inp rc-ta" rows="8" placeholder="例）キャベツ 1/4  ¥98" aria-label="レシートの文字">${esc(R.paste||'')}</textarea>
+      <div class="btn-col"><button class="btn primary" data-act="rcPasteGo">読み取る</button><button class="btn soft" data-act="rcBack">戻る</button></div>`;
+  }
+  sheetShell('レシートで追加',`<div class="rc-sheet">${inner}</div>`);
+}
+function rcKeep(fn){ const sh=$('#sheet .sheet'), sc=sh?sh.scrollTop:0, op=$('#sheet .rc-more'); const o=op&&op.open; fn(); const s2=$('#sheet .sheet'); if(s2) s2.scrollTop=sc; const o2=$('#sheet .rc-more'); if(o2&&op) o2.open=o; }
+function rcAdd(){
+  const on=RCPT&&RCPT.items.filter(x=>x.on); if(!on||!on.length) return;
+  const snap=snapshot(), tot=on.reduce((a,x)=>a+x.n,0);
+  on.forEach(x=>{ addStock(x.id,x.n,x.st); S.addLog[x.id]=(S.addLog[x.id]||0)+1; });
+  S.suggestions=null; RCPT=null; closeSheetUI();
+  S.tab='stock'; S.stockFilter='all'; render(); window.scrollTo(0,0); autoDrive();
+  toast(`${on.length}品（${tot}食分）をストックに入れました`, ()=>restore(snap));
+}
+
+/* =====================================================================
    11-b. 調味料のカスタマイズ（上級者向け）
    ===================================================================== */
 const UNIT_OPTS = [['tsp','小さじ'],['tbsp','大さじ'],['ml','ml'],['g','g'],['cm','cm(チューブ)'],['少々','少々'],['適量','適量']];
@@ -4036,15 +4619,15 @@ window.addEventListener('popstate',()=>{
   if(skipPop){ skipPop=false; if(pushAfter){ pushAfter=false; if($('#sheet').innerHTML||MODAL||TOUR) pushOv(); } return; }
   if(TOUR) endTour(true);
   if(MODAL) closeModal();
-  $('#sheet').innerHTML='';
+  rcStop(); RCPT=null; $('#sheet').innerHTML='';
 });
-function closeSheetUI(){ $('#sheet').innerHTML=''; popOv(); }
+function closeSheetUI(){ rcStop(); RCPT=null; $('#sheet').innerHTML=''; popOv(); }
 function closeModalUI(){ closeModal(); popOv(); }
 
 /* =====================================================================
    14. PWA（ホーム画面に追加・オフライン・自動アップデート・引き継ぎ）
    ===================================================================== */
-const APP_VERSION = '2026.12.01.2';
+const APP_VERSION = '2026.12.03.3';
 const SW_FILE = 'stock-arrange-meal-sw.js', SW_SCOPE = './stock-arrange-meal';
 const PWA = { deferred:null };
 const isHttp = ()=>/^https?:$/.test(location.protocol);
@@ -4882,6 +5465,17 @@ const ACTIONS={
   // stock
   openAdd:()=>{ renderAddSheet(); pushOv(); },
   presetSheet:()=>{ renderPresetSheet(); pushOv(); },
+  receipt:()=>{ const had=!!$('#sheet').innerHTML; RCPT=null; renderReceiptSheet(); if(!had) pushOv(); },
+  rcCancel:()=>{ const k=RCPT; rcStop(); RCPT=k&&(k.items.length||k.rest.length)?Object.assign(k,{stage:'result',job:null,worker:null,err:null}):null; renderReceiptSheet(); },
+  rcToggle:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(it){ it.on=!it.on; rcKeep(renderReceiptSheet); } },
+  rcStep:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(it){ it.n=Math.max(1,Math.min(60,it.n+(+ds.d))); it.on=true; rcKeep(renderReceiptSheet); } },
+  rcSt:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(it){ it.st=STORAGE_ORDER[(STORAGE_ORDER.indexOf(it.st)+1)%3]; rcKeep(renderReceiptSheet); } },
+  rcAdd:()=>rcAdd(),
+  rcPaste:()=>rcPaste(),
+  rcPasteGo:()=>{ const ta=$('#rc_text'), t=ta?ta.value:''; if(!t.trim()){ toast('文字を貼り付けてください'); ta&&ta.focus(); return; } rcFromText(t,'text'); },
+  rcBack:()=>{ if(RCPT){ RCPT.stage=RCPT.prev==='result'&&(RCPT.items.length||RCPT.rest.length)?'result':'pick'; RCPT.err=null; } renderReceiptSheet(); },
+  rcAlt:ds=>{ const it=RCPT&&RCPT.items[+ds.i]; if(!it||!PART[ds.id]||it.id===ds.id) return; it.id=ds.id; if(it.q&&!it.label.includes('＋')) Object.assign(it,rcAmount(it.id,it.q)); it.st=PART[it.id].storageType; RCPT.items=rcMerge(RCPT.items); rcKeep(renderReceiptSheet); },
+  rcManual:()=>{ RCPT=null; renderAddSheet(); },
   addPreset:ds=>{ $('#sheet').innerHTML=''; popOv(); addPreset(ds.id); },
   demo:()=>addPreset('basic'),
   cfYes:()=>{ CONFIRM_RES&&CONFIRM_RES(true); },
@@ -5009,7 +5603,12 @@ document.addEventListener('click',e=>{
   if(a==='backdrop'){ if(e.target!==el) return; if(el.dataset.close==='sheet') ACTIONS.closeSheet(); else closeModalUI(); return; }
   const fn=ACTIONS[a]; if(fn){ e.preventDefault(); fn(el.dataset,el,e); }
 });
-document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.actChange==='stockSort'){ S.stockSort=t.value; render(); } });
+document.addEventListener('change',e=>{ const t=e.target, a=t.dataset&&t.dataset.actChange;
+  if(a==='stockSort'){ S.stockSort=t.value; render(); }
+  else if(a==='rcFile'){ const f=t.files&&t.files[0]; t.value=''; if(f) rcRun(f); }
+  else if(a==='rcAssign'){ const x=RCPT&&RCPT.rest[+t.dataset.i]; if(x&&PART[t.value]){ RCPT.rest.splice(+t.dataset.i,1);
+      const it=Object.assign({id:t.value,src:x.text,q:x.q,on:true,st:PART[t.value].storageType},rcAmount(t.value,x.q)); RCPT.items=rcMerge(RCPT.items.concat([it])); rcKeep(renderReceiptSheet); } }
+});
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(TOUR) endTour(); else if(MODAL) closeModalUI(); else if($('#sheet').innerHTML) closeSheetUI(); } });
 
 // ショートカット（?tab=plan など）から開いたとき
@@ -5020,7 +5619,11 @@ if(isStandalone()) askPersist();
 const INCOMING_HASH=(()=>{ const m=location.hash.match(/^#m=([0-9A-Za-z]+)/); if(!m) return null; const href=location.href; try{ history.replaceState(null,'',location.pathname); }catch(e){} try{ return Object.assign(shortToPlan(m[1]),{link:href}); }catch(e){ setTimeout(()=>toast('献立リンクを読み取れませんでした'),300); return null; } })();
 window.addEventListener('hashchange',()=>{ const m=location.hash.match(/^#m=([0-9A-Za-z]+)/); if(!m) return; const href=location.href; try{ history.replaceState(null,'',location.pathname); }catch(e){}
   try{ INCOMING=Object.assign(shortToPlan(m[1]),{link:href}); if(TOUR) endTour(true); renderIncomingSheet(); pushOv(); }catch(e){ toast('献立リンクを読み取れませんでした'); } });
-if(INCOMING_HASH){ INCOMING=INCOMING_HASH; S.tutorialSeen||(tipsReady=false); renderIncomingSheet(); pushOv(); }
+// Android：Googleレンズなどから「共有」された文字（ホーム画面版の share_target）
+const SHARED_TEXT=(()=>{ const q=new URLSearchParams(location.search); if(!q.has('rtext')&&!q.has('rtitle')) return null;
+  try{ history.replaceState(null,'',location.pathname); }catch(e){} return [q.get('rtitle'),q.get('rtext')].filter(Boolean).join('\n').slice(0,20000); })();
+if(SHARED_TEXT!==null){ S.tab='stock'; render(); rcFromText(SHARED_TEXT,'text'); pushOv(); }
+else if(INCOMING_HASH){ INCOMING=INCOMING_HASH; S.tutorialSeen||(tipsReady=false); renderIncomingSheet(); pushOv(); }
 else if(FRESH_INSTALL && isStandalone() && isIOS() && !instState().importAsked){ renderMigrateSheet(true); pushOv(); }
 else if(!S.tutorialSeen) startWelcome(); else { tipsReady=true; maybeTip(); }
 setTimeout(()=>updateFlow(false),3000);
