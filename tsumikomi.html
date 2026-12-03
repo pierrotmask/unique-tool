@@ -508,7 +508,7 @@ body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.12.03.1';
+const APP_VERSION = '2026.12.03.2';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -1633,6 +1633,16 @@ const tireDims = t => ({r:(t[2]*2.54 + 2*t[0]/10*t[1]/100)/2, w:t[0]/10});
 const BODY_OP = [{shell:0.32, glass:0.22, edge:0.4, inner:0.5}, {shell:0.1, glass:0.08, edge:0.16, inner:0.16}];
 let carBodyG = null;
 // 横から見た輪郭を押し出し、角を大きく丸めたパーツを作る（x0〜x1 の範囲）
+// 側面の形（y-z の輪郭）を x0〜x1 に張った殻。skip(p,q) の辺は面を作らない（窓の下端など、車内を横切る板を出さないため）
+function sideShell(sh, x0, x1, mat, skip){
+  const pts = sh.getPoints(12); if(pts.length > 2 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-6) pts.pop();
+  const pos = [], quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for(let i = 0; i < pts.length; i++){ const p = pts[i], q = pts[(i + 1) % pts.length]; if(skip && skip(p, q)) continue; quad([x0, p.x, p.y], [x1, p.x, p.y], [x1, q.x, q.y], [x0, q.x, q.y]); }
+  const cap = new THREE.ShapeGeometry(sh, 12).toNonIndexed().attributes.position.array;
+  for(const x of [x0, x1]) for(let i = 0; i < cap.length; i += 3) pos.push(x, cap[i], cap[i + 1]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+}
 function extrudeSide(sh, x0, x1, bev, mat){
   const g = new THREE.ExtrudeGeometry(sh, {depth:Math.max(1, x1 - x0 - bev*2), bevelEnabled:true, bevelThickness:bev, bevelSize:bev*0.8, bevelSegments:5, curveSegments:12});
   g.applyMatrix4(new THREE.Matrix4().set(0,0,1,0, 1,0,0,0, 0,1,0,0, 0,0,0,1));
@@ -1669,13 +1679,14 @@ function buildCarBody(sp, c, C){
   if(cab){ low.lineTo(yNose - 4, beltZ); }
   else { low.lineTo(yNose - 3, beltZ - 22); low.quadraticCurveTo(yNose - 2, beltZ - 9, yNose + 10, beltZ - 8); low.lineTo(yWB - 6, beltZ); }
   low.lineTo(D + 1, beltZ); low.lineTo(D + 7, Math.min(beltZ, z0)); low.lineTo(D + 7, zb + 6);
-  const lowM = extrudeSide(low, X0, X1, 6, paint); lowM.renderOrder = 4; lowM.castShadow = true; g.add(lowM); addEdges(lowM);
+  const atBelt = (p, q) => Math.abs(p.y - beltZ) < 0.6 && Math.abs(q.y - beltZ) < 0.6;   // 窓の下端の高さの辺（車内を横切る板になる）は作らない
+  const lowM = sideShell(low, X0, X1, paint, atBelt); lowM.renderOrder = 4; lowM.castShadow = true; g.add(lowM); addEdges(lowM);
   // 上半分（キャビン）：内側へすぼめたガラスハウス
   const tumble = Math.min(10, side*0.5 + 4), gh = new THREE.Shape();
   gh.moveTo(D + 1, beltZ); gh.lineTo(D + 1, Math.min(z0, roofZ - 6)); gh.lineTo(Dt - 2, roofZ - 3);
   gh.quadraticCurveTo(Dt - 8, roofZ + 1, Dt - 16, roofZ + 1); gh.lineTo(roofFront + 6, roofZ);
   gh.quadraticCurveTo(roofFront - 1, roofZ, roofFront - 4, roofZ - 6); gh.lineTo(yWB, beltZ); gh.lineTo(D + 1, beltZ);
-  const ghM = extrudeSide(gh, X0 + tumble, X1 - tumble, 5, glassM); ghM.renderOrder = 5; ghM.castShadow = true; g.add(ghM); addEdges(ghM, 60);
+  const ghM = sideShell(gh, X0 + tumble, X1 - tumble, glassM, atBelt); ghM.renderOrder = 5; ghM.castShadow = true; g.add(ghM); addEdges(ghM, 60);
   // ピラーとルーフ（ボディ色）
   const pil = (y0, z0p, y1, z1p, r = 2.6) => { for(const x of [X0 + tumble + 1, X1 - tumble - 1]) g.add(tube([x, y0, z0p], [x, y1, z1p], r, paint, 10)); };
   pil(yWB + 2, beltZ + 1, roofFront - 2, roofZ - 3, 3.2);                               // Aピラー
@@ -1731,7 +1742,10 @@ function buildCarBody(sp, c, C){
   bp.rows.forEach((yb, i) => seatRow(yb, i === bp.rows.length - 1));
   if(sp.yMin >= 0) for(const r of sp.regions) if(!r.folded) g.add(rbMesh(r.x0 + 1, -56, Math.min(-2, cushZ) - 12, r.x1 - 1, -15, Math.min(-2, cushZ), 6, inM));
   g.add(rbMesh(0, yWB + 2, beltZ - 26, W, yWB + 34, beltZ, 6, darkM));
-  const st = new THREE.Mesh(new THREE.TorusGeometry(17, 2, 10, 36), darkM); st.position.set(W*0.72, yWB + 40, beltZ - 4); st.rotation.x = Math.PI/2 - 0.95; g.add(st);
+  // ハンドル：右ハンドル（運転席＝車の右側＝x の小さい側）。運転者の方へ立てて少し上を向ける
+  const fsw = Math.min(52, (W - 24)/2), sx = W/2 - 10 - fsw/2, sy = Math.max(yWB + 22, frontSeat - 80), sz = Math.min(roofZ - 30, cushZ + 38);
+  const st = new THREE.Mesh(new THREE.TorusGeometry(18, 2, 10, 36), darkM); st.position.set(sx, sy, sz); st.rotation.x = -(Math.PI/2 - 0.42); g.add(st);
+  g.add(tube([sx, sy, sz], [sx, sy - 26, sz - 10], 2.2, darkM, 8)); const hubS = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 3, 20), darkM); hubS.position.set(sx, sy, sz); hubS.rotation.x = 0.42; g.add(hubS);
   // タイヤ（車体の幅の内側に収める）
   const tireM = new THREE.MeshStandardMaterial({color:0x17191d, roughness:0.85}), rimM = new THREE.MeshStandardMaterial({color:0xc9ced6, metalness:0.95, roughness:0.22});
   const tw = td.w;
