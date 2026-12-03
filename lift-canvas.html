@@ -1881,7 +1881,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.3.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.3.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -2546,6 +2546,91 @@ function relGuess(exId) {
   if (!best) return null;
   const one = round1(best.v / fam[best.id] * fam[exId] * REL_SAFE * (best.old ? 0.9 : 1));
   return one > 0 ? { srcId: best.id, srcMax: best.v, date: best.date, old: best.old, one } : null;
+}
+
+/* ---------- 検索の単語分け（ワードブレイカー） ----------
+   「ダンベルベントオーバーロウ」で「ベントオーバー・ダンベルロウ」が見つかるように、検索語を単語に分け、
+   すべての単語が名前に入っていれば当てはまりとする（語順・区切りの「・」・空白は問わない）。
+   言い方の違い（ロー／ロウ／ローイング、DB＝ダンベル など）は両方を同じ形にそろえてから比べる */
+const SEARCH_EXTRA = ['ベント', 'オーバー', 'ロー', 'ローイング', 'ワンアーム', 'ハンド', 'サポート', 'リバース', 'グリップ', 'トップ', 'ルーマニアン', 'デッド', 'リフト', 'プッシュ', 'アップ', 'チン', 'ニー', 'レッグ', 'ペック', 'デック', 'トライセップス', 'ラテラル', 'フロント', 'ケーブル'];
+const SEARCH_WORDS = () => SEARCH_WORDS.c || (SEARCH_WORDS.c = [...new Set([...NAME_WORDS, ...SEARCH_EXTRA])].sort((a, b) => b.length - a.length));
+/* 言い方をそろえる（名前と検索語の両方に使う） */
+function searchCanon(s) {
+  let t = IMP.kata(String(s || '').normalize('NFKC').toLowerCase());
+  // 「ロー」は単語の終わり（区切りの前も）なら「ロウ」に（ローラー・ローテーションは変えない）
+  t = t.replace(/ローイング/g, 'ロウ').replace(/ロー(?=$|[^ァ-ヺー])/g, 'ロウ');
+  t = t.replace(/[\s・･\-‐_.,、。'"’`/／()（）[\]［］「」:：~〜＆&]/g, '');
+  t = t.replace(/\bdb/g, 'ダンベル').replace(/\bbb/g, 'バーベル').replace(/\bkb/g, 'ケトルベル').replace(/ロウウ/g, 'ロウ');
+  t = t.replace(/トライセップス/g, 'トライセプス').replace(/ワンアーム/g, 'ワンハンド').replace(/片手/g, 'ワンハンド');
+  return t;
+}
+/* 辞書：よく出る単語＋種目名のうち、よく出る単語で分けきれない部分（「メディシンボール・スラム」→ メディシンボール、スラム） */
+const SEARCH_BASE_C = () => SEARCH_BASE_C.c || (SEARCH_BASE_C.c = [...new Set(SEARCH_WORDS().map(searchCanon).filter((w) => w.length >= 2))].sort((a, b) => b.length - a.length));
+function splitBy(t, dict) {
+  const out = []; let i = 0, rest = '';
+  while (i < t.length) {
+    const w = dict.find((x) => t.startsWith(x, i));
+    if (w) { if (rest) { out.push({ w: rest, u: true }); rest = ''; } out.push({ w }); i += w.length; } else { rest += t[i]; i++; }
+  }
+  if (rest) out.push({ w: rest, u: true });
+  return out;
+}
+const SEARCH_WORDS_C = () => SEARCH_WORDS_C.c || (SEARCH_WORDS_C.c = (() => {
+  const extra = new Set();
+  for (const e of allEx()) for (const p of e.name.replace(/[（(].*?[）)]/g, '').split(/[・＆＋&+\s]/)) for (const x of splitBy(searchCanon(p), SEARCH_BASE_C())) if (x.u && x.w.length >= 2) extra.add(x.w);
+  return [...new Set([...SEARCH_BASE_C(), ...extra])].sort((a, b) => b.length - a.length);
+})());
+/* 検索語を単語に分ける（辞書の長い単語から当てる。辞書にない部分はひとまとまりの単語として残す） */
+function searchTokens(q) {
+  const raw = String(q || '').normalize('NFKC').toLowerCase().trim(); if (!raw) return [];
+  const out = [];
+  for (const part of raw.split(/[\s・･\/／,、]+/).filter(Boolean)) {
+    const t = searchCanon(part); if (!t) continue;
+    if (/^[a-z0-9]+$/.test(t)) { out.push(t); continue; }
+    for (const x of splitBy(t, SEARCH_WORDS_C())) out.push(x.w);
+  }
+  return [...new Set(out)];
+}
+/* 表記ゆれをさらに丸めた形：伸ばす音・小さい「ッ」をとる、小さい文字を大きく、ヴ→ブ など */
+const SMALL = { ァ: 'ア', ィ: 'イ', ゥ: 'ウ', ェ: 'エ', ォ: 'オ', ャ: 'ヤ', ュ: 'ユ', ョ: 'ヨ', ヮ: 'ワ' };
+function searchLoose(t) { return String(t).replace(/[ーッ]/g, '').replace(/[ァィゥェォャュョヮ]/g, (c) => SMALL[c]).replace(/ヴ/g, 'ブ').replace(/ヂ/g, 'ジ').replace(/ヅ/g, 'ズ'); }
+/* a が b のどこかに「k 文字以内の違い」で入っているか（あいまい検索。Sellers の方法） */
+function fuzzyIn(a, b, k) {
+  if (!a) return true; if (a.length > b.length + k) return false;
+  let prev = new Array(a.length + 1); for (let i = 0; i <= a.length; i++) prev[i] = i;
+  for (let j = 1; j <= b.length; j++) {
+    const cur = [0];
+    for (let i = 1; i <= a.length; i++) cur[i] = Math.min(prev[i] + 1, cur[i - 1] + 1, prev[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (cur[a.length] <= k) return true; prev = cur;
+  }
+  return false;
+}
+const noDaku = (t) => String(t).normalize('NFD').replace(/[\u3099\u309a]/g, '').normalize('NFC');
+const HAY = new Map();
+function exHay(e) {
+  const key = e.id + '|' + e.name + '|' + (e.en || ''); let h = HAY.get(key);
+  if (!h) { const c = searchCanon(e.name) + '|' + searchCanon(e.en || ''); h = { c, l: searchLoose(c), en: String(e.en || '').toLowerCase() }; HAY.set(key, h); }
+  return h;
+}
+/* 種目の名前（と英語名）が検索語に当てはまるか。strict：表記ゆれまで（打ち間違いは許さない） */
+function nameMatches(e, q, strict = false) {
+  const toks = searchTokens(q); if (!toks.length) return true;
+  const h = exHay(e);
+  const hit = (t) => h.c.includes(t) || h.en.includes(t) || (searchLoose(t) && h.l.includes(searchLoose(t)));
+  // 打ち間違い：4文字以上で1文字、8文字以上で2文字までの違い
+  // 濁点・半濁点の違い（ベンド／ベント、プレズ／プレス）も許す
+  if (!h.d) h.d = noDaku(h.l);
+  const near = (t) => { const lt = searchLoose(t); if (noDaku(lt) && h.d.includes(noDaku(lt))) return true; const k = lt.length >= 8 ? 2 : lt.length >= 4 ? 1 : 0; return k > 0 && fuzzyIn(noDaku(lt), h.d, k); };
+  for (let i = 0; i < toks.length; i++) {
+    if (hit(toks[i])) continue;
+    if (strict) return false;
+    if (near(toks[i])) continue;
+    // 短い単語の打ち間違い（「ベンド」オーバー）は、となりの単語とつなげて比べる
+    if (i + 1 < toks.length && near(toks[i] + toks[i + 1])) { i++; continue; }
+    if (i > 0 && near(toks[i - 1] + toks[i])) continue;
+    return false;
+  }
+  return true;
 }
 /* ---------- 種目の一言説明（どんな動きか。一覧では1行に収め、詳細では全文） ---------- */
 const EX_DESC = {
@@ -9301,16 +9386,19 @@ function filterEx(q, cat, equip) {
   q = (q || '').trim().toLowerCase(); const qk = q ? IMP.kata(q) : '';
   const cn = new Set(commonHits(q).flatMap((c) => c.ids));
   const fav = new Set(DB.favorites);
-  return allEx().filter((e) => {
+  const base = allEx().filter((e) => {
     if (!exVisible(e)) return false;
     if (cat === '★お気に入り' && !fav.has(e.id)) return false;
     if (cat === '記録あり' && !exSummary(e.id)) return false;
     if (cat === '自分の種目' && !e.custom) return false;
     if (CATEGORIES.includes(cat) && e.part !== cat) return false;
     if (equip && e.equipment !== equip) return false;
-    if (q && !(cn.has(e.id) || e.name.toLowerCase().includes(q) || e.name.includes(qk) || (e.en || '').toLowerCase().includes(q) || e.muscles.some((m) => MUSCLES[m].includes(q) || (isEn() && I18N.text(MUSCLES[m]).toLowerCase().includes(q))))) return false;
     return true;
   });
+  if (!q) return base;
+  // まず「語順・区切り・表記ゆれ」まで（ぴったりに近いもの）。1件もないときだけ、打ち間違いも許すあいまい検索
+  const strict = base.filter((e) => cn.has(e.id) || e.name.toLowerCase().includes(q) || e.name.includes(qk) || (e.en || '').toLowerCase().includes(q) || nameMatches(e, q, true) || e.muscles.some((m) => MUSCLES[m].includes(q) || (isEn() && I18N.text(MUSCLES[m]).toLowerCase().includes(q))));
+  return strict.length ? strict : base.filter((e) => nameMatches(e, q));
 }
 /* 部位の中の分類（動きの種類）。上から順に当てはめ、最後は残り全部 */
 const SUBGROUPS = {
