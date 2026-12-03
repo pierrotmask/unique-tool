@@ -1680,8 +1680,8 @@ html[data-theme="dark"] .done-btn{background:#1a2438}
 .ins-sub{margin:10px 2px 2px;font-size:12px;font-weight:750;color:var(--text-3)}
 .ins-warn .dot,.ins-info .dot{background:var(--text-3)}
 .ins-warn .m b,.ins-info .m b{font-weight:700;color:var(--text)}
-.ins:not(.ins-good) .ev{display:none}
-.ins:not(.ins-good)[open] .ev{display:inline-block}
+.ins .ev{display:none}
+.ins[open] .ev{display:inline-block}
 
 /* ---- 設定：見出しの札の線を消す ---- */
 .set-sec{box-shadow:none}
@@ -1690,8 +1690,8 @@ html[data-theme="dark"] .done-btn{background:#1a2438}
 .exc-h .nm-t,.wo-nav button span{word-break:keep-all;overflow-wrap:anywhere}
 .exc-h .nm>button{align-items:center}
 /* 改善の提案は、閉じているときは見出しだけ（押すと説明と根拠） */
-.ins:not(.ins-good):not([open]) .m>span{display:none}
-.ins:not(.ins-good)>summary{padding:9px 0}
+.ins:not([open]) .m>span{display:none}
+.ins>summary{padding:9px 0}
 
 /* 選択中のチップ・切り替え：塗りの青をやめ、淡い面＋色文字（主役ボタンと区別する） */
 .chip[aria-pressed="true"],.seg.pill button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -1846,6 +1846,17 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
 .hist-row .he i.up{color:var(--ok-2,#30d158)}.hist-row .he i.down{color:var(--text-3)}
 .note-card{padding:10px 12px}
 .note-card textarea{border:0;background:var(--surface-2);min-height:44px}
+/* 今週の状況：いつもの週（4週平均）までの進み具合 */
+.wk-pace{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.wk-pace .tr{display:block;height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.wk-pace .tr i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.wk-pace .tiny{color:var(--muted)}
+.wk-pace b{color:var(--head);font-size:14px;margin:0 2px}
+.cal-cmp{text-align:right;margin-top:6px}
+/* メニュー編集：計画がない種目の「重さを計画」は小さく（各行に同じ大きな点線ボタンを並べない） */
+.mli>.plan-btn:not(.on){flex-basis:100%;justify-content:flex-start;margin:0 0 2px;min-height:32px;border:0;padding:0 0 0 50px;font-size:13px;color:var(--accent);background:none}
+.mli .s b{color:var(--text);font-weight:750}
+.nw{white-space:nowrap}
 
 </style>
 </head>
@@ -1870,7 +1881,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.2.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.3.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -2908,6 +2919,17 @@ const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 /* 数と単語（1 set / 2 sets） */
 function P(n, w, ws) { const s = String(n).trim(); return `${s} ${s.replace(/,/g, '') === '1' ? w : (ws || w + 's')}`; }
 const EN = {
+  "重さを計画": "Plan weight",
+  "WL種目・メニュー・分析（OFFでも記録は残ります）": "WL lifts, menus and analysis (records are kept when OFF)",
+  "<b>ウェイトリフティング機能</b><span>WL種目・メニュー・分析（OFFでも記録は残ります）</span>": "<b>Weightlifting features</b><span>WL lifts, menus and analysis (records are kept when OFF)</span>",
+  "データ量 約#KB（*）。ブラウザのサイトデータを消すと、この端末の記録も消えます。": "Data size: about *KB (*). Clearing the browser's site data also deletes the records on this device.",
+  "localStorage・約5MBまで": "localStorage, up to about 5MB",
+  "Strong・Hevy・FitNotes・Excel・メモから取り込めます。": "Import from Strong, Hevy, FitNotes, Excel or notes.",
+  "全画面で起動し、オフラインでも使えます。": "Opens full screen and works offline.",
+  "先週の同じ曜日まで比": "vs. last week to the same day",
+  "先月の同じ日まで比": "vs. last month to the same day",
+  "前の月比": "vs. previous month",
+  "#か月 横ばい": "Flat over # months",
   "取得できません": "Could not fetch",
   "中身が一致しません": "Contents do not match",
   "はじめて・初心者": "New / Beginner",
@@ -6600,13 +6622,15 @@ function bestSetLabel(sets, ex) {
   return `${b.w > 0 ? fmtNum(b.w) + 'kg × ' : ''}${b.r}${timed ? '秒' : '回'}`;
 }
 /* 週の開始（月曜）ごとの集計 */
-function weeklyAgg(weeks) {
+/* upTo：各週の何日目まで（0＝月曜）を数えるか。先週の「同じ曜日まで」と比べるときに使う */
+function weeklyAgg(weeks, upTo = 6) {
   const thisW = weekStart(ymd());
   const keys = [];
   for (let i = weeks - 1; i >= 0; i--) keys.push(addDays(thisW, -7 * i));
   const map = new Map(keys.map((k) => [k, { week: k, sets: 0, vol: 0, days: new Set(), parts: Object.fromEntries(CATEGORIES.map((c) => [c, 0])), dur: 0 }]));
   for (const s of IDX().sessions) {
     const w = map.get(weekStart(s.date)); if (!w) continue;
+    if (upTo < 6 && daysBetween(w.week, s.date) > upTo) continue;
     w.days.add(s.date);
     if (s.endedAt && s.startedAt) w.dur += s.endedAt - s.startedAt;
     for (const r of s.recs) {
@@ -8469,12 +8493,16 @@ function recommendMenu() {
   }
   if (!DB.menus.length) return null;
   const agg = muscleAgg(28);
+  // 回復度は「今日の状態」と同じ部位の単位（部位内の鍛えた筋肉の平均）で見る。メニューが使う部位のうち一番回復していない部位で判断
+  const partV = Object.fromEntries(partRecovery().parts.map((x) => [x.p, x.v]));
+  const partOf = (k) => Object.keys(STATE_PARTS).find((p) => STATE_PARTS[p].includes(k));
   const lastOf = (id) => DB.sessions.filter((s) => s.menuId === id && s.date).map((s) => s.date).sort().pop();
   let best = null;
   for (const m of DB.menus.filter(menuVisible)) {
     const ids = m.exerciseIds.filter((id) => exMap().has(id)); if (!ids.length) continue;
     const mm = menuMuscles(m);
-    const ready = mm.primary.length ? mm.primary.reduce((a, k) => a + (1 - Math.min(1, agg.fatigue[k] / 6)), 0) / mm.primary.length : 1;
+    const vs = [...new Set(mm.primary.map(partOf).filter(Boolean))].map((p) => partV[p]).filter((v) => v != null);
+    const ready = vs.length ? Math.min(...vs) : 1;
     const last = lastOf(m.id); const days = last ? daysBetween(last, ymd()) : 10;
     // 回復度が半分未満なら、日数の加点はほとんど効かせない（「回復の目安で選ぶ」と食い違わないように）
     const score = ready * 0.7 + Math.min(days, 10) / 10 * 0.3 * (ready >= 0.5 ? 1 : 0.15);
@@ -8605,10 +8633,10 @@ function openMenuEditor(menuId, initialIds) {
     title: m ? 'メニューを編集' : '新しいメニュー', state: st,
     render: () => `<label class="field"><span class="lbl">メニュー名<em>必須</em></span><input class="input" data-in="name" maxlength="30" value="${esc(st.name)}" placeholder="${wlOn() ? '例：WL・スクワットの日' : '例：胸と背中の日'}" autocomplete="off"></label>
       <div class="field"><span class="lbl">種目とセット数（上から順に行います）</span>
-      ${st.ids.length ? `<div class="list">${st.ids.map((id, i) => { const e = getEx(id); const n = st.sets[id] || 3; return `<div class="li mli" style="gap:8px">${exIcon(e)}<div class="m"><div class="t">${esc(e.name)}</div><div class="s">${esc(e.part)}・${esc(e.equipment)}</div>
+      ${st.ids.length ? `<div class="list">${st.ids.map((id, i) => { const e = getEx(id); const n = st.sets[id] || 3; return `<div class="li mli" style="gap:8px">${exIcon(e)}<div class="m"><div class="t">${esc(e.name)}</div><div class="s">${menuLastHtml(e)}</div>
         <div class="stepper" style="margin-top:6px;gap:4px"><button type="button" data-a="sets" data-i="${i}" data-d="-1" aria-label="${esc(e.name)}のセット数を減らす" style="width:40px;height:38px;font-size:18px">−</button><span class="val" style="min-width:60px;font-size:16px">${n}<span class="u">セット</span></span><button type="button" data-a="sets" data-i="${i}" data-d="1" aria-label="${esc(e.name)}のセット数を増やす" style="width:40px;height:38px;font-size:18px">＋</button></div></div>
         <div style="display:flex;flex-direction:column"><button type="button" class="icon-btn" data-a="mv" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(e.name)}を上へ">${ICON.up}</button><button type="button" class="icon-btn" data-a="mv" data-i="${i}" data-d="1" ${i === st.ids.length - 1 ? 'disabled' : ''} aria-label="${esc(e.name)}を下へ">${ICON.down}</button></div>
-        <button type="button" class="icon-btn" data-a="rm" data-i="${i}" aria-label="${esc(e.name)}を外す">${ICON.close}</button>${e.equipment !== '自重' && !isTimed(e) ? `<button type="button" class="plan-btn${st.plan[id] ? ' on' : ''}" data-a="plan" data-i="${i}">${ICON.calc || ''}${st.plan[id] ? `計画 ${esc(planLabel(e, st.plan[id]))}（${esc(planMaxNote(id, st.plan[id]))}）` : 'MAXからRPEで重さを計画する'}</button>` : ''}</div>`; }).join('')}</div>` : '<p class="empty-mini">まだ種目がありません。下のボタンから追加してください。</p>'}
+        <button type="button" class="icon-btn" data-a="rm" data-i="${i}" aria-label="${esc(e.name)}を外す">${ICON.close}</button>${e.equipment !== '自重' && !isTimed(e) ? `<button type="button" class="plan-btn${st.plan[id] ? ' on' : ''}" data-a="plan" data-i="${i}">${ICON.calc || ''}${st.plan[id] ? `計画 ${esc(planLabel(e, st.plan[id]))}（${esc(planMaxNote(id, st.plan[id]))}）` : '重さを計画'}</button>` : ''}</div>`; }).join('')}</div>` : '<p class="empty-mini">まだ種目がありません。下のボタンから追加してください。</p>'}
       <div style="height:10px"></div><button type="button" class="btn btn-line btn-block" data-a="add">${ICON.plus}種目を追加</button></div>
       <button type="button" class="btn btn-primary btn-block btn-lg" data-a="save">${ICON.check}保存する</button>
       ${m ? `<button type="button" class="btn btn-danger-line btn-block" style="margin-top:10px" data-a="del">${ICON.trash}このメニューを削除</button>` : ''}`,
@@ -8635,6 +8663,13 @@ function openMenuEditor(menuId, initialIds) {
   });
 }
 
+/* メニュー編集の各種目：前回の最高のセット（重さ×回数・いつ）。記録がなければ部位・器具 */
+function menuLastHtml(e) {
+  const r = exRecords(e.id)[0]; const st = r ? setsStats(work(r), e) : null;
+  if (!st || !st.n) return `${esc(e.part)}・${esc(e.equipment)}`;
+  const v = st.top && st.top.w > 0 ? `${fmtNum(st.top.w)}kg×${st.top.r}` : `${st.maxR}${unitOf(e)}`;
+  return `前回 <b class="num">${v}</b> ・ <span class="nw">${fmtRelDay(r.date)}</span>`;
+}
 function deleteMenu(m) {
   const i = DB.menus.indexOf(m); if (i < 0) return;
   DB.menus.splice(i, 1); touch(); refreshAll();
@@ -8689,8 +8724,14 @@ function renderCal() {
     if (ses.length) { mDays++; for (const s of ses) { mSets += s.sets; mVol += s.vol; if (s.endedAt && s.startedAt) mDur += s.endedAt - s.startedAt; } }
     h += `<button type="button" class="day ${ds === ymd() ? 'today' : ''} ${ds === UI.calSel ? 'sel' : ''} ${ds > ymd() ? 'future' : ''}" data-a="calSel" data-d="${ds}" aria-label="${mo}月${d}日${ses.length ? '（記録あり）' : ''}">${dayRingSvg(parts)}<span>${d}</span></button>`;
   }
+  // 前の月と比べる（今月は「先月の同じ日まで」と比べ、月の初めに▼が並ばないように）
+  const curM = UI.calMonth === ymd().slice(0, 7); const pd = new Date(y, mo - 2, 1); const pKey = ymd(pd).slice(0, 7);
+  const lim = curM ? Number(ymd().slice(8, 10)) : 31; const pm = { days: 0, sets: 0, vol: 0, n: 0 };
+  for (const [ds, ss] of byDate) { if (ds.slice(0, 7) !== pKey || Number(ds.slice(8, 10)) > lim) continue; pm.days++; pm.n++; for (const s of ss) { pm.sets += s.sets; pm.vol += s.vol; } }
+  const md = (c, p, u, big) => (pm.n && Math.round(c) !== Math.round(p) ? deltaHtml(c, p, u, big) : '');
   h += `</div><div class="legend">${dataCats().map((c) => `<span><i class="pdot" style="background:${partColor(c)}"></i>${PART_SHORT[c]}</span>`).join('')}</div>
-    <div class="stat4"><div><b>${mDays}<small>日</small></b><span>${mo}月の日数</span></div><div><b>${mSets}</b><span>セット</span></div><div><b>${fmtBig(mVol)}<small>kg</small></b><span>総負荷量</span></div><div><b>${mDur ? durHtml(mDur) : '-'}</b><span>合計時間</span></div></div></div>`;
+    <div class="stat4"><div><b>${mDays}<small>日</small></b><span>${mo}月の日数</span>${md(mDays, pm.days, '日')}</div><div><b>${mSets}</b><span>セット</span>${md(mSets, pm.sets)}</div><div><b>${fmtBig(mVol)}<small>kg</small></b><span>総負荷量</span>${md(mVol, pm.vol, 'kg', true)}</div><div><b>${mDur ? durHtml(mDur) : '-'}</b><span>合計時間</span></div></div>
+    ${pm.n ? `<div class="tiny faint cal-cmp">${curM ? '先月の同じ日まで比' : '前の月比'}</div>` : ''}</div>`;
   const sel = UI.calSel; const ses = byDate.get(sel) || [];
   h += `<section class="sec"><div class="sec-h"><h2>${fmtDateLong(sel)}</h2>${sel <= ymd() ? `<button type="button" class="link" data-a="calAdd">${ICON.plus}記録を追加</button>` : ''}</div>`;
   if (!ses.length) h += `<div class="card empty"><p>${sel > ymd() ? '未来の日付です' : 'この日の記録はありません'}</p></div>`;
@@ -8703,7 +8744,7 @@ function sessionCard(s) {
   return `<article class="card"><div class="card-h"><h3>${esc(s.name)}${s.live ? '<span class="badge ok">記録中</span>' : ''}${s.demo ? '<span class="badge">サンプル</span>' : ''}${s.rating ? ` <span>${['😫', '😕', '🙂', '😀', '🔥'][s.rating - 1]}</span>` : ''}</h3>
     <button type="button" class="icon-btn" data-a="sesMore" data-id="${esc(s.id)}" aria-label="操作">${ICON.more}</button></div>
     <div class="ses-stats">${dur ? `<span>${ICON.clock}${fmtDur(dur)}</span>` : ''}${s.startedAt ? `<span>${fmtClock(s.startedAt)}〜</span>` : ''}<span>${ICON.layers}${s.sets}セット</span><span>${ICON.weight}${fmtBig(s.vol)}kg</span></div>
-    ${s.recs.map((r) => { const ex = getEx(r.exerciseId); const st = setsStats(work(r), ex); return `<button type="button" class="ses-ex" data-a="exDetail" data-id="${esc(r.exerciseId)}"><span class="bar" style="background:${partColor(ex.part)}"></span><div class="m"><b>${esc(ex.name)}</b><span>${st.vol ? `ボリューム ${fmtBig(st.vol)}kg ・ ` : ''}${esc(fmtSets(doneSets(r), ex))}</span>${r.memo ? `<span>📝 ${esc(r.memo)}</span>` : ''}</div></button>`; }).join('')}
+    ${s.recs.map((r) => { const ex = getEx(r.exerciseId); return `<button type="button" class="ses-ex" data-a="exDetail" data-id="${esc(r.exerciseId)}"><span class="bar" style="background:${partColor(ex.part)}"></span><div class="m"><b>${esc(ex.name)}</b><span>${esc(fmtSets(doneSets(r), ex))}</span>${r.memo ? `<span>📝 ${esc(r.memo)}</span>` : ''}</div></button>`; }).join('')}
     ${s.note ? `<div class="hint" style="margin-top:8px">📝 ${esc(s.note)}</div>` : ''}
     <div class="row" style="margin-top:10px"><button type="button" class="btn btn-sm" data-a="sesEdit" data-id="${esc(s.id)}">${ICON.edit}編集</button><button type="button" class="btn btn-sm" data-a="sesAgain" data-id="${esc(s.id)}">${ICON.play}もう一度</button></div></article>`;
 }
@@ -8841,7 +8882,7 @@ function trendRows(limit, mode = 'e1rm') {
 }
 function trendRowHtml(t) {
   return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtNum(t.cur)}<small>${t.unit}</small></div>
-    <div class="d">3か月前から ${deltaHtml(t.cur, t.base, t.unit)} <span class="faint">${t.key === 'e1rm' ? (t.mode === 'w' ? '最高重量' : '推定1RM') : t.key === 'time' ? '最長' : '最多回数'}</span></div></div><div class="spark">${sparkSvg(t.recent.map((p) => p.y), { pr: t.prIdx, color: partColor(t.ex.part) })}</div></button>`;
+    <div class="d">${t.base != null && t.cur === t.base ? '3か月 横ばい' : `3か月前から ${deltaHtml(t.cur, t.base, t.unit)}`} <span class="faint">${t.key === 'e1rm' ? (t.mode === 'w' ? '最高重量' : '推定1RM') : t.key === 'time' ? '最長' : '最多回数'}</span></div></div><div class="spark">${sparkSvg(t.recent.map((p) => p.y), { pr: t.prIdx, color: partColor(t.ex.part) })}</div></button>`;
 }
 /* 分析画面のまとまりを開閉できるようにする（開閉はこの端末に覚える） */
 function foldOpen(k, def) { const f = (DB.ui && DB.ui.anaFold) || {}; return k in f ? !!f[k] : def; }
@@ -8862,12 +8903,19 @@ function renderReview() {
   h += `<div class="fold-bar"><button type="button" class="link" data-a="foldAll" data-v="1">すべて開く</button><button type="button" class="link" data-a="foldAll" data-v="0">すべて閉じる</button></div>`;
   const report = analysisHtml();
   const wk = weeklyAgg(12);
-  h += '\u0001week\u0001'; const tw = wk[wk.length - 1], lw = wk[wk.length - 2];
-  h += `${foldSec('week', 'wk-card', '今週の状況', true)}<span class="tiny faint">先週比</span></div><div class="stat4">
-    <div><b>${tw.days.size}<small>日</small></b><span>日数</span>${deltaHtml(tw.days.size, lw.days.size, '日')}</div>
-    <div><b>${tw.sets}</b><span>セット</span>${deltaHtml(tw.sets, lw.sets)}</div>
-    <div><b>${fmtBig(tw.vol)}<small>kg</small></b><span>総負荷量</span>${deltaHtml(tw.vol, lw.vol, 'kg', true)}</div>
-    <div><b>${tw.dur ? durHtml(tw.dur) : '-'}</b><span>時間</span>${tw.dur || lw.dur ? deltaHtml(Math.round(tw.dur / 60000), Math.round(lw.dur / 60000), '分') : ''}</div></div></section>`;
+  h += '\u0001week\u0001';
+  // 今週は「先週の同じ曜日まで」と比べる（週の初めに先週の合計と比べて▼が並ばないように）
+  const tw = wk[wk.length - 1]; const dow = daysBetween(tw.week, ymd());
+  const lw = dow < 6 ? weeklyAgg(2, dow)[0] : wk[wk.length - 2];
+  const avg4 = wk.slice(-5, -1); const avgSets = avg4.reduce((a, w) => a + w.sets, 0) / 4; const avgDays = avg4.reduce((a, w) => a + w.days.size, 0) / 4;
+  const dl = (c, p, u, big) => (Math.round(c) !== Math.round(p) ? deltaHtml(c, p, u, big) : '');
+  const left = Math.round(avgSets - tw.sets);
+  h += `${foldSec('week', 'wk-card', '今週の状況', true)}<span class="tiny faint">${dow < 6 ? '先週の同じ曜日まで比' : '先週比'}</span></div><div class="stat4">
+    <div><b>${tw.days.size}<small>日</small></b><span>日数</span>${dl(tw.days.size, lw.days.size, '日')}</div>
+    <div><b>${tw.sets}</b><span>セット</span>${dl(tw.sets, lw.sets)}</div>
+    <div><b>${fmtBig(tw.vol)}<small>kg</small></b><span>総負荷量</span>${dl(tw.vol, lw.vol, 'kg', true)}</div>
+    <div><b>${tw.dur ? durHtml(tw.dur) : '-'}</b><span>時間</span>${tw.dur || lw.dur ? deltaHtml(Math.round(tw.dur / 60000), Math.round(lw.dur / 60000), '分') : ''}</div></div>
+    ${avgSets >= 1 ? `<div class="wk-pace"><span class="tr"><i style="width:${Math.min(100, tw.sets / avgSets * 100).toFixed(1)}%"></i></span><span class="tiny">${left > 0 ? L(`いつもの週（4週平均 ${fmtNum(round1(avgDays))}日・${Math.round(avgSets)}セット）まであと<b>${left}</b>セット`, `<b>${left}</b> sets to a usual week (4-wk avg ${fmtNum(round1(avgDays))} days, ${Math.round(avgSets)} sets)`) : L(`いつもの週（4週平均 ${Math.round(avgSets)}セット）を超えました`, `Past a usual week (4-wk avg ${Math.round(avgSets)} sets)`)}</span></div>` : ''}</section>`;
   // 筋肉マップ
   h += '\u0001map\u0001';
   const mode = DB.ui.mapMode; const mf = mapFills(mode);
@@ -9230,7 +9278,7 @@ function analysisHtml() {
     h += `${foldSec('anaRep', '', '回数帯の内訳', false)}<span class="tiny faint">${a.lifted}セット</span></div>
       <div class="rbar">${a.reps.map((n, i) => (n ? `<i style="flex:${n};background:${cols[i]}"></i>` : '')).join('')}</div>
       <div class="legend">${a.reps.map((n, i) => `<span><i class="pdot" style="background:${cols[i]}"></i>${lab[i]} ${Math.round(n / a.lifted * 100)}%</span>`).join('')}</div>
-      <p class="tiny faint" style="margin:6px 0 0">${g === 'str' ? '最大筋力は重い重量（1〜6回程度で限界近く）で最も伸びます。' : g === 'health' ? '健康目的なら回数の決まりはありません。続けやすい重さで行いましょう。' : '限界近くまで行えば、6〜30回のどこでも筋肥大の効果は同程度です。'}</p></section>`;
+    </section>`;
   }
   return h;
 }
@@ -10015,7 +10063,7 @@ function renderSettings() {
     <div class="stack"><button type="button" class="btn btn-block" data-a="guideIntro">${ICON.info}アプリの特徴を見る</button><button type="button" class="btn btn-block" data-a="guideWelcome">${ICON.play}はじめの案内をもう一度見る</button>
     <button type="button" class="btn btn-block" data-a="guideReset">各画面のヒントをもう一度表示する</button>
     <button type="button" class="btn btn-ghost btn-block" data-a="glossary">用語の説明（RPE・1RMなど）</button></div>
-    <div class="sw-row" style="margin-top:6px"><div class="t"><b>はじめて開いた画面でヒントを出す</b><span>記録画面・カレンダー・分析などの使い方を、その場で1回だけ案内します</span></div><label class="switch"><input type="checkbox" data-ch="guideTips" ${s.tipsOff ? '' : 'checked'}><span></span></label></div></details>`;
+    <div class="sw-row" style="margin-top:6px"><div class="t"><b>はじめて開いた画面でヒントを出す</b></div><label class="switch"><input type="checkbox" data-ch="guideTips" ${s.tipsOff ? '' : 'checked'}><span></span></label></div></details>`;
   h += '\u0001backup\u0001';
   h += `${setSecHead('backup', false, `${ICON.cloud} バックアップ`, s.lastBackupAt ? fmtRelDay(ymd(new Date(s.lastBackupAt))) : '未実施', stale || !s.lastBackupAt)}
     <div class="banner ${stale || s.drivePending ? '' : 'info'}" style="margin-bottom:12px"><div class="m"><b>${s.lastBackupAt ? `最終バックアップ：${fmtDateTime(s.lastBackupAt)}` : 'まだバックアップしていません'}</b><br><span class="small">${s.lastBackupAt ? `方法：${esc(s.lastBackupVia)}` : ''}${s.drivePending ? ' ・ ドライブへの自動保存が未完了です' : stale && s.lastBackupAt ? ' ・ 前回のバックアップ以降に記録が増えています' : ''}</span></div></div>
@@ -10056,13 +10104,13 @@ function renderSettings() {
   h += `${setSecHead('display', false, `${ICON.moon} 表示`, s.theme === 'light' ? 'ライト' : s.theme === 'dark' ? 'ダーク' : '端末に合わせる')}<div class="seg">${[['light', 'ライト'], ['dark', 'ダーク'], ['auto', '端末に合わせる']].map(([k, l]) => `<button type="button" data-a="theme" data-v="${k}" aria-pressed="${s.theme === k}">${l}</button>`).join('')}</div></details>`;
   h += '\u0001training\u0001';
   h += `${setSecHead('training', false, `${ICON.timer} トレーニング`, LEVELS[s.level].short + (s.wl ? '・WL' : ''))}
-    <div class="field" style="margin-bottom:8px"><span class="lbl">経験レベル（表示の詳しさ）</span><div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button type="button" data-a="setLevel" data-v="${k}" aria-pressed="${s.level === k}">${v.short}</button>`).join('')}</div><p class="hint" style="margin:6px 2px 0">${LEVELS[s.level].desc}</p><button type="button" class="link" style="margin:4px 2px 0;font-size:13px" data-a="lvCompare">レベルで変わる表示を比べる</button></div>
-    <div class="sw-row" id="wlRow"><div class="t"><b>ウェイトリフティング機能</b><span>スナッチ・クリーン＆ジャークなどのWL種目、WLメニュー、リフト比率・Sinclair分析を表示します。OFFでも記録は消えません</span></div><label class="switch"><input type="checkbox" data-ch="setWl" ${s.wl ? 'checked' : ''}><span></span></label></div>
+    <div class="field" style="margin-bottom:8px"><span class="lbl">経験レベル（表示の詳しさ）</span><div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button type="button" data-a="setLevel" data-v="${k}" aria-pressed="${s.level === k}">${v.short}</button>`).join('')}</div><button type="button" class="link" style="margin:4px 2px 0;font-size:13px" data-a="lvCompare">レベルで変わる表示を比べる</button></div>
+    <div class="sw-row" id="wlRow"><div class="t"><b>ウェイトリフティング機能</b><span>WL種目・メニュー・分析（OFFでも記録は残ります）</span></div><label class="switch"><input type="checkbox" data-ch="setWl" ${s.wl ? 'checked' : ''}><span></span></label></div>
     <div class="field" style="margin:8px 0 6px"><span class="lbl">標準の休憩時間：${fmtSec(s.restSec)}${s.wl ? '（WL種目は最低2:00）' : ''}</span><div class="chip-wrap">${REST_PRESETS.map((v) => `<button type="button" class="chip" data-a="restDef" data-v="${v}" aria-pressed="${s.restSec === v}">${fmtSec(v)}</button>`).join('')}</div></div>
     <div class="sw-row"><div class="t"><b>セット完了で休憩タイマーを自動スタート</b></div><label class="switch"><input type="checkbox" data-ch="setAutoRest" ${s.autoRest ? 'checked' : ''}><span></span></label></div>
     <div class="sw-row"><div class="t"><b>タイマー終了時に音を鳴らす</b></div><label class="switch"><input type="checkbox" data-ch="setSound" ${s.sound ? 'checked' : ''}><span></span></label></div>
     <div class="sw-row"><div class="t"><b>振動（バイブ）</b><span>対応端末のみ</span></div><label class="switch"><input type="checkbox" data-ch="setVib" ${s.vib ? 'checked' : ''}><span></span></label></div>
-    <div class="sw-row"><div class="t"><b>トレーニング中は画面を消さない</b><span>${'wakeLock' in navigator ? 'セットの合間に画面が暗くならないようにします' : 'このブラウザは未対応です（ホーム画面に追加すると使える場合があります）'}</span></div><label class="switch"><input type="checkbox" data-ch="setWake" ${s.wake ? 'checked' : ''}><span></span></label></div></details>`;
+    <div class="sw-row"><div class="t"><b>トレーニング中は画面を消さない</b>${'wakeLock' in navigator ? '' : '<span>このブラウザは未対応です（ホーム画面に追加すると使える場合があります）</span>'}</div><label class="switch"><input type="checkbox" data-ch="setWake" ${s.wake ? 'checked' : ''}><span></span></label></div></details>`;
   h += '\u0001plate\u0001';
   h += `${setSecHead('plate', false, `${ICON.plate} バーの重さ`, `${s.barKg}kg`)}
     <div class="field" style="margin-bottom:6px"><span class="lbl">ウォームアップの自動作成とRM計算に使います</span><div class="chip-wrap">${[20, 15, 10, 7].map((b) => `<button type="button" class="chip" data-a="barKg" data-v="${b}" aria-pressed="${s.barKg === b}">${b}kg</button>`).join('')}</div></div></details>`;
@@ -10075,7 +10123,7 @@ function renderSettings() {
     ${hasDemo() ? '<button type="button" class="btn btn-block" data-a="demoRemove">サンプル記録を削除</button>' : '<button type="button" class="btn btn-block" data-a="demoAdd">サンプル記録を追加（グラフのお試し）</button>'}
     ${HAS_BROKEN ? `<button type="button" class="btn btn-block" data-a="brokenDl">${ICON.download}前に読めなかったデータをファイルに保存</button>` : ''}
     <button type="button" class="btn btn-danger-line btn-block" data-a="resetAll">${ICON.trash}すべてのデータを削除して初期化</button></div>
-    <p class="hint">保存容量の目安：約${fmtNum(round1(JSON.stringify(DB).length / 1024))}KB（保存先：${storeKind === 'IndexedDB' ? 'ブラウザのIndexedDB。30年分でも入る大きさです' : 'ブラウザのlocalStorage（約5MBまで）'}）。ブラウザの「サイトデータ削除」を行うとこの端末の記録は消えますが、Googleドライブかファイルに保存してあれば「復元」で戻せます。</p></details>
+    <p class="hint">データ量 約${fmtNum(round1(JSON.stringify(DB).length / 1024))}KB（${storeKind === 'IndexedDB' ? 'IndexedDB' : 'localStorage・約5MBまで'}）。ブラウザのサイトデータを消すと、この端末の記録も消えます。</p></details>
     <p class="center tiny faint" style="margin:18px 0 8px">LiftCanvas v${APP_VERSION} ・ 種目 ${allEx().length} ・ 保存キー ${STORAGE_KEY}<br>データはこの端末の中だけに保存され、外部に送信されません（Googleドライブ保存を除く）。</p>`;
   // 並び順：よく使う設定を上に、案内（使い方・人に教える）は下に
   const parts = {}; let head = '';
@@ -11834,7 +11882,7 @@ function openImportWizard() {
 function importSettingsHtml() {
   const list = (DB.imports || []).slice().sort((a, b) => b.at - a.at);
   return `${setSecHead('import', false, `${ICON.download} 記録の取り込み`, list.length ? `${list.length}件` : 'ほかのアプリ・メモから')}
-    <p class="small muted" style="margin:0 0 10px">Strong・Hevy・FitNotes などのアプリ、Excel・スプレッドシート、メモ帳の文章から、これまでの記録を取り込めます。</p>
+    <p class="small muted" style="margin:0 0 10px">Strong・Hevy・FitNotes・Excel・メモから取り込めます。</p>
     <button type="button" class="btn btn-primary btn-block" data-a="importWizard">${ICON.upload}これまでの記録を取り込む</button>
     ${list.length ? `<div class="imp-list">${list.map((x) => `<div class="imp-li"><div class="m"><b>${esc(x.label || '取り込み')}</b><span>${x.days}日分・${x.sets}セット${x.body ? `・体重${x.body}日` : ''}${x.from ? ` ・ ${fmtDate(x.from, true)}〜${fmtDate(x.to, true)}` : ''}<br>${esc(fmtDateTime(x.at))}に取り込み</span></div><button type="button" class="btn btn-sm btn-danger-line" data-a="importUndo" data-id="${esc(x.id)}">取り消す</button></div>`).join('')}</div>` : ''}</details>`;
 }
@@ -11906,7 +11954,7 @@ function pwaSettingsCard() {
   const st = isStandalone();
   return `${setSecHead('app', false, `${ICON.download} アプリとして使う`, st ? '追加済み' : '未追加')}
     ${st ? `<p class="small muted" style="margin:0">ホーム画面のアプリとして起動しています。電波がなくても使え、新しい版は自動で更新されます（現在 ${APP_VERSION}）。</p>`
-      : `<p class="small muted" style="margin:0 0 10px">ホーム画面に追加すると、アプリのように全画面で起動でき、オフラインでも使えます。</p>
+      : `<p class="small muted" style="margin:0 0 10px">全画面で起動し、オフラインでも使えます。</p>
       <button type="button" class="btn btn-primary btn-block" data-a="${PWA.prompt ? 'pwaInstall' : 'pwaGuide'}">${ICON.download}ホーム画面に追加${PWA.prompt ? '' : '（手順を見る）'}</button>`}
     <div style="height:8px"></div><button type="button" class="btn btn-ghost btn-block" data-a="pwaDiag">インストール診断（うまくいかない時）</button>
     ${isIOS() ? `<div style="height:10px"></div><button type="button" class="btn btn-line btn-block" data-a="${st ? 'pwaPaste' : 'pwaCopyCode'}">${st ? 'Safari版から記録を引き継ぐ' : '引き継ぎコードをコピー（ホーム画面版へ）'}</button>
