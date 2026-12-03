@@ -508,7 +508,7 @@ body.sheetOn #installCard,body.stepOn #installCard{display:none!important}
 <script type="module">
 import * as THREE from './tsumikomi-three.module.min.js';
 
-const APP_VERSION = '2026.12.01.2';
+const APP_VERSION = '2026.12.03.1';
 const APP = 'tsumikomi';
 const LS_KEY = 'tsumikomi.v1';
 
@@ -519,10 +519,10 @@ const LS_KEY = 'tsumikomi.v1';
 // slope=リアゲートの傾斜角(垂直からの角度°) z0=傾斜が始まる高さ
 // wh*=タイヤハウス(幅・高さ・座席側からの前端/後端) ext=座席を倒したときの延長 step=倒した座席の段差 split=左側の分割比(%) 0=分割なし
 const VEHICLES = [
-  {id:'kei_hw',  name:'軽ハイトワゴン',     sub:'N-BOX／タント級',                 W:112,D:45, H:120,slope:14,z0:72,whW:13,whH:22,whY0:0, whY1:42, ext:80,step:6, split:50,seatName:'後席',pay:200,vis:92},
-  {id:'kei_van', name:'軽バン・箱車',       sub:'エブリイ／ハイゼットカーゴ級・フルフラット', W:136,D:105,H:124,slope:4, z0:30,whW:15,whH:20,whY0:14,whY1:80, ext:85,step:0, split:50,seatName:'後席',pay:350,vis:100},
+  {id:'kei_hw',  name:'軽ハイトワゴン',     sub:'N-BOX／タント級',                 W:112,D:32, H:104,slope:14,z0:72,whW:13,whH:22,whY0:0, whY1:42, ext:80,step:6, split:50,seatName:'後席',pay:200,vis:92},
+  {id:'kei_van', name:'軽バン・箱車',       sub:'エブリイ／ハイゼットカーゴ級・フルフラット', W:141,D:100,H:122,slope:4, z0:30,whW:7,whH:20,whY0:14,whY1:80, ext:82,step:0, split:50,seatName:'後席',pay:350,vis:100},
   {id:'cmp_suv', name:'コンパクトSUV',      sub:'ヤリスクロス／ヴェゼル級',          W:132,D:80, H:76, slope:30,z0:42,whW:18,whH:24,whY0:4, whY1:70, ext:78,step:5, split:40,seatName:'後席',pay:300,vis:60},
-  {id:'mid_suv', name:'ミドルSUV',          sub:'CX-5級・4:2:4分割可倒',        W:140,D:98, H:86, slope:27,z0:44,whW:18,whH:26,whY0:4, whY1:74, ext:88,step:4, split:40,mid:20,seatName:'後席',pay:400,vis:70},
+  {id:'mid_suv', name:'ミドルSUV',          sub:'CX-5級・4:2:4分割可倒',        W:140,D:99, H:86, slope:27,z0:44,whW:17.5,whH:26,whY0:4, whY1:74, ext:85,step:4, split:40,mid:20,seatName:'後席',pay:400,vis:70},
   {id:'minivan', name:'ミドルミニバン',     sub:'ノア／ステップワゴン級・3列目使用時', W:122,D:42, H:122,slope:8, z0:70,whW:12,whH:22,whY0:0, whY1:42, ext:72,step:0, split:50,seatName:'3列目',pay:400,vis:95},
   {id:'hiace',   name:'大型商用バン・箱車', sub:'ハイエース標準ボディ級・5人乗り',    W:152,D:185,H:132,slope:2, z0:25,whW:13,whH:24,whY0:55,whY1:125,ext:60,step:12,split:0, seatName:'後席',pay:1000,vis:105},
 ];
@@ -1192,6 +1192,9 @@ function sanitizeState(s){
   const cc = Object.assign(vehCfg(car.veh === 'custom' ? 'mid_suv' : car.veh), car.cfg && typeof car.cfg === 'object' ? car.cfg : {});
   for(const k in CAR_CFG_RANGE) cc[k] = clamp(num(cc[k], vehCfg('mid_suv')[k]), ...CAR_CFG_RANGE[k]);
   if(cc.whY1 < cc.whY0) cc.whY1 = cc.whY0;
+  // 一度だけ：プリセットを公表値に合わせた（2026.12.03）。寸法を変えていない人だけ新しい値へ
+  if(!(S.vrev >= 2)){ S.vrev = 2; const OLD = {kei_hw:{H:120, D:45}, kei_van:{W:136, whW:15, D:105, ext:85, H:124}, mid_suv:{D:98, ext:88, whW:18, mid:20}};
+    const o = OLD[car.veh]; if(o){ const pv = vehCfg(car.veh), prev = {...pv, ...o}; if(Object.keys(pv).every(k => k === 'mid' && car.veh === 'mid_suv' ? !(cc.mid > 0) || cc.mid === 20 : cc[k] === prev[k])) Object.assign(cc, pv); } }
   // 一度だけ：ミドルSUVのプリセットを 4:2:4 にした（2026.11.30.4）。寸法を変えていない人だけ中央席を付ける
   if(!S.m424){ S.m424 = 1; const pv = vehCfg('mid_suv'); if(car.veh === 'mid_suv' && !(cc.mid > 0) && Object.keys(pv).every(k => k === 'mid' || cc[k] === pv[k])) cc.mid = pv.mid; }
   car.cfg = cc;
@@ -1609,6 +1612,24 @@ const BODY = {
   minivan:{rows:[-90, -182], hood:52, rake:42, belt:0.42, side:12, floorH:52, clear:15, tr:32, rail:false},
   hiace:  {rows:[-96], hood:10, rake:18, belt:0.4, side:9,  floorH:66, clear:18, tr:32, rail:false},
 };
+// 車体の実寸（cm）：各カテゴリーの代表車のメーカー公表値（主要諸元表）の平均。2026-12 調査
+//  L 全長, Wd 全幅, Ht 全高, WB ホイールベース, trF/trR トレッド, clr 最低地上高, tire タイヤサイズ[幅mm,扁平率,リム径inch], iL 室内長
+//  eng：エンジンの位置（front＝ボンネット内、mid＝前席の下）、seatH：床から座面までの高さ（公表値なし・一般的な値）
+const CAR_SPEC = {
+  kei_hw: {L:339.5, Wd:147.5, Ht:175.5, WB:246,   trF:130,   trR:129.5, clr:15,   tire:[155,65,14], iL:212.5, eng:'front', seatH:36,
+           src:'ダイハツ タント（スバル シフォン諸元表）'},
+  kei_van:{L:339.5, Wd:147.5, Ht:189,   WB:245,   trF:130.5, trR:130,   clr:16,   tire:[145,80,12], iL:0,     eng:'mid',   seatH:34,
+           src:'ダイハツ ハイゼットカーゴ（トヨタ ピクシスバン諸元表）'},
+  cmp_suv:{L:409,   Wd:173,   Ht:160,   WB:254,   trF:149.5, trR:150,   clr:17.5, tire:[205,65,16], iL:190,   eng:'front', seatH:30,
+           src:'トヨタ ヤリスクロス・ライズの平均'},
+  mid_suv:{L:467,   Wd:185,   Ht:169,   WB:272,   trF:159,   trR:160.5, clr:20,   tire:[235,60,18], iL:190,   eng:'front', seatH:31,
+           src:'マツダ CX-5・トヨタ RAV4・ハリアー・スバル フォレスターの平均'},
+  minivan:{L:472,   Wd:173,   Ht:187,   WB:287,   trF:150,   trR:151.5, clr:14,   tire:[205,60,16], iL:280.5, eng:'front', seatH:36,
+           src:'トヨタ ノア/ヴォクシー・日産 セレナ・ホンダ ステップワゴンの平均'},
+  hiace:  {L:469.5, Wd:169.5, Ht:198,   WB:257,   trF:146,   trR:146,   clr:18.5, tire:[195,80,15], iL:0,     eng:'mid',   seatH:38,
+           src:'トヨタ ハイエースバン 標準ボディ（Wikipedia の諸元の範囲から代表値。トレッド・タイヤは一般的な値）'},
+};
+const tireDims = t => ({r:(t[2]*2.54 + 2*t[0]/10*t[1]/100)/2, w:t[0]/10});
 const BODY_OP = [{shell:0.32, glass:0.22, edge:0.4, inner:0.5}, {shell:0.1, glass:0.08, edge:0.16, inner:0.16}];
 let carBodyG = null;
 // 横から見た輪郭を押し出し、角を大きく丸めたパーツを作る（x0〜x1 の範囲）
@@ -1620,15 +1641,19 @@ function extrudeSide(sh, x0, x1, bev, mat){
 function buildCarBody(sp, c, C){
   const g = new THREE.Group(); carBodyG = g; shellG.add(g);
   const W = sp.W, D = sp.D, H = sp.H, z0 = Math.min(sp.z0, H), Dt = sp.Dtop;
-  const bp = BODY[S.car.veh] || BODY.mid_suv, lv = BODY_OP[S.body === 1 ? 1 : 0];
-  const side = bp.side, X0 = -side, X1 = W + side, ground = -bp.floorH, zb = ground + bp.clear;
-  const frontSeat = bp.rows[bp.rows.length - 1], roofZ = H + 7, beltZ = Math.max(16, H*bp.belt);
-  const roofFront = frontSeat - 34, rk = Math.tan(bp.rake*Math.PI/180);
-  const yWB = roofFront - (roofZ - beltZ)*rk, cab = bp.hood <= 15, yNose = yWB - bp.hood - (cab ? 4 : 0);
+  const bp = BODY[S.car.veh] || BODY.mid_suv, lv = BODY_OP[S.body === 1 ? 1 : 0], cs = CAR_SPEC[S.car.veh] || CAR_SPEC.mid_suv;
+  // 実寸から：全幅→側面の厚み、全高−荷室高−屋根の厚み→荷室の床の地上高、最低地上高、タイヤ寸法
+  const side = Math.max(3, (cs.Wd - W)/2), X0 = -side, X1 = W + side;
+  const ground = -clamp(cs.Ht - H - 8, 35, 90), zb = ground + cs.clr;
+  const frontSeat = bp.rows[bp.rows.length - 1], roofZ = ground + cs.Ht, beltZ = Math.max(16, H*bp.belt);
+  const td = tireDims(cs.tire), tr = td.r, tz = ground + tr;
+  // 後輪はタイヤハウスの中心、前輪はホイールベース分前、車の前端は全長から
+  const wh = sp.obs.find(o => o.kind === 'wh'), yR = wh ? wh.arch.yc : D*0.45, yRear = D + 7;
+  const yF = yR - cs.WB, yNose = yRear - cs.L, cab = cs.eng === 'mid', rk = Math.tan(bp.rake*Math.PI/180);
+  // フロントガラスの下端：車の前端（全長から）＋カテゴリーごとのボンネット長（キャブオーバーのバンは短い）
+  const yWB = yNose + bp.hood + (cab ? 4 : 0), roofFront = yWB + (roofZ - beltZ)*rk;
   sp.carY0 = yNose - 10;
-  const tr = bp.tr, tz = ground + tr;
-  const wh = sp.obs.find(o => o.kind === 'wh'), yR = wh ? wh.arch.yc : D*0.45;
-  const yF = cab ? frontSeat + 8 : yNose + Math.max(26, bp.hood*0.45);
+  const cabinZ = zb + 16, cushZ = Math.min(cabinZ + cs.seatH, roofZ - 90);   // 車室の床・座面の高さ
   const paint = new THREE.MeshPhysicalMaterial({color:C.body, roughness:0.2, metalness:0.45, clearcoat:1, clearcoatRoughness:0.08, transparent:true, opacity:lv.shell, depthWrite:false, side:THREE.DoubleSide});
   const glassM = new THREE.MeshPhysicalMaterial({color:0x1d2a3a, roughness:0.05, metalness:0.2, transparent:true, opacity:lv.glass, depthWrite:false, side:THREE.DoubleSide});
   const trimM = new THREE.MeshStandardMaterial({color:0x22262d, roughness:0.7, transparent:true, opacity:Math.min(1, lv.shell*2.2), depthWrite:false});
@@ -1681,27 +1706,37 @@ function buildCarBody(sp, c, C){
   const hz = cab ? beltZ - 24 : beltZ - 20;
   for(const x of [[X0 + 4, X0 + 34], [X1 - 34, X1 - 4]]) g.add(rbMesh(x[0], yNose - 4, hz, x[1], yNose + 4, hz + 8, 3, headM));
   // 床下（荷室の床の下の厚み）
-  g.add(rbMesh(X0 + 4, yNose + 14, zb + 2, X1 - 4, D - 2, -0.6, 3, new THREE.MeshStandardMaterial({color:0x2a2e35, roughness:0.9, transparent:true, opacity:Math.min(1, lv.shell*2), depthWrite:false})));
+  g.add(rbMesh(X0 + 4, yNose + 14, zb + 2, X1 - 4, D - 2, -0.6, 3, new THREE.MeshStandardMaterial({color:0x2a2e35, roughness:0.9, transparent:true, opacity:Math.min(1, lv.shell*1.1), depthWrite:false})));
+  // 床下・エンジンまわり：エンジン、燃料タンク（後席の下）、排気管、スペアタイヤ／床下収納（荷室の下）
+  const mechM = new THREE.MeshStandardMaterial({color:0x4a5160, roughness:0.55, metalness:0.5, transparent:true, opacity:Math.min(1, lv.inner*1.4), depthWrite:false});
+  const tankM = new THREE.MeshStandardMaterial({color:0x3b4250, roughness:0.7, transparent:true, opacity:Math.min(1, lv.inner*1.2), depthWrite:false});
+  if(cab){ const ey = frontSeat - 30; g.add(rbMesh(W/2 - 25, ey - 28, zb + 6, W/2 + 25, ey + 18, Math.min(cushZ - 14, zb + 40), 4, mechM)); }
+  else { const ex0 = W/2 - Math.min(38, W*0.28), ex1 = W/2 + Math.min(38, W*0.28), ey0 = yNose + 22, ey1 = Math.max(ey0 + 30, yWB - 12);
+    g.add(rbMesh(ex0, ey0, zb + 14, ex1, ey1, Math.min(beltZ - 8, zb + 14 + Math.min(58, (ey1 - ey0)*0.9)), 5, mechM)); }
+  const ftz1 = Math.min(cabinZ - 2, zb + 24); if(ftz1 > zb + 8) g.add(rbMesh(W*0.22, -62, zb + 6, W*0.78, -14, ftz1, 4, tankM));
+  g.add(tube([W*0.32, cab ? frontSeat - 10 : yWB, zb + 6], [W*0.32, D + 6, zb + 8], 3, mechM, 8));
+  if(-0.6 - (zb + 4) > 14){ const sr = Math.min(32, D*0.32), sp0 = new THREE.Mesh(new THREE.CylinderGeometry(sr, sr, Math.min(20, -0.6 - zb - 6), 30), tankM); sp0.rotation.x = Math.PI/2; sp0.position.set(W/2, Math.max(sr + 4, D*0.62), (zb + 4 - 0.6)/2 + 2); g.add(sp0); }
   // 車内（座席・ダッシュボード・ハンドル）
   const inM = new THREE.MeshStandardMaterial({color:C.seat, map:fabricTex(), roughness:0.95, transparent:true, opacity:lv.inner, depthWrite:lv.inner > 0.4});
   const darkM = new THREE.MeshStandardMaterial({color:0x2a2e36, roughness:0.6, transparent:true, opacity:lv.inner, depthWrite:lv.inner > 0.4});
-  const seatTopZ = Math.min(H*0.8, roofZ - 34);
+  // 座席：床（地上高＋床の構造）から座面まで seatH、背もたれ約62、ヘッドレスト約18（一般的な寸法）
+  const seatTopZ = Math.min(cushZ + 62, roofZ - 24);
   const seatRow = (yb, front) => {
-    const n = front ? 2 : 3, sw = front ? Math.min(54, (W - 24)/2) : (W - 8)/n;
-    const xs = front ? [W/2 - 8 - sw, W/2 + 8] : Array.from({length:n}, (_, i) => 4 + i*sw);
-    for(const x of xs){ g.add(rbMesh(x + 1, yb - 50, -14, x + sw - 1, yb - 4, 6, 5, inM));
-      g.add(rbMesh(x + 2, yb - 12, 0, x + sw - 2, yb, seatTopZ, 6, inM));
+    const n = front ? 2 : 3, sw = front ? Math.min(52, (W - 24)/2) : (W - 8)/n;
+    const xs = front ? [W/2 - 10 - sw, W/2 + 10] : Array.from({length:n}, (_, i) => 4 + i*sw);
+    for(const x of xs){ g.add(rbMesh(x + 1, yb - 52, cushZ - 12, x + sw - 1, yb - 4, cushZ, 5, inM)); g.add(rbMesh(x + sw*0.3, yb - 40, cabinZ, x + sw*0.7, yb - 10, cushZ - 12, 2, darkM));
+      g.add(rbMesh(x + 2, yb - 12, cushZ - 4, x + sw - 2, yb, seatTopZ, 6, inM));
       const hx = x + sw/2; if(seatTopZ + 18 < roofZ - 2) g.add(rbMesh(hx - 12, yb - 11, seatTopZ + 3, hx + 12, yb - 3, seatTopZ + 17, 5, inM)); }
   };
   bp.rows.forEach((yb, i) => seatRow(yb, i === bp.rows.length - 1));
-  if(sp.yMin >= 0) for(const r of sp.regions) if(!r.folded) g.add(rbMesh(r.x0 + 1, -56, -14, r.x1 - 1, -15, 6, 6, inM));
+  if(sp.yMin >= 0) for(const r of sp.regions) if(!r.folded) g.add(rbMesh(r.x0 + 1, -56, Math.min(-2, cushZ) - 12, r.x1 - 1, -15, Math.min(-2, cushZ), 6, inM));
   g.add(rbMesh(0, yWB + 2, beltZ - 26, W, yWB + 34, beltZ, 6, darkM));
   const st = new THREE.Mesh(new THREE.TorusGeometry(17, 2, 10, 36), darkM); st.position.set(W*0.72, yWB + 40, beltZ - 4); st.rotation.x = Math.PI/2 - 0.95; g.add(st);
   // タイヤ（車体の幅の内側に収める）
   const tireM = new THREE.MeshStandardMaterial({color:0x17191d, roughness:0.85}), rimM = new THREE.MeshStandardMaterial({color:0xc9ced6, metalness:0.95, roughness:0.22});
-  const tw = Math.min(24, side + 14);
-  const wheel = (yc) => { for(const left of [true, false]){
-    const tx0 = left ? X0 + 2 : X1 - 2 - tw, tx1 = tx0 + tw;
+  const tw = td.w;
+  const wheel = (yc, trk) => { for(const left of [true, false]){
+    const cxw = W/2 + (left ? -1 : 1)*trk/2, tx0 = cxw - tw/2, tx1 = cxw + tw/2;
     const tg = new THREE.CylinderGeometry(tr, tr, tw, 40); tg.rotateZ(-Math.PI/2);
     const tire = new THREE.Mesh(tg, tireM); tire.position.set((tx0+tx1)/2, yc, tz); tire.castShadow = true; g.add(tire);
     const rgm = new THREE.CylinderGeometry(tr*0.64, tr*0.64, tw + 0.6, 32); rgm.rotateZ(-Math.PI/2);
@@ -1709,7 +1744,7 @@ function buildCarBody(sp, c, C){
     const ox = left ? tx0 - 0.4 : tx1 + 0.4;
     for(let i=0;i<5;i++){ const a = i/5*Math.PI*2; g.add(tube([ox, yc, tz], [ox, yc + Math.cos(a)*tr*0.6, tz + Math.sin(a)*tr*0.6], 2.2, tireM, 6)); }
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 1, 16), tireM); hub.rotation.z = Math.PI/2; hub.position.set(ox, yc, tz); g.add(hub); } };
-  wheel(yR); wheel(yF);
+  wheel(yR, cs.trR); wheel(yF, cs.trF);
   // 地面（影だけを受ける）
   const gnd = new THREE.Mesh(new THREE.PlaneGeometry(W + side*2 + 160, D - yNose + 200), new THREE.ShadowMaterial({opacity:0.22}));
   gnd.position.set(W/2, (D + yNose)/2, ground + 0.1); gnd.receiveShadow = true; g.add(gnd);
@@ -3072,7 +3107,8 @@ function sheetSpace(){
   if(S.mode === 'car'){
     const c = S.car.cfg;
     const cards = VEHICLES.map(v => `<button class="card ${S.car.veh === v.id ? 'on' : ''}" data-act="veh" data-v="${v.id}"><b>${esc(v.name)}</b><small>${esc(v.sub)}</small><span class="dims">${dimHtml(v.W, v.D, v.H)}${dc('ang', v.slope, '°')}</span></button>`).join('');
-    const body = `<div class="sec"><h3>車種タイプ</h3><div class="grid2 g3">${cards}</div></div>
+    const csp = CAR_SPEC[S.car.veh];
+    const body = `<div class="sec"><h3>車種タイプ</h3><div class="grid2 g3">${cards}</div>${csp ? `<p class="note" style="margin-top:6px">車体：${esc(csp.src)}の公表値（全長${fmt(csp.L)}・全幅${fmt(csp.Wd)}・全高${fmt(csp.Ht)}・ホイールベース${fmt(csp.WB)}cm、タイヤ${csp.tire[0]}/${csp.tire[1]}R${csp.tire[2]}）</p>` : ''}</div>
       <div class="sec"><h3>荷室の寸法</h3>${carSideDg()}${carRearDg()}</div>
       <details class="adv"><summary>${ICON.edit}詳細設定</summary>${carDetailSideDg()}${carDetailRearDg()}<div class="fields">${fld('pay','積載重量の目安',c.pay,'kg')}</div></details>`;
     openSheet('space', '荷室の設定', body);
