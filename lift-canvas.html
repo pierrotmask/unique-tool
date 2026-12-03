@@ -1867,6 +1867,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
 .sh-acts .btn{min-width:0;white-space:nowrap;padding:0 8px;gap:6px}
 @media (max-width:360px){.sh-acts .btn{font-size:14px}.sh-acts .btn svg{width:16px;height:16px}}
 .sec-h .sh-ic{margin-left:auto;width:36px;height:36px}
+.sh-wait{aspect-ratio:1080/1350;background:linear-gradient(135deg,#0b1730,#2557d6);opacity:.6}
 
 </style>
 </head>
@@ -1891,7 +1892,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.3.3';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.3.4';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -8514,7 +8515,7 @@ function shBg(c, W, H) {
   const r = c.createRadialGradient(W * 0.9, 80, 10, W * 0.9, 80, 520); r.addColorStop(0, 'rgba(125,211,252,.28)'); r.addColorStop(1, 'rgba(125,211,252,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H);
   shText(c, 'LiftCanvas', 80, 104, '800 32px', 'rgba(255,255,255,.7)');
 }
-function drawShareCanvas(d) {
+function drawShareCanvas(d, body = null) {
   const W = 1080, H = 1350; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   const T = (v) => (isEn() ? I18N.text(String(v)) : String(v));
   shBg(c, W, H);
@@ -8525,11 +8526,21 @@ function drawShareCanvas(d) {
     [[L('種目', 'Exercises'), String(d.items.length)], [L('セット', 'Sets'), String(d.sets)], [L('総負荷量', 'Volume'), fmtBig(d.vol) + 'kg'], [L('自己ベスト', 'PRs'), String(d.prN)]].forEach(([l, v], k) => shTile(c, 80 + (k % 2) * (tw + 24), 300 + Math.floor(k / 2) * 154, tw, 136, l, v));
     const max = d.items.length > 7 ? 6 : 7; const n = Math.min(d.items.length, max) + (d.items.length > max ? 0.6 : 0);
     const step = Math.max(84, Math.min(122, 520 / Math.max(1, n))); let y = 690;
+    // 右側：その日に使った筋肉の人体図（前面・背面）。人体図があるときは種目の一覧を左の列に
+    const BW = 380, BX = W - 80 - BW; const listW = body ? BX - 112 - 24 : W - 192;
+    if (body) {
+      const bh = BW * body.height / body.width; const by = 640;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 24; c.shadowOffsetY = 10; c.drawImage(body, BX, by, BW, bh); c.restore();
+      const lb = [L('前面', 'Front'), L('背面', 'Back')];
+      c.font = `700 24px ${SH_F}`; c.textAlign = 'center';
+      shText(c, lb[0], BX + BW * 100 / 420, by + bh + 34, '700 24px', 'rgba(255,255,255,.6)'); shText(c, lb[1], BX + BW * 320 / 420, by + bh + 34, '700 24px', 'rgba(255,255,255,.6)');
+      c.textAlign = 'left';
+    }
     for (const it of d.items.slice(0, max)) {
       c.fillStyle = partColor(it.ex.part); roundRect(c, 80, y - 32, 10, 74, 5); c.fill();
-      shText(c, T(it.ex.name), 112, y, '800 36px', '#fff', it.pr ? W - 360 : W - 200);
-      if (it.pr) { c.font = `800 26px ${SH_F}`; const lb = L('自己ベスト', 'PR'); const w = c.measureText(lb).width + 64; c.fillStyle = '#facc15'; roundRect(c, W - 80 - w, y - 30, w, 42, 21); c.fill(); shText(c, '🏆' + lb, W - 80 - w + 16, y + 0, '800 26px', '#1f2937'); }
-      shText(c, fmtSets(it.ds.filter(isWork), it.ex) || fmtSets(it.ds, it.ex), 112, y + 42, '600 28px', 'rgba(255,255,255,.72)', W - 200);
+      shText(c, T(it.ex.name), 112, y, '800 36px', '#fff', listW);
+      const sets = fmtSets(it.ds.filter(isWork), it.ex) || fmtSets(it.ds, it.ex);
+      shText(c, it.pr ? `🏆 ${L('自己ベスト', 'PR')}  ${sets}` : sets, 112, y + 42, it.pr ? '800 28px' : '600 28px', it.pr ? '#facc15' : 'rgba(255,255,255,.72)', listW);
       y += step;
     }
     if (d.items.length > max) shText(c, L(`ほか ${d.items.length - max} 種目`, `+${d.items.length - max} more`), 112, y - 10, '600 28px', 'rgba(255,255,255,.7)');
@@ -8586,6 +8597,25 @@ function shParts(c, parts, y, W) {
   y += 54; x = 80;
   for (const p of CATEGORIES) { const n = parts[p] || 0; if (!n) continue; const t = `${T(PART_SHORT[p])} ${Math.round(n / tot * 100)}%`; c.font = `700 26px ${SH_F}`; const w = c.measureText(t).width + 50; if (x + w > W - 80) break; c.fillStyle = partColor(p); c.beginPath(); c.arc(x + 9, y - 9, 9, 0, Math.PI * 2); c.fill(); shText(c, t, x + 26, y, '700 26px', 'rgba(255,255,255,.82)'); x += w; }
 }
+/* その日に使った筋肉の人体図を画像に（主に使った筋肉＝部位の色、補助＝薄い色）。SVG を単体で描ける形にして読み込む */
+function shareBodySvg(d) {
+  const fills = menuMuscles({ exerciseIds: d.items.map((x) => x.ex.id) }).fills;
+  const defs = (bodyDefs().match(/<defs>([\s\S]*)<\/defs>/) || [])[1] || '';
+  const css = '.bd-sil,.bd-head{fill:#2a3b63;stroke:#7d95cc;stroke-width:1.5}.bd-m{fill:#364c7e;stroke:#17264a;stroke-width:1.5}.bd-m.on{stroke:#17264a}.bd-vol{stroke:none}';
+  return bodySvg(fills, { labels: false }).replace(/^<svg ([^>]*)>/, (m, a) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="840" height="892" ${a.replace(/class="[^"]*"/, '').replace(/role="img"/, '')}><defs>${defs}</defs><style>${css}</style>`);
+}
+function shareBodyImage(d) {
+  return new Promise((res) => {
+    try { const img = new Image(); const t = setTimeout(() => res(null), 3000); img.onload = () => { clearTimeout(t); res(img); }; img.onerror = () => { clearTimeout(t); res(null); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(shareBodySvg(d)); } catch (e) { res(null); }
+  });
+}
+/* シェアの画像（1日の記録は人体図つき。人体図が読めない端末では人体図なし） */
+async function shareCanvas(d) {
+  const body = d && d.kind === 'day' && d.items.length ? await shareBodyImage(d) : null;
+  let cv = drawShareCanvas(d, body);
+  try { cv.toDataURL('image/png'); } catch (e) { cv = drawShareCanvas(d, null); }   // 念のため：画像が書き出せない端末では人体図なしで
+  return cv;
+}
 /* 文章のまとめ（LINE などに貼る用） */
 function shareText(d) {
   const T = (v) => (isEn() ? I18N.text(String(v)) : String(v));
@@ -8606,17 +8636,21 @@ function shareDates() { return [...IDX().byDate.keys()].filter((d) => (IDX().byD
 function openShare(opt = {}) {
   const dates = shareDates();
   const st = { kind: opt.kind || 'period', date: opt.date && dates.includes(opt.date) ? opt.date : dates[dates.length - 1], days: opt.days || 30, url: '', blob: null, data: null, cv: null };
-  const build = () => {
+  let seq = 0;
+  const build = async () => {
+    const my = ++seq;
     st.data = st.kind === 'day' ? shareDayData(st.date) : sharePeriodData(st.days);
-    if (st.url) URL.revokeObjectURL(st.url); st.url = ''; st.blob = null;
-    if (!st.data) return;
-    st.cv = drawShareCanvas(st.data);
-    st.blobP = new Promise((res) => st.cv.toBlob((b) => { st.blob = b; res(b); }, 'image/png'));
-    st.url = st.cv.toDataURL('image/png');
+    st.url = ''; st.blob = null;
+    if (!st.data) { st.blobP = Promise.resolve(null); return; }
+    let done; st.blobP = new Promise((r) => { done = r; });
+    const cv = await shareCanvas(st.data); if (my !== seq) return;
+    st.cv = cv; st.url = cv.toDataURL('image/png');
+    cv.toBlob((b) => { st.blob = b; done(b); }, 'image/png');
+    if (p) p.render();
   };
-  build();
   const fileName = () => `liftcanvas_${st.kind === 'day' ? st.date : `${st.days}d_${ymd()}`}.png`;
-  const p = openPage({
+  let p = null;
+  p = openPage({
     title: L('記録をシェア', 'Share your training'), state: st,
     render: () => {
       const i = dates.indexOf(st.date);
@@ -8624,7 +8658,7 @@ function openShare(opt = {}) {
         ${st.kind === 'day'
     ? `<div class="sh-date"><button type="button" class="icon-btn" data-a="dmove" data-d="-1" ${i <= 0 ? 'disabled' : ''} aria-label="${L('前の記録の日', 'Previous day')}">${ICON.chevL}</button><b>${st.date ? fmtDateLong(st.date) : '-'}</b><button type="button" class="icon-btn" data-a="dmove" data-d="1" ${i < 0 || i >= dates.length - 1 ? 'disabled' : ''} aria-label="${L('次の記録の日', 'Next day')}">${ICON.chevR}</button></div>`
     : `<div class="chip-wrap sh-per">${SHARE_PERIODS.map(([n, ja, en]) => `<button type="button" class="chip" data-a="per" data-v="${n}" aria-pressed="${st.days === n}">${L(ja, en)}</button>`).join('')}</div>`}
-        ${st.data ? `<div class="sh-prev"><img src="${st.url}" alt="${L('シェアする画像', 'Image to share')}"></div>
+        ${st.data ? `<div class="sh-prev">${st.url ? `<img src="${st.url}" alt="${L('シェアする画像', 'Image to share')}">` : '<div class="sh-wait"></div>'}</div>
         <div class="sh-acts"><button type="button" class="btn btn-primary" data-a="copy">${ICON.copy}${L('画像をコピー', 'Copy image')}</button><button type="button" class="btn" data-a="share">${ICON.share}${L('共有', 'Share')}</button>
           <button type="button" class="btn" data-a="save">${ICON.download}${L('保存', 'Save')}</button><button type="button" class="btn" data-a="text">${ICON.copy}${L('文章でコピー', 'Copy text')}</button></div>`
     : `<div class="card empty"><p>${L('シェアできる記録がまだありません', 'No workouts to share yet')}</p></div>`}`;
@@ -8637,7 +8671,7 @@ function openShare(opt = {}) {
         // 画像のコピー：Safari はタップの中で ClipboardItem を作る必要があるので、作りかけの Promise を渡す
         try {
           if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) throw new Error('no');
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': st.blob || st.blobP })]);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': st.blob || st.blobP.then((b) => b || Promise.reject(new Error('no image'))) })]);
           toast(L('画像をコピーしました。LINE などに貼り付けられます', 'Image copied — paste it anywhere'), 'ok');
         } catch (e) { toast(L('この端末では画像をコピーできません。「共有」か「保存」をお使いください', 'This device can\'t copy images. Use Share or Save')); }
       },
@@ -8650,6 +8684,7 @@ function openShare(opt = {}) {
       text: async () => { const t = shareText(st.data); try { await navigator.clipboard.writeText(t); toast(L('まとめの文章をコピーしました', 'Summary copied'), 'ok'); } catch (e) { promptSheet({ title: L('まとめの文章', 'Summary'), label: L('長押しでコピーしてください', 'Long-press to copy'), value: t, ok: L('閉じる', 'Close'), maxlength: 4000 }); } }
     }
   });
+  build();
   return p;
 }
 function ACT_SHARE_SAVE(blob, name) {
