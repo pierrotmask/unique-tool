@@ -1857,6 +1857,16 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
 .mli>.plan-btn:not(.on){flex-basis:100%;justify-content:flex-start;margin:0 0 2px;min-height:32px;border:0;padding:0 0 0 50px;font-size:13px;color:var(--accent);background:none}
 .mli .s b{color:var(--text);font-weight:750}
 .nw{white-space:nowrap}
+/* 記録をシェア */
+.sh-date{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:4px;border-radius:14px;background:var(--surface-2)}
+.sh-date b{font-size:16px;color:var(--head)}
+.sh-per{margin:0 0 10px}
+.sh-prev{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.18);max-width:420px;margin:0 auto}
+.sh-prev img{display:block;width:100%;height:auto}
+.sh-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px auto 0;max-width:420px}
+.sh-acts .btn{min-width:0;white-space:nowrap;padding:0 8px;gap:6px}
+@media (max-width:360px){.sh-acts .btn{font-size:14px}.sh-acts .btn svg{width:16px;height:16px}}
+.sec-h .sh-ic{margin-left:auto;width:36px;height:36px}
 
 </style>
 </head>
@@ -1881,7 +1891,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.3.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.3.3';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -3004,6 +3014,9 @@ const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 /* 数と単語（1 set / 2 sets） */
 function P(n, w, ws) { const s = String(n).trim(); return `${s} ${s.replace(/,/g, '') === '1' ? w : (ws || w + 's')}`; }
 const EN = {
+  "この日の記録をシェア": "Share this day",
+  "記録をシェア": "Share your training",
+  "シェア": "Share",
   "重さを計画": "Plan weight",
   "WL種目・メニュー・分析（OFFでも記録は残ります）": "WL lifts, menus and analysis (records are kept when OFF)",
   "<b>ウェイトリフティング機能</b><span>WL種目・メニュー・分析（OFFでも記録は残ります）</span>": "<b>Weightlifting features</b><span>WL lifts, menus and analysis (records are kept when OFF)</span>",
@@ -7801,11 +7814,11 @@ function showSummary(sm) {
       <div class="field"><span class="lbl">今日の調子</span><div class="seg">${['😫', '😕', '🙂', '😀', '🔥'].map((e, k) => `<button type="button" data-a="rate" data-v="${k + 1}" aria-label="今日の調子：${['とても悪い', '悪い', 'ふつう', '良い', '最高'][k]}" aria-pressed="${st.rating === k + 1}" style="font-size:22px">${e}</button>`).join('')}</div></div>
       <label class="field"><span class="lbl">ひとことメモ</span><textarea class="input" data-in="note" rows="2" placeholder="${wlOn() ? '例：スナッチのスピードが良かった' : '例：ベンチのフォームが安定してきた'}">${esc(st.note)}</textarea></label>
       ${sm.items.map((it) => `<div class="ses-ex"><span class="bar" style="background:${partColor(it.ex.part)}"></span><div class="m"><b>${esc(it.ex.name)} ${it.beats ? `<span class="badge beat">前回超え×${it.beats}</span>` : ''}${it.pr ? '<span class="badge pr">自己ベスト</span>' : ''}</b><span>${esc(fmtSets(it.ds, it.ex))}</span></div></div>`).join('')}`,
-    foot: () => `<button type="button" class="btn" data-a="share">${ICON.share}<span class="w-lg">画像で</span>共有</button>${!sm.menuId ? `<button type="button" class="btn" data-a="saveMenu">メニュー化</button>` : ''}<button type="button" class="btn btn-primary" data-a="done">閉じる</button>`,
+    foot: () => `<button type="button" class="btn" data-a="share">${ICON.share}シェア</button>${!sm.menuId ? `<button type="button" class="btn" data-a="saveMenu">メニュー化</button>` : ''}<button type="button" class="btn btn-primary" data-a="done">閉じる</button>`,
     inputs: { note: (el) => { st.note = el.value; } },
     actions: {
       rate: (el, e, s) => { st.rating = Number(el.dataset.v); s.render(); },
-      share: () => shareSessionImage(sm),
+      share: (el, e, s) => { s.close(); openShare({ kind: 'day', date: sm.date }); },   // まとめを閉じてから（シートの下に隠れないように。調子・メモは閉じるときに保存）
       saveMenu: async () => { const n = await promptSheet({ title: 'メニューとして保存', label: 'メニュー名', value: sm.name === 'フリートレーニング' ? '' : sm.name, placeholder: '例：脚の日' }); if (!n) return; const plan = {}; for (const id of sm.exerciseIds) if (sm.plan && sm.plan[id]) plan[id] = sm.plan[id]; DB.menus.push({ id: uid('menu'), name: n, exerciseIds: sm.exerciseIds, sets: {}, ...(Object.keys(plan).length ? { plan } : {}), updatedAt: Date.now() }); touch(); toast('メニューに保存しました', 'ok'); refreshAll(); },
       done: (el, e, s) => s.close()
     },
@@ -7817,41 +7830,7 @@ function showSummary(sm) {
   });
 }
 
-/* ---------- 共有画像 ---------- */
-async function shareSessionImage(sm) {
-  const W = 1080, H = 1350; const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const c = cv.getContext('2d');
-  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0f2342'); g.addColorStop(0.6, '#1e3a8a'); g.addColorStop(1, '#2563eb');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const F = '"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
-  const T = (v) => (isEn() ? I18N.text(String(v)) : v);   // 画像の中の文字も英語に
-  c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `700 34px ${F}`; c.fillText('LiftCanvas', 80, 110);
-  c.fillStyle = '#fff'; c.font = `800 64px ${F}`; c.fillText(T(sm.name).slice(0, isEn() ? 24 : 16), 80, 200);
-  c.fillStyle = 'rgba(255,255,255,.8)'; c.font = `600 36px ${F}`; c.fillText(`${fmtDate(sm.date, true)}  ・  ${fmtDur(sm.ms)}`, 80, 260);
-  const kp = [['種目', sm.items.length + ''], ['セット', sm.sets + ''], ['総負荷量', fmtBig(sm.vol) + 'kg'], ['前回超え', sm.beats + '']];
-  kp.forEach(([l, v], k) => {
-    const x = 80 + (k % 2) * 470, y = 320 + Math.floor(k / 2) * 170;
-    c.fillStyle = 'rgba(255,255,255,.12)'; roundRect(c, x, y, 450, 150, 28); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `700 30px ${F}`; c.fillText(T(l), x + 32, y + 52);
-    c.fillStyle = '#fff'; c.font = `800 56px ${F}`; c.fillText(v, x + 32, y + 120);
-  });
-  let y = 720;
-  c.font = `700 34px ${F}`;
-  for (const it of sm.items.slice(0, 7)) {
-    c.fillStyle = partColor(it.ex.part); roundRect(c, 80, y - 30, 10, 40, 5); c.fill();
-    c.fillStyle = '#fff'; c.font = `800 36px ${F}`; c.fillText(T(it.ex.name).slice(0, isEn() ? 30 : 18) + (it.pr ? '  🏆' : ''), 110, y);
-    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `600 28px ${F}`; c.fillText(fmtSets(it.ds, it.ex).slice(0, 40), 110, y + 40);
-    y += 90;
-  }
-  if (sm.items.length > 7) { c.fillStyle = 'rgba(255,255,255,.7)'; c.font = `600 28px ${F}`; c.fillText(L(`ほか ${sm.items.length - 7} 種目`, `+${sm.items.length - 7} more`), 110, y); }
-  const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
-  const file = new File([blob], `liftcanvas_${sm.date}.png`, { type: 'image/png' });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'LiftCanvas', text: `${T(sm.name)}${L('（', ' (')}${fmtDate(sm.date)}${L('）', ')')}` }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
-  const url = URL.createObjectURL(blob); const aEl = document.createElement('a'); aEl.href = url; aEl.download = file.name; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast('画像を保存しました');
-}
+/* ---------- 共有画像（描画の共通部品。シェアの画面は 58_share.js） ---------- */
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 /* ---------- ウォームアップ自動作成 ---------- */
@@ -8459,6 +8438,225 @@ QA.apply = (items) => {
   return `反映しました：${parts.join('、')}`;
 };
 Object.assign(ACT, { qaOpen: () => openQuickAdd({ listen: true }) });
+/* =====================================================================
+   記録をシェア：「ある1日の記録」と「期間のハイライト」を画像（1080×1350）にして、
+   コピー・共有・保存・文章でコピーができる。画像は端末の中で作り、外部には送らない
+   ===================================================================== */
+const SHARE_PERIODS = [[7, '1週間', '1 week'], [30, '1か月', '1 month'], [90, '3か月', '3 months'], [365, '1年', '1 year']];
+/* ある日の記録（同じ日の複数回はまとめる）。自己ベストはその日より前の記録と比べる */
+function shareDayData(date) {
+  const ses = (IDX().byDate.get(date) || []).filter((s) => !s.live);
+  if (!ses.length) return null;
+  const items = []; let sets = 0, vol = 0, ms = 0;
+  for (const s of [...ses].reverse()) {
+    if (s.endedAt && s.startedAt) ms += s.endedAt - s.startedAt;
+    for (const r of s.recs) {
+      const ex = getEx(r.exerciseId); const ws = work(r); const ds = doneSets(r); if (!ds.length) continue;
+      const st = setsStats(ws, ex); sets += ws.length; vol += st.vol;
+      const before = exRecords(r.exerciseId).filter((x) => x.date < date);
+      let pr = false;
+      if (before.length && ws.length) {
+        let mw = 0, me = 0, mr = 0; for (const b of before) { const t = setsStats(work(b), ex); mw = Math.max(mw, t.maxW); me = Math.max(me, t.e1rm); mr = Math.max(mr, t.maxR); }
+        const bw = ex.equipment === '自重' || isTimed(ex);
+        pr = bw ? st.maxR > mr : (st.maxW > mw && st.maxW > 0) || st.e1rm > me + 0.05;
+      }
+      items.push({ ex, ds, st, pr });
+    }
+  }
+  const names = [...new Set(ses.map((s) => s.name))];
+  return { kind: 'day', date, names, items, sets, vol, ms, prN: items.filter((x) => x.pr).length, parts: [...new Set(items.map((x) => x.ex.part))] };
+}
+/* 期間のハイライト（今日までの days 日間）。前の同じ長さの期間と比べる */
+function sharePeriodData(days) {
+  const to = ymd(); const from = addDays(to, -(days - 1)); const pFrom = addDays(from, -days), pTo = addDays(from, -1);
+  const sum = (a, b) => { const o = { days: 0, sets: 0, vol: 0, ms: 0 }; for (const [d, ss] of IDX().byDate) { if (d < a || d > b) continue; o.days++; for (const s of ss) { o.sets += s.sets; o.vol += s.vol; if (s.endedAt && s.startedAt) o.ms += s.endedAt - s.startedAt; } } return o; };
+  const cur = sum(from, to), prev = sum(pFrom, pTo);
+  if (!cur.days) return { kind: 'period', days, from, to, empty: true };
+  // 自己ベスト（種目ごとに期間内の最後の更新）
+  const seen = new Set(); const prs = [];
+  for (const p of prEvents()) { if (p.date < from || p.date > to || seen.has(p.ex.id)) continue; seen.add(p.ex.id); prs.push(p); }
+  const prN = prEvents().filter((p) => p.date >= from && p.date <= to).length;
+  // 伸びた種目：期間の前までの最高 → 期間内の最高（推定1RM）
+  const gains = [];
+  for (const [id, list] of IDX().byEx) {
+    const ex = getEx(id); if (isTimed(ex) || ex.equipment === '自重') continue;
+    let b = 0, c = 0; for (const r of list) { const e = setsStats(work(r), ex).e1rm; if (r.date < from) b = Math.max(b, e); else if (r.date <= to) c = Math.max(c, e); }
+    if (b > 0 && c > b) gains.push({ ex, b: round1(b), c: round1(c), pct: (c / b - 1) * 100 });
+  }
+  gains.sort((x, y) => y.pct - x.pct);
+  // 部位ごとのセット数と、日ごとのセット数（活動の図）
+  const parts = {}; const daily = new Map();
+  for (const [d, ss] of IDX().byDate) {
+    if (d < from || d > to) continue;
+    for (const s of ss) for (const r of s.recs) { const ex = getEx(r.exerciseId); const n = work(r).length; parts[ex.part] = (parts[ex.part] || 0) + n; daily.set(d, (daily.get(d) || 0) + n); }
+  }
+  return { kind: 'period', days, from, to, cur, prev, prs: prs.slice(0, 3), prN, gains: gains.slice(0, 3), parts, daily };
+}
+
+/* ---------- 画像を描く ---------- */
+const SH_F = '"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif';
+function shFit(c, s, max) { s = String(s); if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
+function shText(c, s, x, y, font, color, max) { c.font = `${font} ${SH_F}`; c.fillStyle = color; c.fillText(max ? shFit(c, s, max) : s, x, y); }
+function shTile(c, x, y, w, h, label, value, delta) {
+  c.fillStyle = 'rgba(255,255,255,.10)'; roundRect(c, x, y, w, h, 26); c.fill();
+  shText(c, label, x + 28, y + 46, '700 28px', 'rgba(255,255,255,.72)', w - 56);
+  shText(c, value, x + 28, y + 108, '800 52px', '#fff', w - 56);
+  if (delta) shText(c, delta.t, x + 28, y + 148, '700 26px', delta.up ? '#6ee7b7' : 'rgba(255,255,255,.55)', w - 56);
+}
+function shDelta(cur, prev, unit = '', big = false) {
+  if (!prev) return null; /* 前の期間に記録がなければ比べない */ const d = cur - prev; if (Math.round(d) === 0) return { t: L('前の期間と同じ', 'Same as before'), up: false };
+  const v = big ? fmtBig(Math.abs(d)) : fmtNum(round1(Math.abs(d)));
+  return { t: `${d > 0 ? '▲' : '▼'}${v}${unit} ${L('前の期間比', 'vs prev.')}`, up: d > 0 };
+}
+function shBg(c, W, H) {
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1730'); g.addColorStop(0.55, '#14306b'); g.addColorStop(1, '#2557d6');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const r = c.createRadialGradient(W * 0.9, 80, 10, W * 0.9, 80, 520); r.addColorStop(0, 'rgba(125,211,252,.28)'); r.addColorStop(1, 'rgba(125,211,252,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H);
+  shText(c, 'LiftCanvas', 80, 104, '800 32px', 'rgba(255,255,255,.7)');
+}
+function drawShareCanvas(d) {
+  const W = 1080, H = 1350; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const T = (v) => (isEn() ? I18N.text(String(v)) : String(v));
+  shBg(c, W, H);
+  if (d.kind === 'day') {
+    shText(c, fmtDateLong(d.date), 80, 196, '800 66px', '#fff', W - 160);
+    shText(c, [d.names.map(T).join(' / '), d.ms ? fmtDur(d.ms) : ''].filter(Boolean).join(`  ${L('・', '·')}  `), 80, 254, '600 34px', 'rgba(255,255,255,.8)', W - 160);
+    const tw = (W - 160 - 24) / 2;
+    [[L('種目', 'Exercises'), String(d.items.length)], [L('セット', 'Sets'), String(d.sets)], [L('総負荷量', 'Volume'), fmtBig(d.vol) + 'kg'], [L('自己ベスト', 'PRs'), String(d.prN)]].forEach(([l, v], k) => shTile(c, 80 + (k % 2) * (tw + 24), 300 + Math.floor(k / 2) * 154, tw, 136, l, v));
+    const max = d.items.length > 7 ? 6 : 7; const n = Math.min(d.items.length, max) + (d.items.length > max ? 0.6 : 0);
+    const step = Math.max(84, Math.min(122, 520 / Math.max(1, n))); let y = 690;
+    for (const it of d.items.slice(0, max)) {
+      c.fillStyle = partColor(it.ex.part); roundRect(c, 80, y - 32, 10, 74, 5); c.fill();
+      shText(c, T(it.ex.name), 112, y, '800 36px', '#fff', it.pr ? W - 360 : W - 200);
+      if (it.pr) { c.font = `800 26px ${SH_F}`; const lb = L('自己ベスト', 'PR'); const w = c.measureText(lb).width + 64; c.fillStyle = '#facc15'; roundRect(c, W - 80 - w, y - 30, w, 42, 21); c.fill(); shText(c, '🏆' + lb, W - 80 - w + 16, y + 0, '800 26px', '#1f2937'); }
+      shText(c, fmtSets(it.ds.filter(isWork), it.ex) || fmtSets(it.ds, it.ex), 112, y + 42, '600 28px', 'rgba(255,255,255,.72)', W - 200);
+      y += step;
+    }
+    if (d.items.length > max) shText(c, L(`ほか ${d.items.length - max} 種目`, `+${d.items.length - max} more`), 112, y - 10, '600 28px', 'rgba(255,255,255,.7)');
+    // 下：鍛えた部位（セット数の割合）
+    const parts = {}; for (const it of d.items) parts[it.ex.part] = (parts[it.ex.part] || 0) + it.st.n;
+    shParts(c, parts, 1236, W);
+  } else {
+    const lab = SHARE_PERIODS.find((p) => p[0] === d.days);
+    shText(c, L(`${lab[1]}のハイライト`, `${lab[2]} highlights`), 80, 196, '800 66px', '#fff', W - 160);
+    shText(c, `${fmtDate(d.from, true)} – ${fmtDate(d.to, true)}`, 80, 254, '600 34px', 'rgba(255,255,255,.8)', W - 160);
+    if (d.empty) { shText(c, L('この期間の記録はありません', 'No workouts in this period'), 80, 400, '700 40px', '#fff'); return cv; }
+    const tw = (W - 160 - 24) / 2;
+    [[L('トレーニング日', 'Training days'), d.cur.days + L('日', ''), shDelta(d.cur.days, d.prev.days, L('日', ' d'))], [L('セット', 'Sets'), String(d.cur.sets), shDelta(d.cur.sets, d.prev.sets)],
+      [L('総負荷量', 'Volume'), fmtBig(d.cur.vol) + 'kg', shDelta(d.cur.vol, d.prev.vol, 'kg', true)], [L('自己ベスト更新', 'PRs'), String(d.prN), null]]
+      .forEach(([l, v, dl], k) => shTile(c, 80 + (k % 2) * (tw + 24), 296 + Math.floor(k / 2) * 186, tw, 168, l, v, dl));
+    // 毎日の記録：1か月までは日を横に並べ、それより長いと週の列×曜日の行
+    let y = 712; shText(c, L('トレーニングした日', 'Training days'), 80, y, '800 30px', 'rgba(255,255,255,.75)'); y += 26;
+    const mx = Math.max(1, ...d.daily.values()); const cellCol = (v) => (v ? `rgba(110,231,183,${0.4 + 0.6 * v / mx})` : 'rgba(255,255,255,.09)');
+    if (d.days <= 31) {
+      const gap = d.days <= 7 ? 16 : 6; const cell = Math.min(110, Math.floor((W - 160 - gap * (d.days - 1)) / d.days)); const x0 = 80;
+      for (let k = 0; k < d.days; k++) { const ds = addDays(d.from, k); c.fillStyle = cellCol(d.daily.get(ds) || 0); roundRect(c, x0 + k * (cell + gap), y, cell, cell, Math.min(12, cell / 4)); c.fill();
+        if (d.days <= 7) { const dd = parseYmd(ds); shText(c, isEn() ? WEEK_EN[dd.getDay()].slice(0, 2) : WEEK[dd.getDay()], x0 + k * (cell + gap) + cell / 2 - 14, y + cell + 36, '700 26px', 'rgba(255,255,255,.6)'); } }
+      y += cell + (d.days <= 7 ? 48 : 0);
+    } else {
+      const start = weekStart(d.from); const weeks = Math.ceil((daysBetween(start, d.to) + 1) / 7); const gap = weeks > 20 ? 4 : 6;
+      const cell = Math.min(40, Math.floor((W - 160 - gap * (weeks - 1)) / weeks));
+      for (let w = 0; w < weeks; w++) for (let k = 0; k < 7; k++) { const ds = addDays(start, w * 7 + k); if (ds < d.from || ds > d.to) continue; c.fillStyle = cellCol(d.daily.get(ds) || 0); roundRect(c, 80 + w * (cell + gap), y + k * (cell + gap), cell, cell, Math.min(6, cell / 4)); c.fill(); }
+      y += 7 * (cell + gap) - gap;
+    }
+    y += 50;
+    shParts(c, d.parts, y, W); y += 104;
+    // 伸びた種目と自己ベスト
+    const rows = d.gains.length ? d.gains.map((g) => [T(g.ex.name), `${fmtNum(g.b)} → ${fmtNum(g.c)}kg`, `+${fmtNum(round1(g.pct))}%`, partColor(g.ex.part)])
+      : d.prs.map((p) => [T(p.ex.name), p.top ? `${fmtNum(p.top.w)}kg×${p.top.r}` : `${fmtNum(p.v)}${unitOf(p.ex) === '秒' ? L('秒', 's') : L('回', ' reps')}`, fmtDate(p.date), partColor(p.ex.part)]);
+    if (rows.length) {
+      shText(c, d.gains.length ? L('伸びた種目（推定1RM）', 'Biggest gains (est. 1RM)') : L('自己ベスト', 'Personal bests'), 80, y, '800 32px', 'rgba(255,255,255,.75)'); y += 22;
+      for (const [n, v, r, col] of rows) {
+        if (y + 66 > H - 40) break;   // 画像の下からはみ出さない
+        y += 66; c.fillStyle = col; roundRect(c, 80, y - 34, 10, 44, 5); c.fill();
+        c.font = `800 30px ${SH_F}`; const rw = c.measureText(r).width; c.font = `700 32px ${SH_F}`; const vw = c.measureText(v).width;
+        shText(c, n, 110, y, '800 34px', '#fff', W - 240 - rw - vw - 40);
+        shText(c, v, W - 80 - rw - 28 - vw, y, '700 32px', 'rgba(255,255,255,.85)');
+        shText(c, r, W - 80 - rw, y, '800 30px', d.gains.length ? '#6ee7b7' : 'rgba(255,255,255,.7)');
+      }
+    }
+  }
+  return cv;
+}
+/* 部位のバランスの帯（セット数の割合）と凡例 */
+function shParts(c, parts, y, W) {
+  const T = (v) => (isEn() ? I18N.text(String(v)) : String(v));
+  const tot = Object.values(parts).reduce((a, b) => a + b, 0) || 1; let x = 80;
+  for (const p of CATEGORIES) { const n = parts[p] || 0; if (!n) continue; const w = (W - 160) * n / tot; c.fillStyle = partColor(p); c.fillRect(x, y, Math.max(2, w - 3), 20); x += w; }
+  y += 54; x = 80;
+  for (const p of CATEGORIES) { const n = parts[p] || 0; if (!n) continue; const t = `${T(PART_SHORT[p])} ${Math.round(n / tot * 100)}%`; c.font = `700 26px ${SH_F}`; const w = c.measureText(t).width + 50; if (x + w > W - 80) break; c.fillStyle = partColor(p); c.beginPath(); c.arc(x + 9, y - 9, 9, 0, Math.PI * 2); c.fill(); shText(c, t, x + 26, y, '700 26px', 'rgba(255,255,255,.82)'); x += w; }
+}
+/* 文章のまとめ（LINE などに貼る用） */
+function shareText(d) {
+  const T = (v) => (isEn() ? I18N.text(String(v)) : String(v));
+  if (d.kind === 'day') {
+    return [`${fmtDateLong(d.date)} ${d.names.map(T).join(' / ')}`, `${L('種目', 'Exercises')} ${d.items.length}${L(' ・ ', ' · ')}${L('セット', 'Sets')} ${d.sets}${L(' ・ ', ' · ')}${L('総負荷量', 'Volume')} ${fmtBig(d.vol)}kg${d.ms ? `${L(' ・ ', ' · ')}${fmtDur(d.ms)}` : ''}`,
+      ...d.items.map((it) => `${it.pr ? '🏆' : L('・', '- ')}${T(it.ex.name)} ${fmtSets(it.ds.filter(isWork), it.ex) || fmtSets(it.ds, it.ex)}`), '#LiftCanvas'].join('\n');
+  }
+  const lab = SHARE_PERIODS.find((p) => p[0] === d.days);
+  if (d.empty) return L(`${lab[1]}の記録はありません`, `No workouts in the last ${lab[2]}`);
+  return [L(`${lab[1]}のハイライト（${fmtDate(d.from)}〜${fmtDate(d.to)}）`, `${lab[2]} highlights (${fmtDate(d.from)} – ${fmtDate(d.to)})`),
+    `${L('トレーニング日', 'Training days')} ${d.cur.days}${L(' ・ ', ' · ')}${L('セット', 'Sets')} ${d.cur.sets}${L(' ・ ', ' · ')}${L('総負荷量', 'Volume')} ${fmtBig(d.cur.vol)}kg${L(' ・ ', ' · ')}${L('自己ベスト更新', 'PRs')} ${d.prN}`,
+    ...d.gains.map((g) => `📈 ${T(g.ex.name)} ${fmtNum(g.b)}→${fmtNum(g.c)}kg (+${fmtNum(round1(g.pct))}%)`),
+    ...(d.gains.length ? [] : d.prs.map((p) => `🏆 ${T(p.ex.name)} ${p.top ? `${fmtNum(p.top.w)}kg×${p.top.r}` : fmtNum(p.v)}`)), '#LiftCanvas'].join('\n');
+}
+
+/* ---------- シェアの画面 ---------- */
+function shareDates() { return [...IDX().byDate.keys()].filter((d) => (IDX().byDate.get(d) || []).some((s) => !s.live)).sort(); }
+function openShare(opt = {}) {
+  const dates = shareDates();
+  const st = { kind: opt.kind || 'period', date: opt.date && dates.includes(opt.date) ? opt.date : dates[dates.length - 1], days: opt.days || 30, url: '', blob: null, data: null, cv: null };
+  const build = () => {
+    st.data = st.kind === 'day' ? shareDayData(st.date) : sharePeriodData(st.days);
+    if (st.url) URL.revokeObjectURL(st.url); st.url = ''; st.blob = null;
+    if (!st.data) return;
+    st.cv = drawShareCanvas(st.data);
+    st.blobP = new Promise((res) => st.cv.toBlob((b) => { st.blob = b; res(b); }, 'image/png'));
+    st.url = st.cv.toDataURL('image/png');
+  };
+  build();
+  const fileName = () => `liftcanvas_${st.kind === 'day' ? st.date : `${st.days}d_${ymd()}`}.png`;
+  const p = openPage({
+    title: L('記録をシェア', 'Share your training'), state: st,
+    render: () => {
+      const i = dates.indexOf(st.date);
+      return `<div class="seg pill" style="margin-bottom:10px"><button type="button" data-a="kind" data-v="period" aria-pressed="${st.kind === 'period'}">${L('期間のハイライト', 'Highlights')}</button><button type="button" data-a="kind" data-v="day" aria-pressed="${st.kind === 'day'}">${L('1日の記録', 'One day')}</button></div>
+        ${st.kind === 'day'
+    ? `<div class="sh-date"><button type="button" class="icon-btn" data-a="dmove" data-d="-1" ${i <= 0 ? 'disabled' : ''} aria-label="${L('前の記録の日', 'Previous day')}">${ICON.chevL}</button><b>${st.date ? fmtDateLong(st.date) : '-'}</b><button type="button" class="icon-btn" data-a="dmove" data-d="1" ${i < 0 || i >= dates.length - 1 ? 'disabled' : ''} aria-label="${L('次の記録の日', 'Next day')}">${ICON.chevR}</button></div>`
+    : `<div class="chip-wrap sh-per">${SHARE_PERIODS.map(([n, ja, en]) => `<button type="button" class="chip" data-a="per" data-v="${n}" aria-pressed="${st.days === n}">${L(ja, en)}</button>`).join('')}</div>`}
+        ${st.data ? `<div class="sh-prev"><img src="${st.url}" alt="${L('シェアする画像', 'Image to share')}"></div>
+        <div class="sh-acts"><button type="button" class="btn btn-primary" data-a="copy">${ICON.copy}${L('画像をコピー', 'Copy image')}</button><button type="button" class="btn" data-a="share">${ICON.share}${L('共有', 'Share')}</button>
+          <button type="button" class="btn" data-a="save">${ICON.download}${L('保存', 'Save')}</button><button type="button" class="btn" data-a="text">${ICON.copy}${L('文章でコピー', 'Copy text')}</button></div>`
+    : `<div class="card empty"><p>${L('シェアできる記録がまだありません', 'No workouts to share yet')}</p></div>`}`;
+    },
+    actions: {
+      kind: (el) => { st.kind = el.dataset.v; build(); p.render(); },
+      per: (el) => { st.days = Number(el.dataset.v); build(); p.render(); },
+      dmove: (el) => { const i = dates.indexOf(st.date) + Number(el.dataset.d); if (i >= 0 && i < dates.length) { st.date = dates[i]; build(); p.render(); } },
+      copy: async () => {
+        // 画像のコピー：Safari はタップの中で ClipboardItem を作る必要があるので、作りかけの Promise を渡す
+        try {
+          if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) throw new Error('no');
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': st.blob || st.blobP })]);
+          toast(L('画像をコピーしました。LINE などに貼り付けられます', 'Image copied — paste it anywhere'), 'ok');
+        } catch (e) { toast(L('この端末では画像をコピーできません。「共有」か「保存」をお使いください', 'This device can\'t copy images. Use Share or Save')); }
+      },
+      share: async () => {
+        const blob = st.blob || await st.blobP; const file = new File([blob], fileName(), { type: 'image/png' });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'LiftCanvas', text: shareText(st.data).split('\n')[0] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        ACT_SHARE_SAVE(blob, fileName());
+      },
+      save: async () => ACT_SHARE_SAVE(st.blob || await st.blobP, fileName()),
+      text: async () => { const t = shareText(st.data); try { await navigator.clipboard.writeText(t); toast(L('まとめの文章をコピーしました', 'Summary copied'), 'ok'); } catch (e) { promptSheet({ title: L('まとめの文章', 'Summary'), label: L('長押しでコピーしてください', 'Long-press to copy'), value: t, ok: L('閉じる', 'Close'), maxlength: 4000 }); } }
+    }
+  });
+  return p;
+}
+function ACT_SHARE_SAVE(blob, name) {
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast(L('画像を保存しました', 'Image saved'), 'ok');
+}
+Object.assign(ACT, { openShare: (el) => openShare({ kind: el.dataset.k || 'period', date: el.dataset.d || undefined }) });
 
 /* =====================================================================
    タブ共通
@@ -8818,7 +9016,7 @@ function renderCal() {
     <div class="stat4"><div><b>${mDays}<small>日</small></b><span>${mo}月の日数</span>${md(mDays, pm.days, '日')}</div><div><b>${mSets}</b><span>セット</span>${md(mSets, pm.sets)}</div><div><b>${fmtBig(mVol)}<small>kg</small></b><span>総負荷量</span>${md(mVol, pm.vol, 'kg', true)}</div><div><b>${mDur ? durHtml(mDur) : '-'}</b><span>合計時間</span></div></div>
     ${pm.n ? `<div class="tiny faint cal-cmp">${curM ? '先月の同じ日まで比' : '前の月比'}</div>` : ''}</div>`;
   const sel = UI.calSel; const ses = byDate.get(sel) || [];
-  h += `<section class="sec"><div class="sec-h"><h2>${fmtDateLong(sel)}</h2>${sel <= ymd() ? `<button type="button" class="link" data-a="calAdd">${ICON.plus}記録を追加</button>` : ''}</div>`;
+  h += `<section class="sec"><div class="sec-h"><h2>${fmtDateLong(sel)}</h2>${ses.some((s) => !s.live) ? `<button type="button" class="icon-btn sh-ic" data-a="openShare" data-k="day" data-d="${sel}" aria-label="この日の記録をシェア">${ICON.share}</button>` : ''}${sel <= ymd() ? `<button type="button" class="link" data-a="calAdd">${ICON.plus}記録を追加</button>` : ''}</div>`;
   if (!ses.length) h += `<div class="card empty"><p>${sel > ymd() ? '未来の日付です' : 'この日の記録はありません'}</p></div>`;
   h += ses.map((s) => sessionCard(s)).join('');
   h += `</section>`;
@@ -8863,9 +9061,9 @@ Object.assign(ACT, {
   sesAgain: (el) => { const s = IDX().sessions.find((x) => x.id === el.dataset.id); if (s) startWorkout(s.recs.map((r) => r.exerciseId), s.name, s.menuId); },
   sesMore: async (el) => {
     const s = IDX().sessions.find((x) => x.id === el.dataset.id); if (!s) return;
-    const c = await choiceSheet({ title: s.name, choices: [{ key: 'edit', label: '編集する' }, { key: 'share', label: '画像で共有' }, { key: 'again', label: 'もう一度このトレーニングを行う' }, { key: 'menu', label: 'メニューとして保存' }, { key: 'del', label: 'この記録を削除', cls: 'danger' }], cancel: '閉じる' });
+    const c = await choiceSheet({ title: s.name, choices: [{ key: 'edit', label: '編集する' }, { key: 'share', label: 'この日の記録をシェア' }, { key: 'again', label: 'もう一度このトレーニングを行う' }, { key: 'menu', label: 'メニューとして保存' }, { key: 'del', label: 'この記録を削除', cls: 'danger' }], cancel: '閉じる' });
     if (c === 'edit') openSessionEdit(s.id);
-    else if (c === 'share') shareSessionImage(sessionToSummary(s));
+    else if (c === 'share') openShare({ kind: 'day', date: s.date });
     else if (c === 'again') startWorkout(s.recs.map((r) => r.exerciseId), s.name, s.menuId);
     else if (c === 'menu') { const n = await promptSheet({ title: 'メニューとして保存', label: 'メニュー名', value: s.name }); if (n) { DB.menus.push({ id: uid('menu'), name: n, exerciseIds: s.recs.map((r) => r.exerciseId), sets: Object.fromEntries(s.recs.map((r) => [r.exerciseId, Math.max(1, work(r).length)])), updatedAt: Date.now() }); touch(); toast('メニューに保存しました', 'ok'); } }
     else if (c === 'del') {
@@ -8978,7 +9176,7 @@ function foldSec(k, cls, title, def) {
 ACT.fold = (el) => { const k = el.dataset.k; DB.ui.anaFold = DB.ui.anaFold || {}; const sec = el.closest('[data-fold]'); DB.ui.anaFold[k] = sec ? sec.classList.contains('folded') : true; save(); renderTab(true); };
 ACT.foldAll = (el) => { const open = el.dataset.v === '1'; DB.ui.anaFold = {}; for (const x of document.querySelectorAll('#view [data-fold]')) DB.ui.anaFold[x.dataset.fold] = open; save(); renderTab(true); };
 function renderReview() {
-  let h = topbar('分析', `<button type="button" class="icon-btn" data-a="glossary" aria-label="用語の説明"><b style="font-size:17px">?</b></button>`);
+  let h = topbar('分析', `${IDX().sessions.length ? `<button type="button" class="icon-btn" data-a="openShare" data-k="period" aria-label="記録をシェア">${ICON.share}</button>` : ''}<button type="button" class="icon-btn" data-a="glossary" aria-label="用語の説明"><b style="font-size:17px">?</b></button>`);
   if (!IDX().sessions.length) {
     return h + `<div class="card empty"><div class="big">📈</div><p><b>まだ記録がありません</b><br>トレーニングを記録すると、ここに成長の様子が表示されます。</p>
       <button type="button" class="btn btn-primary btn-block" data-a="tab" data-tab="train">トレーニングを始める</button><div style="height:10px"></div>
