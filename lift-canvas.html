@@ -1878,6 +1878,59 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
 .ana-sort-list b{flex:1;min-width:0;font-size:15px;font-weight:600}
 .ana-sort-list .icon-btn{width:44px;height:44px;flex:none}
 .ana-sort-list .icon-btn:disabled{opacity:.25}
+/* ===== 2026.12.5.2 デザインレビューの反映 ===== */
+/* FIX-05 ライトの画面の「今日の状態」「今日のおすすめ」：白い面に、人体図は淡い舞台の上。回復度の光は面の左上にだけ薄く */
+html[data-theme="light"] .reco{background:var(--surface-solid,#fff);color:var(--text);box-shadow:0 1px 0 rgba(21,24,30,.04),0 10px 28px -16px rgba(21,40,90,.22)}
+html[data-theme="light"] .tstate{background:radial-gradient(110% 80% at 14% 30%,color-mix(in srgb,var(--ts-glow,#16a050) 13%,transparent) 0%,transparent 62%),var(--surface-solid,#fff)}
+html[data-theme="light"] .reco-body{background:radial-gradient(ellipse at 50% 42%,#f7f9fc 0%,#e9eef5 70%,#e1e7f0 100%);border-radius:16px;padding:8px 6px 4px}
+html[data-theme="light"] .reco .bodysvg{--bd-skin:#dfe5ee;--bd-edge:#a7b2c3;--bd-idle:#d3dae5;--bd-sep:#f6f8fb}
+html[data-theme="light"] .stage .bodysvg,html[data-theme="light"] .reco-body .bodysvg{filter:drop-shadow(0 6px 8px rgba(30,45,80,.14))}
+html[data-theme="light"] .reco .reco-kicker{color:var(--accent)}
+html[data-theme="light"] .tstate .ts-head,html[data-theme="light"] .reco .reco-name{color:var(--head)}
+html[data-theme="light"] .tstate .ts-ring em,html[data-theme="light"] .reco .reco-why,html[data-theme="light"] .tstate .ts-next span{color:var(--text-2)}
+html[data-theme="light"] .reco .reco-why b,html[data-theme="light"] .tstate .ts-next b{color:var(--head)}
+html[data-theme="light"] .tstate .ts-ring svg circle:first-child{stroke:#e4e8ef}
+html[data-theme="light"] .tstate .ts-next{background:var(--surface-2);color:var(--text)}
+html[data-theme="light"] .reco-tags span{background:var(--surface-2);color:var(--text-2)}
+html[data-theme="light"] .reco .btn-primary{background:#2f6bff}
+.tstate .ts-dur{font-size:12px;font-weight:600;margin-left:8px;opacity:.75}
+/* FIX-01 4つの数字：列の幅を中身に合わせ（日数・セットは狭く）、入らない狭さだけ2段×2列 */
+.stat4{grid-template-columns:minmax(0,.72fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.18fr);container-type:inline-size}
+.stat4 b small{margin-left:2px}
+@container (max-width:300px){.stat4 b{font-size:18px}}
+@media (max-width:340px){.stat4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}.stat4>div:nth-child(3){border-left:0;padding-left:2px}.stat4 b{font-size:18px}.stat4 b small{font-size:10.5px}}
+/* FIX-03 記録中：下書き（前回の値）は薄く、打ち込んだ値は濃く。次にやるセットは番号を青い印に */
+.cell .ph{opacity:1;color:color-mix(in srgb,var(--text-3) 72%,transparent);font-weight:500}
+html[data-theme="dark"] .cell .ph{color:#6f7c93}
+.set-r.next .set-no{background:var(--accent-soft);color:var(--accent);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* FIX-07 下の種目の切り替え：単語の切れ目で折る（「バックスクワ／ット」にしない） */
+.wo-dock .wo-nav button span{word-break:keep-all;overflow-wrap:anywhere}
+/* FIX-08 種目を追加は上に */
+.topbar .top-add{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:14px;min-height:44px;white-space:nowrap}
+.topbar .top-add svg{width:16px;height:16px}
+/* 見本図から：推移の先頭の種目は「大きな数字→差の札→点つきの折れ線」 */
+.trend-hero{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0 12px;margin-bottom:4px;border-bottom:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.trend-hero .th-h{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.trend-hero .th-h b{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+.trend-hero .th-h .faint{font-size:12px;white-space:nowrap}
+.trend-hero .th-v{display:flex;align-items:baseline;gap:4px;margin-top:2px;flex-wrap:wrap}
+.trend-hero .th-v>b{font-size:40px;font-weight:700;line-height:1.05;color:var(--head);letter-spacing:-.02em}
+.trend-hero .th-v>small{font-size:16px;font-weight:700;color:var(--text-2);margin-right:8px}
+.th-pill{align-self:center;display:inline-flex;align-items:baseline;gap:4px;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.th-pill small{font-size:11px;font-weight:600;opacity:.8}
+.th-pill.up{background:var(--ok-soft);color:var(--ok-2)}
+.th-pill.down{background:var(--danger-soft);color:var(--danger)}
+.th-pill.flat{background:var(--surface-2);color:var(--text-2)}
+.trend-hero .th-chart{display:block;margin-top:6px}
+.trend-hero .th-chart svg{display:block;width:100%;height:auto}
+/* おすすめのカード（2枚目）は「今日の状態」と同じ高さになるので、中身を上下の中央に（下の空きをなくす） */
+.reco-track>.card.reco:not(.tstate){display:flex;flex-direction:column}
+.reco-track>.card.reco:not(.tstate)>.reco-top{flex:1;align-items:center}
+/* FIX-02 次の目安の説明は「…」で切らず、入らなければ2行に */
+.sugg1 .why{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.topbar .top-add{color:var(--accent)}
+/* 種目の絞り込みの札：右端を薄くして「横に送れる」ことを示す（最後の札は送れば薄い部分から出る） */
+.tab-lib .chips,#view .search~.chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
 
 </style>
 </head>
@@ -1902,7 +1955,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.5.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.5.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -3025,6 +3078,13 @@ const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 /* 数と単語（1 set / 2 sets） */
 function P(n, w, ws) { const s = String(n).trim(); return `${s} ${s.replace(/,/g, '') === '1' ? w : (ws || w + 's')}`; }
 const EN = {
+  "+1回が現実的": "+1 rep is realistic",
+  "前回 全セット達成": "Hit all targets last time",
+  "最終日": "Last",
+  "回復度": "Recovery",
+  "約#分": "~# min",
+  "約#時間#分": "~{1} h {2} min",
+  "約#時間": "~# h",
   "並べ替え": "Reorder",
   "項目の並べ替え": "Reorder sections",
   "最初の並びに戻す": "Reset to default order",
@@ -6779,7 +6839,9 @@ function recoveryOf(f) { return 1 - Math.min(1, (f || 0) / 6); }
 function hoursToReady(f) { return f > 2.5 ? Math.ceil(36 * Math.log(f / 2.5)) : 0; }
 /* 回復度に合わせて少しずつ変わる色：赤 → 黄 → 緑 */
 function recGrad(v) {
-  const st = [[0, [255, 69, 58]], [0.5, [255, 204, 0]], [0.9, [48, 209, 88]], [1, [48, 209, 88]]];
+  // ライトの画面では白地に負けないよう、黄・緑を濃いめに（暗い画面は今まで通り）
+  const lt = document.documentElement.dataset.theme === 'light';
+  const st = lt ? [[0, [226, 54, 54]], [0.5, [226, 160, 0]], [0.9, [22, 160, 80]], [1, [22, 160, 80]]] : [[0, [255, 69, 58]], [0.5, [255, 204, 0]], [0.9, [48, 209, 88]], [1, [48, 209, 88]]];
   v = clamp(v, 0, 1); let i = 1; while (i < st.length - 1 && v > st[i][0]) i++;
   const [a, ca] = st[i - 1], [b, cb] = st[i]; const t = b > a ? (v - a) / (b - a) : 0;
   return `rgb(${ca.map((c, k) => Math.round(c + (cb[k] - c) * t)).join(',')})`;
@@ -7401,7 +7463,7 @@ function exCard(ses, i, rec, groups) {
     const lab = rec1 ? `推定1RM ${fmtNum(round1(rec1.one))}kg（${fmtDate(rec1.date)}）から、目標${target}回をRPE${REC_RPE}でできる重さ。` : '';
     h += `<div class="sugg1${rec1 ? ' has-rec' : ''}${rec1 && reach ? ' both' : ''}" role="note" aria-label="${reach ? `前回（${fmtDate(prev.date)}）全${prevWork.length}セットで目標${target}${unit}を達成。` : ''}${lab}次の目安"><b>${ICON.up}<span>次の目安</span></b>
       ${rec1 ? `<button type="button" class="rec" data-a="sugApply" data-i="${i}" data-m="rec" data-w="${rec1.w}" aria-label="今日の推奨 ${fmtNum(rec1.w)}kg×${target}回（RPE${REC_RPE}）を入力">今日 ${fmtNum(rec1.w)}kg<small>×${target}@${REC_RPE}</small></button>` : ''}
-      ${reach ? (timed ? `<button type="button" data-a="sugApply" data-i="${i}" data-m="r">+5秒</button>` : `<button type="button" class="${nx === 'over' ? 'warn' : ''}" data-a="sugApply" data-i="${i}" data-m="w">${bw ? '加重' : ''}${stepTxt}</button><button type="button" class="${nx === 'over' ? 'pri' : ''}" data-a="sugApply" data-i="${i}" data-m="r">+1回</button>`) : ''}<span class="why">${rec1 ? `1RM ${fmtNum(round1(rec1.one))}から` : nx === 'over' ? `${stepTxt}は限界を超える目安。まず+1回` : nx ? `${stepTxt}でRPE${fmtNum(nx)}前後` : '前回 全セット目標達成'}</span></div>`;
+      ${reach ? (timed ? `<button type="button" data-a="sugApply" data-i="${i}" data-m="r">+5秒</button>` : `<button type="button" class="${nx === 'over' ? 'warn' : ''}" data-a="sugApply" data-i="${i}" data-m="w">${bw ? '加重' : ''}${stepTxt}</button><button type="button" class="${nx === 'over' ? 'pri' : ''}" data-a="sugApply" data-i="${i}" data-m="r">+1回</button>`) : ''}<span class="why">${rec1 ? `1RM ${fmtNum(round1(rec1.one))}から` : nx === 'over' ? '+1回が現実的' : nx ? `${stepTxt}でRPE${fmtNum(nx)}前後` : '前回 全セット達成'}</span></div>`;
   }
   if (pl && !timed && !bw) { const mx = planMax(exId, pl); h += `<button type="button" class="plan-line" data-a="exPlanEdit" data-i="${i}" aria-label="計画を変える（MAXからRPEで重さ）">${ICON.calc || ''}<span>計画 <b class="num">${fmtNum(planWeight(ex, mx, pl.r, pl.rpe))}kg×${pl.r}</b> @${fmtNum(pl.rpe)}</span><span class="why">${esc(planMaxNote(exId, pl))}</span>${ICON.edit || ''}</button>`; }
   if (prevs.length) {
@@ -7420,6 +7482,7 @@ function exCard(ses, i, rec, groups) {
   const rpeOn = !timed && rpeOnFor(exId);
   h += `<div class="sets${rpeOn ? ' rpe-on' : ''}"><div class="set-h"><span>セット</span><span>前回</span><span>${bw ? '+kg' : 'kg'}</span><span>${unit}</span>${rpeOn ? '<span class="rpe-h">RPE<button type="button" class="q" data-a="rpeHelp" aria-label="RPEとは">?</button></span>' : ''}<span>完了</span></div>`;
   let wi = 0, pwi = 0;
+  const nextJ = rec.sets.findIndex((s) => !s.done);   // 次にやるセット（まだ完了していない最初の行）に印
   rec.sets.forEach((s, j) => {
     if (s.t !== 'w') wi++;
     let earlier = null;
@@ -7438,7 +7501,7 @@ function exCard(ses, i, rec, groups) {
     if (s.t !== 'w') pwi++;
     const label = s.t === 'n' ? String(wi) : SET_TYPES[s.t].short;
     const on = (f) => UI.kp && UI.kp.i === i && UI.kp.s === j && UI.kp.f === f ? ' on' : '';
-    h += `<div class="set-r ${s.done ? 'done' : ''}">
+    h += `<div class="set-r ${s.done ? 'done' : j === nextJ ? 'next' : ''}">
       <button type="button" class="set-no t-${s.t}" data-a="setMenu" data-i="${i}" data-s="${j}" aria-label="セット${j + 1}の種類・削除">${label}${s.rpe && !rpeOn ? `<small>@${fmtNum(s.rpe)}</small>` : ''}</button>
       <button type="button" class="set-prev" data-a="usePrev" data-i="${i}" data-s="${j}" ${pv ? '' : 'disabled'} aria-label="前回の値を使う">${prevTxt || '—'}</button>
       <button type="button" class="cell${on('w')}" data-a="kp" data-i="${i}" data-s="${j}" data-f="w" aria-label="セット${j + 1}の重量">${s.w != null ? fmtNum(s.w) : `<span class="ph">${phW || '–'}</span>`}</button>
@@ -8746,7 +8809,7 @@ function renderTab(keep = true) {
   const intro = $('.reco.intro', v); if (intro) countUp($$('.reco-stats b', intro));
   if (keep) window.scrollTo(0, y);
   const fab = $('#fab'); if (fab) fab.remove();
-  const fabDef = UI.tab === 'lib' ? { a: 'exNew', l: '種目を追加' } : null;
+  const fabDef = null;   // 種目の追加は種目画面の上（題名の右）へ移した（一覧の行に重ならないように）
   document.body.classList.toggle('has-fab', !!fabDef);
   if (fabDef) document.body.insertAdjacentHTML('beforeend', `<button type="button" class="fab" id="fab" data-a="${fabDef.a}">${ICON.plus}${fabDef.l}</button>`);
   if (typeof maybeTip === 'function') maybeTip();
@@ -8796,6 +8859,15 @@ function partRecovery() {
   }
   return { parts: out, agg };
 }
+/* メニューの所要時間の目安：そのメニューの直近8回（5分〜4時間）の中央値。2回以上あるときだけ。5分単位 */
+function menuDurEst(menuId) {
+  if (!menuId) return 0;
+  const ds = IDX().sessions.filter((s) => s.menuId === menuId && s.startedAt && s.endedAt > s.startedAt).slice(0, 8).map((s) => (s.endedAt - s.startedAt) / 60000).filter((m) => m >= 5 && m <= 240).sort((a, b) => a - b);
+  if (ds.length < 2) return 0;
+  const mid = ds.length % 2 ? ds[(ds.length - 1) / 2] : (ds[ds.length / 2 - 1] + ds[ds.length / 2]) / 2;
+  return Math.max(5, Math.round(mid / 5) * 5);
+}
+function durEstTxt(min) { return min >= 60 ? `約${Math.floor(min / 60)}時間${min % 60 ? `${min % 60}分` : ''}` : `約${min}分`; }
 const recCol = (v) => (v == null ? 'var(--line-2)' : recGrad(v));
 function todayStateCard(rec) {
   const { parts } = partRecovery(); const mf = mapFills('rec');
@@ -8806,7 +8878,7 @@ function todayStateCard(rec) {
   return `<div class="card reco tstate" style="--ts-glow:${recGrad(avg)}"><button type="button" class="ts-open" data-a="stateDetail" aria-label="今日の状態の詳しい内容"><div class="reco-top"><div class="reco-body">${bodySvg(mf.fills, { labels: false })}</div><div class="ts-r"><div class="reco-kicker">今日の状態</div>
     <div class="ts-head">${isEn() ? esc(head) : esc(head).replace(/(と|は|が|、)/g, '$1<wbr>')}</div>
     <div class="ts-rings">${parts.map((x) => `<span class="ts-ring" title="${esc(x.p)}">${ringSvg(x.v == null ? 0 : Math.max(0.04, x.v), recCol(x.v), 'rgba(255,255,255,.12)', 10)}<em>${esc(PART_SHORT[x.p])}</em></span>`).join('')}</div></div></div></button>
-    <button type="button" class="ts-next" data-a="recoNext"><span>今日のおすすめ<b>${esc(rec.m.name)}</b></span>${ICON.chevR}</button></div>`;
+    <button type="button" class="ts-next" data-a="recoNext"><span>今日のおすすめ<b>${esc(rec.m.name)}${menuDurEst(rec.m.id) ? `<small class="ts-dur">${durEstTxt(menuDurEst(rec.m.id))}</small>` : ''}</b></span>${ICON.chevR}</button></div>`;
 }
 function openStateDetail() {
   const { parts, agg } = partRecovery();
@@ -8922,7 +8994,7 @@ function renderTrain() {
   const rec = !DB.active && recommendMenu();
   if (rec && !UI.reorder) {
     const parts = [...new Set(rec.m.exerciseIds.map((id) => getEx(id).part))].filter((p) => CATEGORIES.includes(p));
-    const reason = rec.beg ? 'マシン中心の5種目。フォームが安定しやすく、はじめての方に向いています' : !IDX().sessions.length ? 'まずはこのメニューから始めてみましょう' : `回復 <b class="num">${Math.round(rec.ready * 100)}</b>% ・ ${rec.last ? `前回 ${fmtRelDay(rec.last)}` : 'はじめて'}`;
+    const reason = rec.beg ? 'マシン中心の5種目。フォームが安定しやすく、はじめての方に向いています' : !IDX().sessions.length ? 'まずはこのメニューから始めてみましょう' : `回復 <b class="num">${Math.round(rec.ready * 100)}</b>% ・ ${rec.last ? `前回 ${fmtRelDay(rec.last)}` : 'はじめて'}${menuDurEst(rec.m.id) ? ` ・ ${durEstTxt(menuDurEst(rec.m.id))}` : ''}`;
     const glowFills = {}; for (const k of Object.keys(rec.mm.fills)) glowFills[k] = rec.mm.fills[k].length > 7 ? '#ffb54799' : '#ffb547';
     for (const k of rec.mm.primary) glowFills[k] = '#ff7a3d';
     const first = !UI.scanned && DB.ui.onboarded; if (first) UI.scanned = true;
@@ -9217,6 +9289,26 @@ function trendRowHtml(t) {
   return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtNum(t.cur)}<small>${t.unit}</small></div>
     <div class="d">${t.base != null && t.cur === t.base ? '3か月 横ばい' : `3か月前から ${deltaHtml(t.cur, t.base, t.unit)}`} <span class="faint">${t.key === 'e1rm' ? (t.mode === 'w' ? '最高重量' : '推定1RM') : t.key === 'time' ? '最長' : '最多回数'}</span></div></div><div class="spark">${sparkSvg(t.recent.map((p) => p.y), { pr: t.prIdx, color: partColor(t.ex.part) })}</div></button>`;
 }
+/* 種目ごとの推移の先頭（いちばんよく行う種目）は、数字と線を大きく見せる：今の値 → 3か月の差の札 → 点つきの折れ線 */
+function trendHeroSvg(t) {
+  const W = 320, H = 118, L = 8, R = 8, T = 12, B = 22; const pts = t.recent; const n = pts.length;
+  const ys = pts.map((p) => p.y); const lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.12 || 1;
+  const X = (i) => (n === 1 ? W / 2 : L + i * (W - L - R) / (n - 1)), Y = (v) => T + (1 - (v - (lo - pad)) / (hi - lo + pad * 2)) * (H - T - B);
+  const col = partColor(t.ex.part); const line = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+  const md = (d) => { const x = parseYmd(d); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  let h = `<line x1="${L}" x2="${W - R}" y1="${H - B + 0.5}" y2="${H - B + 0.5}" stroke="var(--line)" stroke-width="1"/>`;
+  if (n > 1) h += `<polygon points="${X(0).toFixed(1)},${H - B} ${line} ${X(n - 1).toFixed(1)},${H - B}" fill="${col}" opacity=".1"/>`;
+  h += `<polyline fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>`;
+  pts.forEach((p, i) => { const pr = t.prIdx.includes(i), last = i === n - 1; if (n > 10 && !pr && !last) return; h += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${last ? 5 : pr ? 4 : 3}" fill="${pr ? '#f5b301' : col}" stroke="var(--surface-solid, var(--surface))" stroke-width="1.6"/>`; });
+  if (n > 1) h += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--text-3)">${md(pts[0].date)}</text><text x="${W - R}" y="${H - 6}" font-size="11" fill="var(--text-3)" text-anchor="end">${md(pts[n - 1].date)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${h}</svg>`;
+}
+function trendHeroHtml(t) {
+  const d = t.base != null ? round1(t.cur - t.base) : null;
+  const pill = d == null ? '' : d === 0 ? '<span class="th-pill flat">3か月 横ばい</span>' : `<span class="th-pill ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${fmtNum(Math.abs(d))}${t.unit}<small>3か月</small></span>`;
+  return `<button type="button" class="trend-hero" data-a="exDetail" data-id="${esc(t.ex.id)}"><span class="th-h"><b>${nameWbr(t.ex.name)}</b><span class="faint">${t.key === 'e1rm' ? (t.mode === 'w' ? '最高重量' : '推定1RM') : t.key === 'time' ? '最長' : '最多回数'}</span></span>
+    <span class="th-v"><b class="num">${fmtNum(t.cur)}</b><small>${t.unit}</small>${pill}</span><span class="th-chart">${trendHeroSvg(t)}</span></button>`;
+}
 /* 分析画面のまとまりを開閉できるようにする（開閉はこの端末に覚える） */
 function foldOpen(k, def) { const f = (DB.ui && DB.ui.anaFold) || {}; return k in f ? !!f[k] : def; }
 function foldSec(k, cls, title, def) {
@@ -9253,7 +9345,7 @@ function renderReview() {
   h += '\u0001map\u0001';
   const mode = DB.ui.mapMode; const mf = mapFills(mode);
   h += `${foldSec('map', 'sec', '筋肉マップ', true)}<button type="button" class="icon-btn" data-a="mapHelp" aria-label="説明" style="width:36px;height:36px">${ICON.info}</button></div>
-    <div class="seg pill">${[['sets', 'セット数'], ['last', '最後に鍛えた日'], ['rec', '回復状態']].map(([k, l]) => `<button type="button" data-a="mapMode" data-v="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+    <div class="seg pill">${[['sets', 'セット数', 'セット数'], ['last', '最終日', '最後に鍛えた日'], ['rec', '回復度', '回復状態']].map(([k, l, al]) => `<button type="button" data-a="mapMode" data-v="${k}" aria-pressed="${mode === k}" aria-label="${al}">${l}</button>`).join('')}</div>
     <div class="mmap stage" style="margin-top:10px">${bodySvg(mf.fills, { tap: true, glow: true, sel: UI.mapSel, aria: '筋肉マップ（タップで詳細）' })}</div>
     <div class="heat-legend">${mf.legend}</div>${muscleInfo(UI.mapSel, mf.agg)}</section>`;
   // 週ごとのセット数
@@ -9274,7 +9366,7 @@ function renderReview() {
   h += `${foldSec('trends', 'trends', '種目ごとの推移', true)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV && !trW}">1RM</button><button type="button" data-a="trMode" data-v="w" aria-pressed="${trW}">重量</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>${trV ? tr.map((t) => {
     const ws = weeklyExVol(t.ex.id, 12); const cur = ws[ws.length - 1], prev = ws[ws.length - 2];
     return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtBig(cur)}<small>kg</small><span class="d">今週 ・ 先週 ${fmtBig(prev)}kg</span></div></div><div class="spark">${sparkSvg(ws, { bars: true, color: partColor(t.ex.part) })}</div></button>`;
-  }).join('') : tr.map(trendRowHtml).join('')}
+  }).join('') : (tr.length ? trendHeroHtml(tr[0]) : '') + tr.slice(1).map(trendRowHtml).join('')}
     <button type="button" class="btn btn-ghost btn-block btn-sm" data-a="openTrends">すべての種目（${IDX().byEx.size}）${ICON.chevR}</button></section>`;
   // 自己ベスト
   h += '\u0001pr\u0001';
@@ -9756,7 +9848,7 @@ function libList() {
 }
 function renderLib() {
   const L = UI.lib;
-  return topbar(`種目 <span class="small faint">${allEx().length}</span>`) + `<div class="search">${ICON.search}<input type="search" class="input" data-in="libQ" placeholder="種目名・筋肉で検索" value="${esc(L.q)}" aria-label="種目を検索"></div>
+  return topbar(`種目 <span class="small faint">${allEx().length}</span>`, `<button type="button" class="link top-add" data-a="exNew">${ICON.plus}種目を追加</button>`) + `<div class="search">${ICON.search}<input type="search" class="input" data-in="libQ" placeholder="種目名・筋肉で検索" value="${esc(L.q)}" aria-label="種目を検索"></div>
     <div class="chips" style="margin-top:10px">${libCats().map((c) => `<button type="button" class="chip" data-a="libCat" data-v="${esc(c)}" aria-pressed="${L.cat === c}">${CATEGORIES.includes(c) ? `<i class="dot" style="background:${partColor(c)}"></i>` : ''}${esc(c)}</button>`).join('')}</div>
     <div class="chips">${['', ...EQUIPMENTS].map((q) => `<button type="button" class="chip" data-a="libEquip" data-v="${q}" aria-pressed="${(L.equip || '') === q}">${q || '器具：すべて'}</button>`).join('')}</div>
     <div class="seg pill" style="margin:4px 0 6px">${[['part', '部位順'], ['recent', '最近'], ['count', 'よく使う'], ['name', '名前']].map(([k, l]) => `<button type="button" data-a="libSort" data-v="${k}" aria-pressed="${L.sort === k}">${l}</button>`).join('')}</div>
