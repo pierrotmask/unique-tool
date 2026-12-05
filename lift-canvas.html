@@ -1868,6 +1868,16 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
 @media (max-width:360px){.sh-acts .btn{font-size:14px}.sh-acts .btn svg{width:16px;height:16px}}
 .sec-h .sh-ic{margin-left:auto;width:36px;height:36px}
 .sh-wait{aspect-ratio:1080/1350;background:linear-gradient(135deg,#0b1730,#2557d6);opacity:.6}
+/* 分析の項目の並べ替え（2026.12.5.1） */
+.fold-bar .link svg{width:15px;height:15px;margin-right:3px;vertical-align:-3px}
+.fold-bar .link:first-child{margin-right:auto}
+.ana-sort-list{list-style:none;margin:4px 0 8px;padding:0}
+.ana-sort-list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ana-sort-list li:last-child{border-bottom:0}
+.ana-sort-list .n{width:22px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.ana-sort-list b{flex:1;min-width:0;font-size:15px;font-weight:600}
+.ana-sort-list .icon-btn{width:44px;height:44px;flex:none}
+.ana-sort-list .icon-btn:disabled{opacity:.25}
 
 </style>
 </head>
@@ -1892,7 +1902,7 @@ html[data-theme="dark"] .kpi b,html[data-theme="dark"] .big2 b,html[data-theme="
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.3.4';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.5.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -3015,6 +3025,10 @@ const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 /* 数と単語（1 set / 2 sets） */
 function P(n, w, ws) { const s = String(n).trim(); return `${s} ${s.replace(/,/g, '') === '1' ? w : (ws || w + 's')}`; }
 const EN = {
+  "並べ替え": "Reorder",
+  "項目の並べ替え": "Reorder sections",
+  "最初の並びに戻す": "Reset to default order",
+  "WL分析・体重": "WL analysis & bodyweight",
   "この日の記録をシェア": "Share this day",
   "記録をシェア": "Share your training",
   "シェア": "Share",
@@ -6298,6 +6312,7 @@ function normalize(src) {
     tips: ui.tips === undefined && ui.onboarded ? { wo: true, kp: true, cal: true, review: true, lib: true, settings: true } : Object.fromEntries(Object.entries(obj(ui.tips)).filter(([, v]) => v === true)),
     wkChart: ['sets', 'vol'].includes(ui.wkChart) ? ui.wkChart : 'sets',
     rpeEx: Object.fromEntries(Object.entries(obj(ui.rpeEx)).filter(([k, v]) => typeof v === 'boolean' && k.length < 80).slice(0, 2000)),
+    ...(Array.isArray(ui.anaOrder) ? { anaOrder: [...new Set(ui.anaOrder.filter((k) => typeof k === 'string' && k.length < 20))].slice(0, 30) } : {}),
     anaFold: Object.fromEntries(Object.entries(obj(ui.anaFold)).filter(([k, v]) => typeof v === 'boolean' && k.length < 20).slice(0, 30)),
     pwaHide: !!ui.pwaHide, pwaFirst: !!ui.pwaFirst, pwaMoved: !!ui.pwaMoved, transferAsked: !!ui.transferAsked, themeV2: true, wlDef2: true,
     lang: ui.lang === 'en' ? 'en' : 'ja'
@@ -8718,7 +8733,7 @@ function updateTabbar() {
 }
 function setTab(t) {
   if (pages.length) [...pages].forEach((p) => p.close());
-  UI.tab = t;
+  UI.tab = t; UI.anaSort = false;
   renderTab(false);
   updateTabbar();
   window.scrollTo(0, 0);
@@ -9218,7 +9233,7 @@ function renderReview() {
       <button type="button" class="btn btn-line btn-block" data-a="demoAdd">サンプル記録で試してみる</button><p class="hint">サンプルは設定からいつでも削除できます。</p></div>`;
   }
   if (hasDemo()) h += `<div class="banner"><div class="m"><b>サンプル記録を表示中</b></div><button type="button" class="btn btn-sm" data-a="demoRemove">サンプルを削除</button></div>`;
-  h += `<div class="fold-bar"><button type="button" class="link" data-a="foldAll" data-v="1">すべて開く</button><button type="button" class="link" data-a="foldAll" data-v="0">すべて閉じる</button></div>`;
+  h += `<div class="fold-bar"><button type="button" class="link" data-a="anaSort">${ICON.sort}並べ替え</button><button type="button" class="link" data-a="foldAll" data-v="1">すべて開く</button><button type="button" class="link" data-a="foldAll" data-v="0">すべて閉じる</button></div>`;
   const report = analysisHtml();
   const wk = weeklyAgg(12);
   h += '\u0001week\u0001';
@@ -9272,11 +9287,39 @@ function renderReview() {
   if (wlOn()) h += `<div class="tiles">${wlCard()}<button type="button" class="card tap tile" data-a="openBody"><span class="tl-h">${ICON.body}体重${ICON.chevR}</span>${bl.length
     ? `<b class="num">${fmtNum(bl[bl.length - 1].kg)}<small>kg</small></b><span class="tl-d">${bl.length > 1 ? `前回から ${deltaHtml(bl[bl.length - 1].kg, bl[bl.length - 2].kg, 'kg')}` : fmtDate(bl[bl.length - 1].date)}</span><span class="spark">${sparkSvg(bl.slice(-20).map((b) => b.kg))}</span>`
     : '<span class="tl-d">記録すると推移がわかります</span>'}</button></div>`;
-  // 並び順：筋肉マップ・種目ごとの推移・自己ベストを上に、分析レポートは最後
+  h += report;
+  // 並び順：利用者が並べ替えた順（DB.ui.anaOrder）。初期は筋肉マップ・種目ごとの推移・自己ベストを上に、分析レポートは最後
   const parts = {}; let head = '';
   h.split('\u0001').forEach((x, k, a) => { if (k === 0) head = x; else if (k % 2 === 1) parts[x] = a[k + 1] || ''; });
-  return head + ['map', 'trends', 'pr', 'week', 'wk', 'tiles'].map((k) => parts[k] || '').join('') + report;
+  const keys = anaOrder().filter((k) => parts[k]);
+  if (UI.anaSort) return head.replace(/<div class="fold-bar">[\s\S]*?<\/div>/, '') + anaSortHtml(keys);
+  return head + keys.map((k) => parts[k]).join('');
 }
+/* 分析の項目の並べ替え（順番はこの端末に覚える。知らない項目・新しい項目は初期の順で補う） */
+const ANA_ORDER = ['map', 'trends', 'pr', 'week', 'wk', 'tiles', 'ana', 'anaVol', 'anaRep'];
+const ANA_NAMES = { map: '筋肉マップ', trends: '種目ごとの推移', pr: '自己ベスト更新', week: '今週の状況', wk: '週ごと（12週）', tiles: 'WL分析・体重', ana: '分析レポート', anaVol: '筋肉別の量（週平均）', anaRep: '回数帯の内訳' };
+function anaOrder() {
+  const saved = ((DB.ui && DB.ui.anaOrder) || []).filter((k) => ANA_ORDER.includes(k));
+  // 保存した順にない項目（あとから増えた項目など）は、初期の順で最後に足す
+  return [...new Set([...saved, ...ANA_ORDER])];
+}
+function anaSortHtml(keys) {
+  const changed = anaOrder().join() !== ANA_ORDER.join();
+  return `<section class="card ana-sort"><div class="card-h"><h3>項目の並べ替え</h3><button type="button" class="btn btn-primary btn-sm" data-a="anaSort">完了</button></div>
+    <ol class="ana-sort-list">${keys.map((k, i) => `<li data-k="${k}"><span class="n">${i + 1}</span><b>${ANA_NAMES[k]}</b>
+      <button type="button" class="icon-btn" data-a="anaMove" data-k="${k}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="${ANA_NAMES[k]}を上へ">${ICON.up}</button><button type="button" class="icon-btn" data-a="anaMove" data-k="${k}" data-d="1" ${i === keys.length - 1 ? 'disabled' : ''} aria-label="${ANA_NAMES[k]}を下へ">${ICON.down}</button></li>`).join('')}</ol>
+    ${changed ? '<button type="button" class="btn btn-ghost btn-block btn-sm" data-a="anaSortReset">最初の並びに戻す</button>' : ''}</section>`;
+}
+ACT.anaSort = () => { UI.anaSort = !UI.anaSort; renderTab(false); window.scrollTo(0, 0); };
+ACT.anaMove = (el) => {
+  // 画面に出ている項目（WLがオフのときの WL分析・体重 など）を飛ばして、見えている隣と入れ替える
+  const o = anaOrder(); const vis = [...document.querySelectorAll('.ana-sort-list li')].map((x) => x.dataset.k);
+  const k = el.dataset.k; const vi = vis.indexOf(k); const other = vis[vi + Number(el.dataset.d)]; if (!other) return;
+  const i = o.indexOf(k), j = o.indexOf(other); [o[i], o[j]] = [o[j], o[i]];
+  DB.ui.anaOrder = o; save(); renderTab(true);
+  const b = document.querySelector(`.ana-sort-list [data-k="${k}"] [data-d="${el.dataset.d}"]`); if (b && !b.disabled) b.focus();
+};
+ACT.anaSortReset = () => { delete DB.ui.anaOrder; save(); renderTab(true); };
 function weeklyExVol(exId, weeks) {
   const thisW = weekStart(ymd()); const out = new Array(weeks).fill(0); const ex = getEx(exId);
   for (const r of exRecords(exId)) { const k = weeks - 1 - Math.round(daysBetween(weekStart(r.date), thisW) / 7); if (k >= 0 && k < weeks) out[k] += setsStats(work(r), ex).vol; }
@@ -9579,7 +9622,7 @@ function anaWinsHtml(a) {
 function analysisHtml() {
   const a = anaCompute(); if (!a) return '';
   const g = goalOf(); const ins = anaInsights(a); const band = ANA_BAND[g];
-  let h = `${foldSec('ana', 'ana', `${ICON.info} 分析レポート`, false)}<span class="card-h-r"><button type="button" class="icon-btn ai-btn" data-a="aiPrompt" aria-label="AIに相談する文章を作る（迷ったとき用）" title="AIに相談"><span>AI</span></button><button type="button" class="btn btn-ghost btn-sm" data-a="anaRefs">根拠と研究</button></span></div>
+  let h = `\u0001ana\u0001${foldSec('ana', 'ana', `${ICON.info} 分析レポート`, false)}<span class="card-h-r"><button type="button" class="icon-btn ai-btn" data-a="aiPrompt" aria-label="AIに相談する文章を作る（迷ったとき用）" title="AIに相談"><span>AI</span></button><button type="button" class="btn btn-ghost btn-sm" data-a="anaRefs">根拠と研究</button></span></div>
     <div class="field" style="margin:0 0 8px"><span class="lbl">目的</span><div class="seg pill mini">${Object.entries(GOALS).map(([k, v]) => `<button type="button" data-a="anaGoal" data-v="${k}" aria-pressed="${g === k}">${v.label}</button>`).join('')}</div>
       <details class="lv-more goal-cmp"><summary>目的で何が変わる？${ICON.chevD}</summary><p class="goal-desc">${GOALS[g].desc}</p>${goalCompareHtml(g)}</details></div>
     ${anaWinsHtml(a)}
@@ -9587,13 +9630,13 @@ function analysisHtml() {
   // 筋肉別の量
   const mx = Math.max(band[1] + 5, ...a.groups.map((x) => x.v));
   const pos = (v) => `${Math.min(100, v / mx * 100).toFixed(1)}%`;
-  h += `${foldSec('anaVol', '', '筋肉別の量（週平均）', true)}<button type="button" class="icon-btn" data-a="anaVolHelp" aria-label="説明" style="width:36px;height:36px">${ICON.info}</button></div>
+  h += `\u0001anaVol\u0001${foldSec('anaVol', '', '筋肉別の量（週平均）', true)}<button type="button" class="icon-btn" data-a="anaVolHelp" aria-label="説明" style="width:36px;height:36px">${ICON.info}</button></div>
     <p class="tiny faint" style="margin:0 0 8px">帯は目安（週${band[0]}〜${band[1]}セット）</p>
     <div class="vbars">${a.groups.map((x) => { const cls = x.v < band[0] ? (x.v < band[0] / 2 ? 'lo' : 'mid') : x.v > band[1] ? 'hi' : 'ok'; return `<div class="vb"><span class="n">${esc(x.name)}</span><span class="tr"><i class="band" style="left:${pos(band[0])};width:calc(${pos(band[1])} - ${pos(band[0])})"></i><i class="bar ${cls}" style="width:${pos(x.v)}"></i></span><span class="v num">${fmtNum(x.v)}<small>・週${fmtNum(x.freq)}日</small></span></div>`; }).join('')}</div></section>`;
   // 回数帯
   if (a.lifted) {
     const lab = ['1〜5回', '6〜12回', '13〜30回', '31回〜']; const cols = ['#7c3aed', '#2563eb', '#0ea5e9', '#94a3b8'];
-    h += `${foldSec('anaRep', '', '回数帯の内訳', false)}<span class="tiny faint">${a.lifted}セット</span></div>
+    h += `\u0001anaRep\u0001${foldSec('anaRep', '', '回数帯の内訳', false)}<span class="tiny faint">${a.lifted}セット</span></div>
       <div class="rbar">${a.reps.map((n, i) => (n ? `<i style="flex:${n};background:${cols[i]}"></i>` : '')).join('')}</div>
       <div class="legend">${a.reps.map((n, i) => `<span><i class="pdot" style="background:${cols[i]}"></i>${lab[i]} ${Math.round(n / a.lifted * 100)}%</span>`).join('')}</div>
     </section>`;
