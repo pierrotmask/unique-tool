@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#f3f5f9" id="metaTheme">
+<!-- スマホのブラウザの「Webページを自動で暗くする」機能に、ライトの画面を塗り替えさせない（applyTheme が切り替える） -->
+<meta name="color-scheme" content="only light" id="metaScheme">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1931,6 +1933,39 @@ html[data-theme="dark"] .cell .ph{color:#6f7c93}
 .topbar .top-add{color:var(--accent)}
 /* 種目の絞り込みの札：右端を薄くして「横に送れる」ことを示す（最後の札は送れば薄い部分から出る） */
 .tab-lib .chips,#view .search~.chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+/* ===== 2026.12.5.3 推移を見やすく・種目の詳細を開いた画面でグラフまで ===== */
+.tr-sort{display:flex;gap:6px;margin:2px 0 8px}
+.tr-sort button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:var(--text-2);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+.tr-sort button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.tr-part{display:inline-block;font-size:11px;font-weight:700;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.tr-grp-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--text-2);margin:14px 4px 6px}
+/* 種目の詳細：上の要約を小さく */
+.ex-top{padding-top:12px;padding-bottom:12px}
+.ex-top-in{display:flex;gap:12px;align-items:center}
+.ex-fig{width:84px;flex:none;padding:4px 0 0;border-radius:12px}
+.ex-top-m{flex:1;min-width:0}
+.ex-top .exc-tags{margin-bottom:4px;flex-wrap:wrap}
+.ex-top .ex-desc-full{margin:0;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ex-mus{margin-top:3px;font-size:12px;line-height:1.4;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-mus b{font-weight:700;color:var(--text)}
+.ex-mus span{margin-left:4px}
+.fv-link{display:inline-flex;align-items:center;gap:3px;margin-left:auto;font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;padding:3px 4px;min-height:28px}
+.fv-link svg{width:11px;height:11px}
+.ex-rec{margin-top:10px}
+.ex-chart .ex-met{display:flex;width:100%;margin:0 0 10px}
+.ex-chart .ex-met button,.ex-chart .ex-per button{flex:1}
+.ex-chart .ex-per{display:flex;width:100%;margin:8px 0 0}
+.ex-chart .kpi3{margin:0 0 6px}
+.ex-chart .kpi3>div{padding:8px 10px}
+.ex-chart .kpi3 b{font-size:20px}
+.ex-chart .delta{margin:2px 0 0;font-size:13px}
+.chart-box.md{height:210px}
+@media (max-height:700px){.chart-box.md{height:180px}}
+.ex-mus i{font-style:normal}
+.ex-mus i+i::before{content:"、"}
+.ex-mus .sub::before{content:"＋"}
+html[lang="en"] .ex-mus i+i::before{content:", "}
+html[lang="en"] .ex-mus .sub::before{content:" + "}
 
 </style>
 </head>
@@ -1955,7 +1990,7 @@ html[data-theme="dark"] .cell .ph{color:#6f7c93}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.5.2';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.5.3';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
@@ -3078,6 +3113,11 @@ const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July'
 /* 数と単語（1 set / 2 sets） */
 function P(n, w, ws) { const s = String(n).trim(); return `${s} ${s.replace(/,/g, '') === '1' ? w : (ws || w + 's')}`; }
 const EN = {
+  "主に使う筋肉と補助": "Main and supporting muscles",
+  "新しい順": "Recent",
+  "部位別": "By body part",
+  "フォーム": "Form",
+  "並び順": "Order",
   "+1回が現実的": "+1 rep is realistic",
   "前回 全セット達成": "Hit all targets last time",
   "最終日": "Last",
@@ -6371,6 +6411,8 @@ function normalize(src) {
     tourDone: ui.tourDone === undefined ? (ui.onboarded === undefined ? (arr(d.records).length > 0 || !!ui.welcomeDone) : !!ui.onboarded) : !!ui.tourDone,
     tips: ui.tips === undefined && ui.onboarded ? { wo: true, kp: true, cal: true, review: true, lib: true, settings: true } : Object.fromEntries(Object.entries(obj(ui.tips)).filter(([, v]) => v === true)),
     wkChart: ['sets', 'vol'].includes(ui.wkChart) ? ui.wkChart : 'sets',
+    ...(ui.trSort === 'part' ? { trSort: 'part' } : {}),
+    ...(['maxW', 'e1rm', 'volume', 'reps'].includes(ui.detMetric) ? { detMetric: ui.detMetric } : {}),
     rpeEx: Object.fromEntries(Object.entries(obj(ui.rpeEx)).filter(([k, v]) => typeof v === 'boolean' && k.length < 80).slice(0, 2000)),
     ...(Array.isArray(ui.anaOrder) ? { anaOrder: [...new Set(ui.anaOrder.filter((k) => typeof k === 'string' && k.length < 20))].slice(0, 30) } : {}),
     anaFold: Object.fromEntries(Object.entries(obj(ui.anaFold)).filter(([k, v]) => typeof v === 'boolean' && k.length < 20).slice(0, 30)),
@@ -6872,6 +6914,9 @@ function applyTheme() {
   const t = DB.settings.theme;
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  // ライトのときは「only light」：ブラウザの強制ダーク（Galaxy の Samsung Internet・Chrome など）を止める
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'only light';
+  const ms = document.getElementById('metaScheme'); if (ms) ms.setAttribute('content', dark ? 'dark' : 'only light');
   $('#metaTheme').setAttribute('content', dark ? '#0a0e15' : '#f3f5f9');
 }
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -7111,7 +7156,7 @@ function xRangeOf(pts) {
 function xLabel(v, span) { const d = new Date(Math.round(v) * 864e5); if (isEn()) return span > 150 ? MON_EN[d.getUTCMonth()] : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; return span > 150 ? `${d.getUTCMonth() + 1}月` : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; }
 function fmtTick(v, kind) { return kind === 'volume' && v >= 1000 ? Math.round(v).toLocaleString('ja-JP') : fmtNum(v); }
 function chartConfig(spec) {
-  const grid = cssVar('--line'), tick = cssVar('--text-3'), head = cssVar('--head'), surface = cssVar('--surface-solid');
+  const grid = cssVar('--line'), tick = cssVar('--text-2'), head = cssVar('--head'), surface = cssVar('--surface-solid');
   const base = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
     plugins: { legend: { display: false }, tooltip: { displayColors: spec.type === 'bar' && spec.stacked, backgroundColor: head, titleColor: surface, bodyColor: surface, padding: 10 } }
@@ -7137,8 +7182,8 @@ function chartConfig(spec) {
         interaction: { mode: 'nearest', axis: 'x', intersect: false },
         plugins: { ...base.plugins, tooltip: { ...base.plugins.tooltip, callbacks: { title: (it) => pts[it[0].dataIndex].label || '', label: (it) => spec.tipLabel ? spec.tipLabel(pts[it.dataIndex]) : fmtNum(it.parsed.y) } } },
         scales: {
-          x: { type: 'linear', min: xr.min, max: xr.max, grid: { display: false }, border: { color: grid }, ticks: { precision: 0, maxTicksLimit: 5, color: tick, font: { size: 11 }, maxRotation: 0, callback: (v) => xLabel(v, xr.span) } },
-          y: { type: 'linear', beginAtZero: false, min: yr.min, max: yr.max, grid: { color: grid }, border: { display: false }, ticks: { stepSize: yr.step, color: tick, font: { size: 11 }, callback: (v) => fmtTick(v, spec.kind) }, title: { display: !!spec.unit, text: spec.unit, color: tick, font: { size: 11 } } }
+          x: { type: 'linear', min: xr.min, max: xr.max, grid: { display: false }, border: { color: grid }, ticks: { precision: 0, maxTicksLimit: 5, color: tick, font: { size: 12, weight: '600' }, maxRotation: 0, callback: (v) => xLabel(v, xr.span) } },
+          y: { type: 'linear', beginAtZero: false, min: yr.min, max: yr.max, grid: { color: grid }, border: { display: false }, ticks: { stepSize: yr.step, color: tick, font: { size: 12, weight: '600' }, callback: (v) => fmtTick(v, spec.kind) }, title: { display: !!spec.unit && !spec.noUnit, text: spec.unit, color: tick, font: { size: 11 } } }
         },
         onClick: (evt, els, chart) => {
           if (!spec.onPoint) return;
@@ -7157,8 +7202,8 @@ function chartConfig(spec) {
       ...base,
       plugins: { ...base.plugins, tooltip: { ...base.plugins.tooltip, filter: (it) => it.raw > 0 || it.dataset.type === 'line', callbacks: { label: (it) => `${it.dataset.label}: ${spec.kind === 'volume' ? fmtBig(it.raw) + 'kg' : fmtNum(it.raw) + (spec.unit || '')}` } } },
       scales: {
-        x: { stacked: !!spec.stacked, grid: { display: false }, border: { color: grid }, ticks: { color: tick, font: { size: 10.5 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
-        y: { stacked: !!spec.stacked, beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: tick, font: { size: 11 }, maxTicksLimit: 5, callback: (v) => fmtTick(v, spec.kind) } }
+        x: { stacked: !!spec.stacked, grid: { display: false }, border: { color: grid }, ticks: { color: tick, font: { size: 11.5, weight: '600' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
+        y: { stacked: !!spec.stacked, beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: tick, font: { size: 12, weight: '600' }, maxTicksLimit: 5, callback: (v) => fmtTick(v, spec.kind) } }
       },
       onClick: (evt, els) => { if (spec.onBar && els.length) spec.onBar(els[0].index); }
     }
@@ -7175,12 +7220,12 @@ function svgChartInto(cv, spec) {
   if (spec.type === 'line') {
     const pts = spec.points; const yr = spec.yRange || computeYRange(pts.map((p) => p.y), spec.kind); const xr = xRangeOf(pts);
     const X = (x) => L + (x - xr.min) / (xr.max - xr.min) * pw, Y = (y) => T + (1 - (y - yr.min) / (yr.max - yr.min)) * ph;
-    for (let v = yr.min; v <= yr.max + 1e-9; v += yr.step) h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${fmtTick(v, spec.kind)}</text>`;
-    for (let k = 0; k < 5; k++) { const xv = xr.min + (xr.max - xr.min) * (k + 0.5) / 5; h += `<text x="${X(xv)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--text-3)">${xLabel(xv, xr.span)}</text>`; }
+    for (let v = yr.min; v <= yr.max + 1e-9; v += yr.step) h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-2)" font-weight="600">${fmtTick(v, spec.kind)}</text>`;
+    for (let k = 0; k < 5; k++) { const xv = xr.min + (xr.max - xr.min) * (k + 0.5) / 5; h += `<text x="${X(xv)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--text-2)" font-weight="600">${xLabel(xv, xr.span)}</text>`; }
     const color = spec.color || 'var(--accent)';
     h += `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p) => X(p.x) + ',' + Y(p.y)).join(' ')}"/>`;
     pts.forEach((p, i) => { const sel = i === spec.sel; h += `<circle data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${sel ? 7.5 : p.pr ? 6 : 4.5}" fill="${sel ? 'var(--head)' : p.pr ? '#f5b301' : 'var(--surface-solid)'}" stroke="${sel ? 'var(--head)' : p.pr ? '#b26a00' : color}" stroke-width="2.4"/>`; });
-    if (spec.unit) h += `<text x="4" y="11" font-size="11" fill="var(--text-3)">${spec.unit}</text>`;
+    if (spec.unit) h += `<text x="4" y="11" font-size="11" fill="var(--text-2)" font-weight="600">${spec.unit}</text>`;
     const svgEl = document.createElement('div');
     svgEl.className = 'svgc';
     svgEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">${h}</svg>`;
@@ -7197,12 +7242,12 @@ function svgChartInto(cv, spec) {
   const maxV = Math.max(1, spec.stacked ? Math.max(...totals) : Math.max(...spec.datasets.flatMap((d) => d.data)), spec.avg || 0) * 1.1;
   const step = niceStep(maxV / 4);
   const Y = (v) => T + (1 - v / (Math.ceil(maxV / step) * step)) * ph; const top = Math.ceil(maxV / step) * step;
-  for (let v = 0; v <= top + 1e-9; v += step) h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${fmtTick(v, spec.kind)}</text>`;
+  for (let v = 0; v <= top + 1e-9; v += step) h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-2)" font-weight="600">${fmtTick(v, spec.kind)}</text>`;
   const bw = Math.min(26, pw / n * 0.6);
   spec.labels.forEach((lab, i) => {
     const cx = L + (i + 0.5) * pw / n; let acc = 0;
     spec.datasets.forEach((d) => { const v = d.data[i] || 0; if (!v) return; const y0 = Y(acc), y1 = Y(acc + v); h += `<rect x="${cx - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${d.color}" rx="2"/>`; if (spec.stacked) acc += v; });
-    if (n <= 7 || i % 2 === (n - 1) % 2) h += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-3)">${esc(lab)}</text>`;
+    if (n <= 7 || i % 2 === (n - 1) % 2) h += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-2)" font-weight="600">${esc(lab)}</text>`;
   });
   if (spec.avg != null) h += `<line x1="${L}" x2="${W - R}" y1="${Y(spec.avg)}" y2="${Y(spec.avg)}" stroke="var(--text-3)" stroke-dasharray="5 4"/>`;
   const el = document.createElement('div'); el.className = 'svgc';
@@ -9265,10 +9310,12 @@ function prEvents() {
   return out.sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 /* mode：'e1rm'＝推定1RM、'w'＝実際に挙げた最高重量（自重・時間の種目はどちらでも回数・秒） */
-function trendRows(limit, mode = 'e1rm') {
+/* sort：'recent'＝最後にやった日が新しい順（既定）、'part'＝部位の順（同じ部位の中は新しい順）。onePer＝部位ごとに1種目だけ */
+function trendRows(limit, mode = 'e1rm', sort = 'recent', onePer = false) {
   const from = addDays(ymd(), -90);
-  const list = [...IDX().byEx.entries()].map(([id, recs]) => ({ id, recs, recent: recs.filter((r) => r.date >= from).length, last: recs[0].date }))
-    .sort((a, b) => b.recent - a.recent || (a.last < b.last ? 1 : -1));
+  let list = [...IDX().byEx.entries()].map(([id, recs]) => ({ id, recs, recent: recs.filter((r) => r.date >= from).length, last: recs[0].date, pi: CATEGORIES.indexOf(getEx(id).part) }))
+    .sort((a, b) => (sort === 'part' ? a.pi - b.pi : 0) || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0) || b.recent - a.recent);
+  if (onePer) { const seen = new Set(); list = list.filter((x) => (seen.has(x.pi) ? false : seen.add(x.pi))); }
   return list.slice(0, limit).map(({ id, recs }) => {
     const ex = getEx(id); const key = mainMetricOf(ex, recs);
     const series = dailySeries(id).map((p) => ({ ...p, y: key === 'e1rm' ? (mode === 'w' ? p.stats.maxW : round1(p.stats.e1rm)) : p.stats.maxR }));
@@ -9285,8 +9332,9 @@ function trendRows(limit, mode = 'e1rm') {
     return { ex, key, mode, cur, base: base3.y, recent, prIdx: prIdx.filter((i) => i >= offset).map((i) => i - offset), unit: key === 'e1rm' ? 'kg' : key === 'time' ? '秒' : '回' };
   });
 }
-function trendRowHtml(t) {
-  return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtNum(t.cur)}<small>${t.unit}</small></div>
+function trPartTag(t) { return `<span class="tr-part" style="--pc:${partColor(t.ex.part)}">${esc(PART_SHORT[t.ex.part] || t.ex.part)}</span>`; }
+function trendRowHtml(t, part = false) {
+  return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m">${part ? trPartTag(t) : ''}<b>${nameWbr(t.ex.name)}</b><div class="v">${fmtNum(t.cur)}<small>${t.unit}</small></div>
     <div class="d">${t.base != null && t.cur === t.base ? '3か月 横ばい' : `3か月前から ${deltaHtml(t.cur, t.base, t.unit)}`} <span class="faint">${t.key === 'e1rm' ? (t.mode === 'w' ? '最高重量' : '推定1RM') : t.key === 'time' ? '最長' : '最多回数'}</span></div></div><div class="spark">${sparkSvg(t.recent.map((p) => p.y), { pr: t.prIdx, color: partColor(t.ex.part) })}</div></button>`;
 }
 /* 種目ごとの推移の先頭（いちばんよく行う種目）は、数字と線を大きく見せる：今の値 → 3か月の差の札 → 点つきの折れ線 */
@@ -9361,12 +9409,15 @@ function renderReview() {
     ${!isVol ? `<div class="legend">${dataCats().map((c) => `<span><i class="pdot" style="background:${partColor(c)}"></i>${PART_SHORT[c]}</span>`).join('')}</div>` : ''}</section>`;
   // 1RM推移
   h += '\u0001trends\u0001';
-  const trV = UI.trMode === 'vol', trW = UI.trMode === 'w';
-  const tr = trendRows(4, trW ? 'w' : 'e1rm');
-  h += `${foldSec('trends', 'trends', '種目ごとの推移', true)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV && !trW}">1RM</button><button type="button" data-a="trMode" data-v="w" aria-pressed="${trW}">重量</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>${trV ? tr.map((t) => {
+  // 既定は「重量」（実際に挙げた最高の重さ：頑張りがそのまま見える）。並びは新しい順、部位別にも切り替えられる
+  const trV = UI.trMode === 'vol', trW = !UI.trMode || UI.trMode === 'w';
+  const trP = DB.ui.trSort === 'part';
+  const tr = trendRows(trP ? 7 : 4, trW ? 'w' : 'e1rm', trP ? 'part' : 'recent', trP);
+  h += `${foldSec('trends', 'trends', '種目ごとの推移', true)}<div class="seg pill mini"><button type="button" data-a="trMode" data-v="w" aria-pressed="${trW}">重量</button><button type="button" data-a="trMode" data-v="e1rm" aria-pressed="${!trV && !trW}">1RM</button><button type="button" data-a="trMode" data-v="vol" aria-pressed="${trV}">負荷量</button></div></div>
+    ${trSortHtml(trP)}${trV ? tr.map((t) => {
     const ws = weeklyExVol(t.ex.id, 12); const cur = ws[ws.length - 1], prev = ws[ws.length - 2];
-    return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m"><b>${nameWbr(t.ex.name)}</b><div class="v">${fmtBig(cur)}<small>kg</small><span class="d">今週 ・ 先週 ${fmtBig(prev)}kg</span></div></div><div class="spark">${sparkSvg(ws, { bars: true, color: partColor(t.ex.part) })}</div></button>`;
-  }).join('') : (tr.length ? trendHeroHtml(tr[0]) : '') + tr.slice(1).map(trendRowHtml).join('')}
+    return `<button type="button" class="trend" data-a="exDetail" data-id="${esc(t.ex.id)}"><div class="m">${trP ? trPartTag(t) : ''}<b>${nameWbr(t.ex.name)}</b><div class="v">${fmtBig(cur)}<small>kg</small><span class="d">今週 ・ 先週 ${fmtBig(prev)}kg</span></div></div><div class="spark">${sparkSvg(ws, { bars: true, color: partColor(t.ex.part) })}</div></button>`;
+  }).join('') : trP ? tr.map((t) => trendRowHtml(t, true)).join('') : (tr.length ? trendHeroHtml(tr[0]) : '') + tr.slice(1).map((t) => trendRowHtml(t)).join('')}
     <button type="button" class="btn btn-ghost btn-block btn-sm" data-a="openTrends">すべての種目（${IDX().byEx.size}）${ICON.chevR}</button></section>`;
   // 自己ベスト
   h += '\u0001pr\u0001';
@@ -9380,7 +9431,7 @@ function renderReview() {
     ? `<b class="num">${fmtNum(bl[bl.length - 1].kg)}<small>kg</small></b><span class="tl-d">${bl.length > 1 ? `前回から ${deltaHtml(bl[bl.length - 1].kg, bl[bl.length - 2].kg, 'kg')}` : fmtDate(bl[bl.length - 1].date)}</span><span class="spark">${sparkSvg(bl.slice(-20).map((b) => b.kg))}</span>`
     : '<span class="tl-d">記録すると推移がわかります</span>'}</button></div>`;
   h += report;
-  // 並び順：利用者が並べ替えた順（DB.ui.anaOrder）。初期は筋肉マップ・種目ごとの推移・自己ベストを上に、分析レポートは最後
+  // 並び順：利用者が並べ替えた順（DB.ui.anaOrder）。初期は種目ごとの推移・自己ベスト・筋肉マップの順、分析レポートは最後
   const parts = {}; let head = '';
   h.split('\u0001').forEach((x, k, a) => { if (k === 0) head = x; else if (k % 2 === 1) parts[x] = a[k + 1] || ''; });
   const keys = anaOrder().filter((k) => parts[k]);
@@ -9388,7 +9439,7 @@ function renderReview() {
   return head + keys.map((k) => parts[k]).join('');
 }
 /* 分析の項目の並べ替え（順番はこの端末に覚える。知らない項目・新しい項目は初期の順で補う） */
-const ANA_ORDER = ['map', 'trends', 'pr', 'week', 'wk', 'tiles', 'ana', 'anaVol', 'anaRep'];
+const ANA_ORDER = ['trends', 'pr', 'map', 'week', 'wk', 'tiles', 'ana', 'anaVol', 'anaRep'];
 const ANA_NAMES = { map: '筋肉マップ', trends: '種目ごとの推移', pr: '自己ベスト更新', week: '今週の状況', wk: '週ごと（12週）', tiles: 'WL分析・体重', ana: '分析レポート', anaVol: '筋肉別の量（週平均）', anaRep: '回数帯の内訳' };
 function anaOrder() {
   const saved = ((DB.ui && DB.ui.anaOrder) || []).filter((k) => ANA_ORDER.includes(k));
@@ -9417,11 +9468,20 @@ function weeklyExVol(exId, weeks) {
   for (const r of exRecords(exId)) { const k = weeks - 1 - Math.round(daysBetween(weekStart(r.date), thisW) / 7); if (k >= 0 && k < weeks) out[k] += setsStats(work(r), ex).vol; }
   return out;
 }
+function trSortHtml(part, act = 'trSort') {
+  return `<div class="tr-sort" role="group" aria-label="並び順"><button type="button" data-a="${act}" data-v="recent" aria-pressed="${!part}">新しい順</button><button type="button" data-a="${act}" data-v="part" aria-pressed="${part}">部位別</button></div>`;
+}
 function openTrends() {
-  const st = { mode: UI.trMode === 'w' ? 'w' : 'e1rm' };
+  const st = { mode: UI.trMode === 'e1rm' ? 'e1rm' : 'w' };
   const p = openPage({ title: '種目ごとの推移', state: st,
-    render: () => `<div class="seg pill" style="margin-bottom:10px"><button type="button" data-a="m" data-v="e1rm" aria-pressed="${st.mode === 'e1rm'}">推定1RM</button><button type="button" data-a="m" data-v="w" aria-pressed="${st.mode === 'w'}">最高重量</button></div><div class="card">${trendRows(999, st.mode).map(trendRowHtml).join('')}</div>`,
-    actions: { m: (el) => { st.mode = el.dataset.v; p.render(); } } });
+    render: () => {
+      const part = DB.ui.trSort === 'part'; const rows = trendRows(999, st.mode, part ? 'part' : 'recent');
+      let body = '';
+      if (part) { let cur = null; for (const t of rows) { if (t.ex.part !== cur) { if (cur != null) body += '</div>'; cur = t.ex.part; body += `<div class="tr-grp-h"><i class="pdot" style="background:${partColor(cur)}"></i>${esc(cur)}</div><div class="card">`; } body += trendRowHtml(t); } if (cur != null) body += '</div>'; }
+      else body = `<div class="card">${rows.map((t) => trendRowHtml(t)).join('')}</div>`;
+      return `<div class="seg pill" style="margin-bottom:8px"><button type="button" data-a="m" data-v="w" aria-pressed="${st.mode === 'w'}">最高重量</button><button type="button" data-a="m" data-v="e1rm" aria-pressed="${st.mode === 'e1rm'}">推定1RM</button></div>${trSortHtml(part, 's')}${body}`;
+    },
+    actions: { m: (el) => { st.mode = el.dataset.v; p.render(); }, s: (el) => { DB.ui.trSort = el.dataset.v; save(); p.render(); renderTab(true); } } });
 }
 function openBody() {
   const p = openPage({
@@ -9518,6 +9578,7 @@ Object.assign(ACT, {
   mapHelp: () => openSheet({ title: '筋肉別の見方', render: () => `<div class="sheet-msg"><p><b>セット数</b>：直近4週間に各筋肉を使ったセット数。主に使う筋肉は1セット、補助的に使う筋肉は0.5セットとして数えます。</p><p><b>最後に鍛えた日</b>：色が濃いほど最近鍛えた筋肉です。</p><p><b>回復状態</b>：直近のセット数と経過時間から、回復の目安を3段階で表示します（医学的な診断ではありません）。</p></div>` }),
   wkChart: (el) => { DB.ui.wkChart = el.dataset.v; save(); renderTab(); },
   trMode: (el) => { UI.trMode = el.dataset.v; renderTab(); },
+  trSort: (el) => { DB.ui.trSort = el.dataset.v; save(); renderTab(true); },
   prMore: () => { UI.prMore = !UI.prMore; renderTab(); },
   openTrends: () => openTrends(),
   openBody: () => openBody(),
@@ -9927,7 +9988,7 @@ function openExerciseDetail(exId) {
     actions: {
       fav: () => { const i = DB.favorites.indexOf(exId); if (i >= 0) DB.favorites.splice(i, 1); else DB.favorites.push(exId); save(); p.render(); toast(i >= 0 ? 'お気に入りから外しました' : 'お気に入りに追加しました'); },
       exSet: () => { if (getEx(exId).custom) openExerciseForm(exId, () => p.render()); else openExerciseSettings(exId, () => p.render()); },
-      metric: (el) => { st.metric = el.dataset.v; st.sel = null; p.render(); },
+      metric: (el) => { st.metric = el.dataset.v; DB.ui.detMetric = st.metric; save(); st.sel = null; p.render(); },
       period: (el) => { st.period = el.dataset.v; DB.ui.period = st.period; save(); st.sel = null; p.render(); },
       record: () => {
         if (DB.active) { if (!DB.active.exerciseIds.includes(exId)) { DB.active.exerciseIds.push(exId); ensureRec(DB.active, exId); touch(); } p.close(); openWorkout(); setTimeout(() => { if (DB.active) scrollToEx(DB.active.exerciseIds.indexOf(exId)); }, 120); }
@@ -9949,17 +10010,20 @@ function exDetailHtml(exId, st) {
   const ex = getEx(exId);
   const recs = exRecords(exId);
   const fills = {}; for (const m of ex.sub) fills[m] = partColor(ex.part) + '70'; for (const m of ex.muscles) fills[m] = partColor(ex.part);
-  let h = `<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="stage" style="width:132px;flex:none;padding:8px 2px 2px">${bodySvg(fills, { labels: false, glow: true })}</div><div style="flex:1;min-width:0">
-    <div class="exc-tags" style="margin-bottom:6px"><span style="background:${partColor(ex.part)};color:#fff">${esc(ex.part)}</span><span>${esc(ex.equipment)}</span>${ex.custom ? '<span>自分で追加</span>' : ''}</div>
-    ${ex.en && !isEn() ? `<div class="small faint">${esc(ex.en)}</div>` : ''}${exDesc(ex) ? `<p class="ex-desc-full">${esc(exDesc(ex))}</p>` : ''}
-    <div class="small" style="margin-top:4px"><b>主に使う：</b>${ex.muscles.map((m) => MUSCLES[m]).join('、') || '-'}</div>${ex.sub.length ? `<div class="small muted"><b>補助：</b>${ex.sub.map((m) => MUSCLES[m]).join('、')}</div>` : ''}
+  // 上の要約は小さく（開いた画面でグラフまで見えるように）。分析から開いたときは「記録する」を出さない。フォーム動画は小さな札
+  const showRec = UI.tab !== 'review' || !!DB.active;
+  let h = `<div class="card ex-top"><div class="ex-top-in"><div class="stage ex-fig">${bodySvg(fills, { labels: false, glow: true })}</div><div class="ex-top-m">
+    <div class="exc-tags"><span style="background:${partColor(ex.part)};color:#fff">${esc(ex.part)}</span><span>${esc(ex.equipment)}</span>${ex.custom ? '<span>自分で追加</span>' : ''}<a class="fv-link" href="${esc(formVideoUrl(ex))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(ex.name)}のフォームを動画で見る（YouTube・外部サイト）">${ICON.play}フォーム</a></div>
+    ${exDesc(ex) ? `<p class="ex-desc-full">${esc(exDesc(ex))}</p>` : ''}
+    <div class="ex-mus" aria-label="主に使う筋肉と補助"><b>${ex.muscles.map((m) => `<i>${MUSCLES[m]}</i>`).join('') || '-'}</b>${ex.sub.length ? `<span class="sub">${ex.sub.map((m) => `<i>${MUSCLES[m]}</i>`).join('')}</span>` : ''}</div>
     </div></div>
-    <div class="row" style="margin-top:12px"><button type="button" class="btn btn-primary" data-a="record">${ICON.play}${DB.active ? '進行中に追加' : '記録する'}</button><a class="btn form-vid" href="${esc(formVideoUrl(ex))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(ex.name)}のフォームを動画で見る（YouTube・外部サイト）">${ICON.play}フォーム動画</a></div></div>`;
+    ${showRec ? `<button type="button" class="btn btn-primary btn-block ex-rec" data-a="record">${ICON.play}${DB.active ? '進行中に追加' : '記録する'}</button>` : ''}</div>`;
   if (!recs.length) return h + `<div class="card empty"><div class="big">📊</div><p>まだ記録がありません。記録すると成長グラフや自己ベストが表示されます。</p></div>` + noteHtml(exId);
   const main = mainMetricOf(ex, recs);
   const timed = isTimed(ex);
-  const metrics = timed ? [['reps', '最長時間']] : main === 'reps' ? [['reps', '最多回数'], ['maxW', '最大重量']] : [['e1rm', '推定1RM'], ['maxW', '最大重量'], ['volume', '総負荷量'], ['reps', '最多回数']];
-  const mk = st.metric && metrics.some((m) => m[0] === st.metric) ? st.metric : (metrics.some((m) => m[0] === DB.ui.metric) ? DB.ui.metric : metrics[0][0]);
+  // 最大重量（実際に挙げた重さ）を先に・既定に。選んだ指標はこの端末に覚える
+  const metrics = timed ? [['reps', '最長時間']] : main === 'reps' ? [['reps', '最多回数'], ['maxW', '最大重量']] : [['maxW', '最大重量'], ['e1rm', '推定1RM'], ['volume', '総負荷量'], ['reps', '最多回数']];
+  const mk = st.metric && metrics.some((m) => m[0] === st.metric) ? st.metric : (metrics.some((m) => m[0] === DB.ui.detMetric) ? DB.ui.detMetric : metrics[0][0]);
   const unit = mk === 'reps' ? unitOf(ex) : 'kg';
   const series = dailySeries(exId).map((p) => ({ ...p, y: metricOfStats(p.stats, mk) }));
   // 自己ベスト（その時点までの最高を更新した回）
@@ -9973,20 +10037,21 @@ function exDetailHtml(exId, st) {
   const sel = st.sel != null && pts[st.sel] ? st.sel : pts.length - 1;
   const fmtV = (v) => (mk === 'volume' ? fmtBig(v) : fmtNum(v));
   const plabel = { '1m': '1か月前', '3m': '3か月前', '6m': '半年前', all: '記録開始' }[st.period];
-  h += `<div class="card"><div class="card-h"><h3>${metrics.find((m) => m[0] === mk)[1]}</h3></div>
-    ${detailKpis(exId, ex, mk, nowBest, allBest, unit, fmtV)}
-    ${metrics.length > 1 ? `<div class="seg" style="margin-bottom:8px">${metrics.map(([k, l]) => `<button type="button" data-a="metric" data-v="${k}" aria-pressed="${mk === k}">${l}</button>`).join('')}</div>` : ''}
-    <div class="seg pill">${PERIODS.map((pp) => `<button type="button" data-a="period" data-v="${pp.key}" aria-pressed="${st.period === pp.key}">${pp.label}${pp.sub ? `<small>${pp.sub}</small>` : ''}</button>`).join('')}</div>`;
+  let dH = '';
   if (pts.length >= 2) {
     // 4週間の中の最高どうしで比べる（期間の始めの4週 → 直近4週）
     const before = ps ? series.filter((p) => p.date >= addDays(ps, -27) && p.date <= ps).map((p) => p.y) : [];
     const first4 = before.length ? Math.max(...before) : Math.max(...pts.filter((p) => p.date <= addDays(pts[0].date, 27)).map((p) => p.y));
     const last4 = Math.max(...pts.filter((p) => p.date >= addDays(pts[pts.length - 1].date, -27)).map((p) => p.y));
     const d = last4 - first4; const pct = first4 > 0 ? d / first4 * 100 : null;
-    if (Math.abs(d) >= 0.05) h += `<div class="delta">${plabel}から <b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${fmtV(Math.abs(round1(d)))}${unit}</b>${pct != null ? ` <span class="${d > 0 ? 'up' : 'down'}">（${d >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%）</span>` : ''}</div>`;
+    if (Math.abs(d) >= 0.05) dH = `<div class="delta">${plabel}から <b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${fmtV(Math.abs(round1(d)))}${unit}</b>${pct != null ? ` <span class="${d > 0 ? 'up' : 'down'}">（${d >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%）</span>` : ''}</div>`;
   }
+  // 1枚目：指標の切り替え → 要約と差 → 期間 → グラフ。切り替えは小さく、グラフを開いた画面に収める
+  h += `<div class="card ex-chart">${metrics.length > 1 ? `<div class="seg pill mini ex-met">${metrics.map(([k, l]) => `<button type="button" data-a="metric" data-v="${k}" aria-pressed="${mk === k}">${l}</button>`).join('')}</div>` : `<div class="card-h"><h3>${metrics[0][1]}</h3></div>`}
+    ${detailKpis(exId, ex, mk, nowBest, allBest, unit, fmtV)}${dH}
+    <div class="seg pill mini ex-per">${PERIODS.map((pp) => `<button type="button" data-a="period" data-v="${pp.key}" aria-pressed="${st.period === pp.key}">${pp.key === 'all' ? '全期間' : pp.label}</button>`).join('')}</div>`;
   if (pts.length) {
-    h += chartHtml({ type: 'line', points: pts, kind: mk === 'reps' ? 'reps' : mk === 'volume' ? 'volume' : 'kg', unit, sel, color: partColor(ex.part), tipLabel: (pt) => `${fmtV(pt.y)}${unit}${pt.pr ? ' 🏆' : ''}`, onPoint: (i) => { const pg = pages.find((x) => x.state === st); if (pg && pg.selectPoint) pg.selectPoint(i); }, aria: `${ex.name}の推移` });
+    h += chartHtml({ type: 'line', noUnit: true, points: pts, kind: mk === 'reps' ? 'reps' : mk === 'volume' ? 'volume' : 'kg', unit, sel, color: partColor(ex.part), tipLabel: (pt) => `${fmtV(pt.y)}${unit}${pt.pr ? ' 🏆' : ''}`, onPoint: (i) => { const pg = pages.find((x) => x.state === st); if (pg && pg.selectPoint) pg.selectPoint(i); }, aria: `${ex.name}の推移` }, 'md');
     h += `<div class="ptd">${pointDetail(exId, pts[sel])}</div>`;
   } else h += `<div class="chart-box sm"><div class="chart-empty">この期間の記録はありません。期間を広げてみてください。</div></div>`;
   h += '</div>';
