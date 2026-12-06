@@ -3253,11 +3253,16 @@ function renderStock(){
   const sm=stockMap();
   const total=S.stock.reduce((a,b)=>a+b.count,0);
   const soon=S.stock.filter(b=>b.count>0&&freshness(b).rem<=2).length;
-  let rows=S.stock.slice();
-  const F=S.stockFilter||'all';
-  if(F==='protein'||F==='veg') rows=rows.filter(b=>PART[b.partId].category===F);
-  if(F==='freeze'||F==='fridge'||F==='pantry') rows=rows.filter(b=>b.storage===F);
-  if(F==='soon') rows=rows.filter(b=>freshness(b).rem<=2);
+  const byF=f=>{ let r=S.stock.filter(b=>PART[b.partId]);
+    if(f==='protein'||f==='veg') r=r.filter(b=>PART[b.partId].category===f);
+    else if(f==='freeze'||f==='fridge'||f==='pantry') r=r.filter(b=>b.storage===f);
+    else if(f==='soon') r=r.filter(b=>freshness(b).rem<=2);
+    return r; };
+  let F=S.stockFilter||'all';
+  // 保存されていた絞り込み（例：「早めに使う」）に当てはまる食材がなくなると、
+  // 戻すボタンも出ないまま一覧が空になってしまうため、すべて表示に戻す
+  if(F!=='all'&&!byF(F).length){ F='all'; S.stockFilter='all'; }
+  let rows=byF(F);
   const SORTS={ rem:(a,b)=>freshness(a).rem-freshness(b).rem, name:(a,b)=>(YOMI[a.partId]||'').localeCompare(YOMI[b.partId]||'','ja'), count:(a,b)=>b.count-a.count, new:(a,b)=>a.addedAt<b.addedAt?1:a.addedAt>b.addedAt?-1:0 };
   rows.sort(SORTS[S.stockSort]||SORTS.rem);
   const cnt=k=>S.stock.filter(b=>k==='protein'||k==='veg'?PART[b.partId].category===k:k==='soon'?freshness(b).rem<=2:b.storage===k).length;
@@ -4599,7 +4604,7 @@ function closeModalUI(){ closeModal(); popOv(); }
 /* =====================================================================
    14. PWA（ホーム画面に追加・オフライン・自動アップデート・引き継ぎ）
    ===================================================================== */
-const APP_VERSION = '2026.12.03.4';
+const APP_VERSION = '2026.12.06.1';
 const SW_FILE = 'stock-arrange-meal-sw.js', SW_SCOPE = './stock-arrange-meal';
 const PWA = { deferred:null };
 const isHttp = ()=>/^https?:$/.test(location.protocol);
