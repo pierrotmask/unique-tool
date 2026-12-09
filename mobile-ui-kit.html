@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F2ED">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Mobile UI Kit｜動きと画面構成の見本</title>
+<script>
+// ===== デザイントークン（src/tokens.ts と同じ値。テストで一致を確かめている） =====
+// TOKENS:BEGIN
+const TOKENS = {
+  "color": {
+    "light": { "bg": "#F4F2ED", "surface": "#FFFFFF", "surface2": "#ECE9E2", "ink": "#1E1F21", "ink2": "#5B5D61", "ink3": "#8C8E92", "line": "rgba(30,31,33,0.08)", "glass": "rgba(252,251,248,0.68)", "scrim": "rgba(20,21,23,0.32)", "danger": "#A04A3F", "success": "#4F7A5B" },
+    "dark":  { "bg": "#111214", "surface": "#1A1B1E", "surface2": "#25272A", "ink": "#ECEAE5", "ink2": "#A7A8AB", "ink3": "#74767A", "line": "rgba(255,255,255,0.08)", "glass": "rgba(32,33,36,0.64)", "scrim": "rgba(0,0,0,0.5)", "danger": "#D98A7E", "success": "#8DB89A" },
+    "accent": {
+      "slate": { "label": "灰青", "light": { "base": "#3D5C63", "ink": "#FFFFFF" }, "dark": { "base": "#94B6BC", "ink": "#111214" } },
+      "sumi":  { "label": "墨",   "light": { "base": "#2E3033", "ink": "#FFFFFF" }, "dark": { "base": "#D9D7D2", "ink": "#111214" } },
+      "fuji":  { "label": "藤鼠", "light": { "base": "#5F5A78", "ink": "#FFFFFF" }, "dark": { "base": "#B3ADCB", "ink": "#111214" } },
+      "koke":  { "label": "苔",   "light": { "base": "#56664A", "ink": "#FFFFFF" }, "dark": { "base": "#A9B89A", "ink": "#111214" } }
+    }
+  },
+  "motion": {
+    "snappy": { "damping": 30, "stiffness": 420, "mass": 1 },
+    "smooth": { "damping": 30, "stiffness": 220, "mass": 1 },
+    "bouncy": { "damping": 16, "stiffness": 200, "mass": 1 }
+  },
+  "radius": { "sm": 10, "md": 16, "lg": 22, "sheet": 28, "dock": 32, "pill": 999 },
+  "space": [0, 4, 8, 12, 16, 20, 24, 32, 48],
+  "loading": { "showAfterMs": 300, "minVisibleMs": 500, "skeletonAfterMs": 1000, "narrateAfterMs": 5000 },
+  "gesture": { "longPressMs": 420, "dragSlopPx": 6, "projectionS": 0.18, "edgeBackPx": 28 }
+};
+// TOKENS:END
+
+// ===== 表示の設定（最初の描画より前に色を決めて、ちらつきを防ぐ） =====
+(function () {
+  const PREF_KEY = 'mobile-ui-kit:prefs';
+  const DEFAULT_PREFS = { theme: 'auto', accent: 'slate', motion: 'auto', text: 'normal', haptics: 'on' };
+  const ALLOWED = {
+    theme: ['auto', 'light', 'dark'],
+    accent: Object.keys(TOKENS.color.accent),
+    motion: ['auto', 'reduce', 'full'],
+    text: ['normal', 'large'],
+    haptics: ['on', 'off']
+  };
+  function loadPrefs() {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); } catch (e) { raw = null; }
+    const p = Object.assign({}, DEFAULT_PREFS);
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const k of Object.keys(ALLOWED)) if (ALLOWED[k].includes(raw[k])) p[k] = raw[k];
+    }
+    return p;
+  }
+  function savePrefs(p) { try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) { /* 保存できなくても動かす */ } }
+  const mqDark = matchMedia('(prefers-color-scheme: dark)');
+  const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+  function applyPrefs(p) {
+    const root = document.documentElement;
+    const dark = p.theme === 'dark' || (p.theme === 'auto' && mqDark.matches);
+    const c = dark ? TOKENS.color.dark : TOKENS.color.light;
+    for (const [k, v] of Object.entries(c)) root.style.setProperty('--' + k, v);
+    const acc = TOKENS.color.accent[p.accent][dark ? 'dark' : 'light'];
+    root.style.setProperty('--accent', acc.base);
+    root.style.setProperty('--accent-ink', acc.ink);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.text = p.text;
+    root.dataset.motion = (p.motion === 'reduce' || (p.motion === 'auto' && mqReduce.matches)) ? 'reduce' : 'full';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', c.bg);
+  }
+  const prefs = loadPrefs();
+  applyPrefs(prefs);
+  window.KIT = { prefs, savePrefs, applyPrefs, ALLOWED, mqDark, mqReduce };
+})();
+</script>
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+  --ease-snappy: cubic-bezier(.2, .8, .2, 1); --dur-snappy: 260ms;
+  --ease-smooth: cubic-bezier(.2, .8, .2, 1); --dur-smooth: 420ms;
+  --ease-bouncy: cubic-bezier(.3, 1.4, .5, 1); --dur-bouncy: 520ms;
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+}
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+html[data-text="large"] { font-size: 17.5px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font);
+  -webkit-font-smoothing: antialiased; overflow: hidden; height: 100dvh;
+  font-feature-settings: "palt" 1; line-break: strict;
+}
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* ===== 外枠（PCでは端末の枠、スマホでは全画面） ===== */
+.stage { height: 100dvh; display: flex; align-items: center; justify-content: center; gap: 64px; }
+.intro { display: none; }
+.device { position: relative; width: 100%; height: 100dvh; }
+.screen { position: absolute; inset: 0; overflow: hidden; background: var(--bg); --top: var(--sa-t); --bottom: var(--sa-b); isolation: isolate; }
+.notch { display: none; }
+#probe { position: absolute; top: 0; left: 0; width: 0; height: var(--top); visibility: hidden; pointer-events: none; }
+@media (min-width: 820px) and (min-height: 700px) {
+  html[data-theme="light"] body { background: #E6E3DC; }
+  html[data-theme="dark"] body { background: #08090A; }
+  .intro { display: block; width: 330px; color: var(--ink); }
+  .device { width: 392px; height: min(848px, calc(100dvh - 48px)); flex: none; border-radius: 58px; background: #0C0D0E;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 40px 80px -20px rgba(0,0,0,.35), 0 12px 24px -12px rgba(0,0,0,.3); }
+  .screen { inset: 11px; border-radius: 47px; --top: 52px; --bottom: 22px; }
+  .notch { display: block; position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 112px; height: 32px; border-radius: 16px; background: #000; z-index: 90; pointer-events: none; }
+}
+.intro h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: .01em; }
+.intro .sub { margin-top: 10px; color: var(--ink2); line-height: 1.8; font-size: .95rem; }
+.intro ol { margin-top: 28px; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+.intro li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; font-size: .9rem; line-height: 1.7; color: var(--ink2); }
+.intro li::before { content: counter(s); font-size: .75rem; width: 22px; height: 22px; border-radius: 11px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink3); margin-top: 2px; }
+.intro li b { color: var(--ink); font-weight: 600; }
+.intro .foot { margin-top: 28px; font-size: .8rem; color: var(--ink3); line-height: 1.7; }
+
+/* ===== アプリ本体 ===== */
+.app { position: absolute; inset: 0; transform-origin: 50% 40%; will-change: transform; }
+.topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; height: calc(var(--top) + 46px); padding-top: var(--top);
+  display: flex; align-items: center; justify-content: center; pointer-events: none; --tb: 0; }
+.topbar::before { content: ""; position: absolute; inset: 0; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--line); opacity: var(--tb); }
+.compact-title { position: relative; font-size: .95rem; font-weight: 600; opacity: 0; transform: translateY(4px); transition: opacity var(--dur-snappy) var(--ease-snappy), transform var(--dur-snappy) var(--ease-snappy); }
+.topbar.titled .compact-title { opacity: 1; transform: none; }
+
+.page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: calc(var(--top) + 54px) 20px calc(var(--bottom) + 132px); scrollbar-width: none;
+  opacity: 0; visibility: hidden; transform: translateX(calc(var(--dir, 1) * -24px));
+  transition: opacity var(--dur-smooth) var(--ease-smooth), transform var(--dur-smooth) var(--ease-smooth), visibility 0s linear var(--dur-smooth); }
+.page::-webkit-scrollbar { display: none; }
+.page.active { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-smooth) var(--ease-smooth), transform var(--dur-smooth) var(--ease-smooth), visibility 0s; }
+.page.enter-from { transition: none; visibility: visible; opacity: 0; transform: translateX(calc(var(--dir, 1) * 24px)); }
+.large-title { font-size: 2rem; font-weight: 600; letter-spacing: .01em; line-height: 1.25; }
+.lead { margin-top: 8px; color: var(--ink2); font-size: .92rem; line-height: 1.75; }
+.sec { margin-top: 34px; }
+.sec-h { display: flex; align-items: center; gap: 10px; font-size: .78rem; color: var(--ink3); letter-spacing: .08em; margin: 0 4px 10px; min-height: 20px; }
+.sec-h .grow { flex: 1; }
+.panel { background: var(--surface); border-radius: 22px; padding: 18px; box-shadow: 0 0 0 1px var(--line); }
+.panel + .panel { margin-top: 12px; }
+.hint { font-size: .8rem; color: var(--ink3); line-height: 1.7; margin-top: 10px; }
+
+/* チップ */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { height: 34px; padding: 0 14px; border-radius: 17px; font-size: .85rem; color: var(--ink2); box-shadow: 0 0 0 1px var(--line) inset; white-space: nowrap;
+  transition: background-color var(--dur-snappy) var(--ease-snappy), color var(--dur-snappy) var(--ease-snappy), transform var(--dur-snappy) var(--ease-snappy); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.chip:active { transform: scale(.96); }
+
+/* カード */
+.cards { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card { position: relative; background: var(--surface); border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 6px 16px -10px rgba(0,0,0,.18);
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  transition: transform var(--dur-snappy) var(--ease-snappy); }
+.card.wide { grid-column: 1 / -1; }
+.card.pressing { transform: scale(.97); transition-duration: 600ms; }
+.card[hidden] { display: none; }
+.card-art { aspect-ratio: 4 / 3; background: linear-gradient(140deg, var(--g1), var(--g2)); position: relative; }
+.card.wide .card-art { aspect-ratio: 16 / 8; }
+html[data-theme="dark"] .card-art::after, html[data-theme="dark"] .hero::after, html[data-theme="dark"] .peek-art::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.18); }
+.card-count { position: absolute; right: 12px; bottom: 10px; font-size: .75rem; color: rgba(255,255,255,.92); background: rgba(0,0,0,.16); padding: 3px 8px; border-radius: 10px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); z-index: 1; }
+.card-body { padding: 12px 14px 14px; }
+.card-body h3 { font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-body p { margin-top: 3px; font-size: .78rem; color: var(--ink3); white-space: nowrap; }
+
+/* ボタン */
+.btn { height: 50px; border-radius: 25px; padding: 0 22px; font-weight: 600; font-size: .95rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  transition: transform var(--dur-snappy) var(--ease-snappy), background-color var(--dur-snappy) var(--ease-snappy), color var(--dur-snappy) var(--ease-snappy); }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-secondary { background: var(--surface2); color: var(--ink); }
+.btn-quiet { color: var(--accent); padding: 0 12px; }
+.btn-danger { color: var(--danger); box-shadow: 0 0 0 1px var(--line) inset; }
+.btn-danger.armed { background: var(--danger); color: var(--surface); box-shadow: none; }
+.btn-sm { height: 36px; border-radius: 18px; padding: 0 14px; font-size: .85rem; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn-row.split { justify-content: space-between; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* 段階の切り替え（セグメント） */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface2); border-radius: 14px; padding: 3px; position: relative; }
+.seg button { height: 34px; border-radius: 11px; font-size: .85rem; color: var(--ink2); position: relative; z-index: 1; white-space: nowrap; transition: color var(--dur-snappy) var(--ease-snappy); }
+.seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+.seg .seg-ind { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 11px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.1);
+  transition: transform var(--dur-smooth) var(--ease-smooth), width var(--dur-smooth) var(--ease-smooth); }
+html[data-theme="dark"] .seg .seg-ind { background: #3A3C40; }
+
+/* スイッチ */
+.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--surface2); position: relative; flex: none; box-shadow: 0 0 0 1px var(--line) inset; transition: background-color var(--dur-snappy) var(--ease-snappy); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform var(--dur-snappy) var(--ease-snappy); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.row { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .label { flex: 1; font-size: .92rem; }
+.row .label small { display: block; font-size: .78rem; color: var(--ink3); margin-top: 2px; }
+
+/* ===== ローディング ===== */
+.morph { width: 18px; height: 18px; background: currentColor; flex: none; border-radius: 50%; animation: morph 2.2s infinite cubic-bezier(.45, 0, .55, 1); }
+@keyframes morph {
+  0% { border-radius: 50%; transform: rotate(0) scale(.86); }
+  25% { border-radius: 32% 68% 62% 38% / 38% 34% 66% 62%; transform: rotate(90deg) scale(1); }
+  50% { border-radius: 26%; transform: rotate(180deg) scale(.8); }
+  75% { border-radius: 50% 50% 22% 22%; transform: rotate(270deg) scale(.98); }
+  100% { border-radius: 50%; transform: rotate(360deg) scale(.86); }
+}
+html[data-motion="reduce"] .morph { animation: pulse 1.6s infinite ease-in-out; border-radius: 50%; }
+@keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+.morph-btn { position: relative; width: 100%; height: 52px; display: block; }
+.morph-btn .face { position: absolute; inset: 0; border-radius: 26px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+  clip-path: inset(0 0 round 26px); transition: clip-path var(--dur-smooth) var(--ease-smooth), transform var(--dur-snappy) var(--ease-snappy); }
+.morph-btn:active .face { transform: scale(.98); }
+.morph-btn .lbl { font-weight: 600; transition: opacity var(--dur-snappy) var(--ease-snappy); grid-area: 1 / 1; }
+.morph-btn .morph, .morph-btn .ok { grid-area: 1 / 1; opacity: 0; transition: opacity var(--dur-snappy) var(--ease-snappy); }
+.morph-btn .ok { width: 22px; height: 22px; transform: scale(.4); transition: opacity var(--dur-snappy) var(--ease-snappy), transform var(--dur-bouncy) var(--ease-bouncy); }
+.morph-btn.busy .face, .morph-btn.done .face { clip-path: inset(0 calc(50% - 26px) round 26px); }
+.morph-btn.busy .lbl, .morph-btn.done .lbl { opacity: 0; }
+.morph-btn.busy .morph { opacity: 1; }
+.morph-btn.done .ok { opacity: 1; transform: none; }
+
+.list-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; min-height: 60px; }
+.list-row + .list-row { border-top: 1px solid var(--line); }
+.list-row .av { width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(140deg, var(--g1, #ccc), var(--g2, #999)); }
+.list-row .t { font-size: .92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row .s { font-size: .78rem; color: var(--ink3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row .tm { font-size: .78rem; color: var(--ink3); }
+.list-row.ph .av { background: var(--surface2); }
+.list-row.ph .t, .list-row.ph .s, .list-row.ph .tm { color: transparent; background: var(--surface2); border-radius: 6px; }
+.list-row.ph .t { width: 62%; height: 14px; }
+.list-row.ph .s { width: 84%; height: 11px; margin-top: 7px; }
+.list-row.ph .tm { width: 34px; height: 11px; }
+.list-row.ph > * { animation: pulse 1.6s infinite ease-in-out; }
+.list-row.arrive { animation: arrive var(--dur-smooth) var(--ease-smooth) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.demo-list { transition: opacity var(--dur-snappy) var(--ease-snappy); }
+.demo-list.dim { opacity: .5; }
+.sec-ind { color: var(--accent); opacity: 0; transition: opacity var(--dur-snappy) var(--ease-snappy); display: inline-flex; }
+.sec-ind.on { opacity: 1; }
+.sec-ind .morph { width: 12px; height: 12px; }
+.narrate { display: none; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface2); font-size: .85rem; color: var(--ink2); }
+.narrate.on { display: flex; animation: arrive var(--dur-smooth) var(--ease-smooth) both; }
+.narrate .grow { flex: 1; }
+
+.like-row { display: flex; align-items: center; gap: 14px; }
+.like { width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; background: var(--surface2); color: var(--ink2); transition: color var(--dur-snappy) var(--ease-snappy); }
+.like svg { width: 22px; height: 22px; transition: transform var(--dur-bouncy) var(--ease-bouncy); }
+.like[aria-pressed="true"] { color: var(--danger); }
+.like[aria-pressed="true"] svg { fill: currentColor; }
+.like.pop svg { transform: scale(1.18); }
+.like-count { font-size: 1.5rem; font-weight: 600; }
+.like-count small { font-size: .8rem; color: var(--ink3); font-weight: 400; margin-left: 4px; }
+.shake { animation: shake .42s ease-in-out; }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+
+.causes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cause { background: var(--surface); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); padding: 16px 8px 12px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.cause .vis { height: 28px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.cause span { font-size: .78rem; color: var(--ink2); }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: currentColor; animation: pulse 1.4s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+.write { width: 56px; display: grid; gap: 4px; }
+.write i { height: 4px; border-radius: 2px; background: currentColor; transform-origin: 0 50%; animation: write 2.4s infinite var(--ease-smooth); opacity: .8; }
+.write i:nth-child(2) { animation-delay: .35s; width: 80%; } .write i:nth-child(3) { animation-delay: .7s; width: 55%; }
+@keyframes write { 0% { transform: scaleX(0); opacity: 0; } 15% { opacity: .8; } 55%, 85% { transform: scaleX(1); opacity: .8; } 100% { transform: scaleX(1); opacity: 0; } }
+html[data-motion="reduce"] .write i { animation: pulse 1.6s infinite ease-in-out; }
+
+/* ===== 部品 ===== */
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sw { display: grid; gap: 6px; }
+.sw .chipc { height: 48px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line) inset; }
+.sw b { font-size: .8rem; font-weight: 600; }
+.sw small { font-size: .72rem; color: var(--ink3); }
+.radii { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.radii div { width: 52px; height: 52px; background: var(--surface2); display: grid; place-items: center; font-size: .72rem; color: var(--ink2); }
+.type-sample { display: grid; gap: 10px; }
+.type-sample .h { font-size: 1.5rem; font-weight: 600; }
+.type-sample .b { font-size: .95rem; line-height: 1.75; color: var(--ink); }
+.type-sample .c { font-size: .8rem; color: var(--ink3); }
+.big-num { font-size: 2.2rem; font-weight: 600; letter-spacing: .01em; }
+.big-num small { font-size: .9rem; color: var(--ink3); font-weight: 400; margin-left: 4px; }
+.spring-row { display: grid; gap: 8px; padding: 12px 0; width: 100%; text-align: left; }
+.spring-row + .spring-row { border-top: 1px solid var(--line); }
+.spring-row .hd { display: flex; justify-content: space-between; font-size: .88rem; }
+.spring-row .hd small { color: var(--ink3); font-size: .75rem; }
+.track { height: 28px; border-radius: 14px; background: var(--surface2); position: relative; }
+.track .dot { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 10px; background: var(--accent); will-change: transform; }
+
+/* ===== 設定 ===== */
+.acc-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.acc { display: grid; justify-items: center; gap: 6px; font-size: .78rem; color: var(--ink2); }
+.acc i { width: 40px; height: 40px; border-radius: 20px; box-shadow: 0 0 0 1px var(--line) inset; transition: box-shadow var(--dur-snappy) var(--ease-snappy); }
+.acc[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.acc[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+.stack { display: grid; gap: 18px; }
+.stack .lab { font-size: .85rem; color: var(--ink2); margin-bottom: 8px; }
+
+/* ===== 下部ドック ===== */
+.dock { position: absolute; left: 14px; right: 14px; bottom: calc(var(--bottom) + 10px); z-index: 30; }
+.bar { height: 64px; border-radius: 32px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(0,0,0,.22); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; position: relative;
+  transform-origin: 50% 100%; transition: transform var(--dur-smooth) var(--ease-smooth); }
+.dock.compact .bar { transform: scale(.88) translateY(6px); }
+.tab { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink3); position: relative; z-index: 1; font-size: .64rem;
+  transition: color var(--dur-snappy) var(--ease-snappy); }
+.tab svg { width: 22px; height: 22px; }
+.tab span { transition: opacity var(--dur-snappy) var(--ease-snappy); white-space: nowrap; }
+.dock.compact .tab span { opacity: 0; }
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab-ind { position: absolute; top: 7px; bottom: 7px; left: 0; width: 20%; padding: 0 5px; transition: transform var(--dur-smooth) var(--ease-smooth); pointer-events: none; }
+.tab-ind::before { content: ""; display: block; height: 100%; border-radius: 25px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.plus { justify-self: center; width: 48px; height: 48px; border-radius: 24px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; position: relative; z-index: 1;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent); transition: transform var(--dur-snappy) var(--ease-snappy); }
+.plus:active { transform: scale(.92); }
+.plus svg { width: 22px; height: 22px; }
+.island { position: absolute; left: 50%; bottom: 74px; height: 42px; border-radius: 21px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; max-width: 100%;
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 0 0 1px var(--line), 0 8px 24px -12px rgba(0,0,0,.25);
+  font-size: .82rem; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, 14px) scale(.9);
+  transition: opacity var(--dur-snappy) var(--ease-snappy), transform var(--dur-smooth) var(--ease-smooth); }
+.island.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.island .morph { width: 12px; height: 12px; color: var(--accent); }
+.island .meter { width: 44px; height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+.island .meter i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 120ms linear; }
+.island button { height: 30px; padding: 0 12px; border-radius: 15px; background: var(--surface2); font-size: .78rem; }
+
+.toast { position: absolute; left: 50%; bottom: calc(var(--bottom) + 92px); z-index: 60; max-width: calc(100% - 40px); padding: 11px 18px; border-radius: 20px;
+  background: var(--ink); color: var(--bg); font-size: .85rem; line-height: 1.5; text-align: center; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 10px) scale(.96); transition: opacity var(--dur-snappy) var(--ease-snappy), transform var(--dur-smooth) var(--ease-smooth), bottom var(--dur-smooth) var(--ease-smooth); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.screen.has-island .toast { bottom: calc(var(--bottom) + 142px); }
+
+/* ===== シート（カード → シート → 全画面 / ドック → シート） ===== */
+.scrim { position: absolute; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; pointer-events: none; }
+.scrim.on { pointer-events: auto; }
+.sheet { position: absolute; inset: 0; z-index: 40; display: none; will-change: clip-path, transform; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.sheet.open { display: block; }
+.sheet-inner { position: absolute; left: 0; right: 0; top: 0; background: var(--surface); display: flex; flex-direction: column; will-change: transform, opacity; }
+.ghost { position: absolute; pointer-events: none; }
+.ghost .card { box-shadow: none; }
+.sheet-body { flex: 1; overflow: hidden; touch-action: none; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: calc(var(--bottom) + 40px); }
+.sheet-body::-webkit-scrollbar { display: none; }
+.sheet.is-full .sheet-body { overflow-y: auto; touch-action: pan-y; }
+.handle { position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); z-index: 2; transition: opacity var(--dur-snappy) var(--ease-snappy); }
+.hero { position: relative; flex: none; height: calc(var(--top) + 178px); background: linear-gradient(140deg, var(--g1), var(--g2)); color: #fff; padding: 0 20px 18px; display: flex; flex-direction: column; justify-content: flex-end; }
+.hero .handle { background: rgba(255,255,255,.7); }
+#cardSheet.is-full .hero .handle { opacity: 0; }
+.hero h2 { position: relative; z-index: 1; font-size: 1.6rem; font-weight: 600; letter-spacing: .01em; text-shadow: 0 1px 12px rgba(0,0,0,.15); }
+.hero p { position: relative; z-index: 1; font-size: .82rem; opacity: .9; margin-top: 4px; }
+.round-btn { position: absolute; top: calc(var(--top) + 6px); right: 14px; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; z-index: 3;
+  background: rgba(0,0,0,.18); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.round-btn svg { width: 16px; height: 16px; }
+.sheet-nav { flex: none; display: flex; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.sheet-sec { padding: 22px 20px 6px; }
+.sheet-sec h4 { font-size: .78rem; color: var(--ink3); letter-spacing: .08em; font-weight: 400; margin-bottom: 12px; }
+.sheet-sec p { font-size: .95rem; line-height: 1.85; color: var(--ink); }
+.sheet-sec p + p { margin-top: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.stat { background: var(--surface2); border-radius: 16px; padding: 12px; }
+.stat b { display: block; font-size: 1.35rem; font-weight: 600; }
+.stat b small { font-size: .75rem; color: var(--ink3); font-weight: 400; margin-left: 2px; }
+.stat span { font-size: .75rem; color: var(--ink3); }
+.entry { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.6; }
+.entry:first-of-type { border-top: 0; }
+.entry time { color: var(--ink3); font-size: .8rem; padding-top: 2px; }
+
+.as-head { position: relative; padding: 26px 20px 10px; display: flex; align-items: center; }
+.as-head h3 { flex: 1; font-size: 1.15rem; font-weight: 600; }
+.as-close { width: 34px; height: 34px; border-radius: 17px; background: var(--surface2); display: grid; place-items: center; color: var(--ink2); }
+.as-close svg { width: 14px; height: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 8px 20px 4px; }
+.tile { display: grid; justify-items: center; gap: 8px; font-size: .75rem; color: var(--ink2); padding: 4px 0; }
+.tile i { width: 56px; height: 56px; border-radius: 18px; background: var(--surface2); display: grid; place-items: center; color: var(--ink); transition: transform var(--dur-snappy) var(--ease-snappy); }
+.tile:active i { transform: scale(.94); }
+.tile svg { width: 22px; height: 22px; }
+.as-list { padding: 18px 20px 0; }
+.as-list h4 { font-size: .78rem; color: var(--ink3); letter-spacing: .08em; font-weight: 400; margin-bottom: 4px; }
+.as-item { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 54px; text-align: left; border-top: 1px solid var(--line); font-size: .92rem; }
+.as-item:first-of-type { border-top: 0; }
+.as-item i { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(140deg, var(--g1), var(--g2)); flex: none; }
+.as-item small { margin-left: auto; color: var(--ink3); font-size: .78rem; }
+
+/* のぞき見 */
+.peek { position: absolute; inset: 0; z-index: 55; display: none; pointer-events: none; }
+.peek.open { display: block; }
+.peek-bg { position: absolute; inset: 0; background: var(--scrim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; }
+.peek-card { position: absolute; border-radius: 26px; overflow: hidden; background: var(--surface); transform-origin: 0 0; box-shadow: 0 30px 60px -20px rgba(0,0,0,.4); will-change: transform; }
+.peek-art { aspect-ratio: 16 / 10; background: linear-gradient(140deg, var(--g1), var(--g2)); position: relative; }
+.peek-txt { padding: 16px 18px 18px; }
+.peek-txt h3 { font-size: 1.1rem; font-weight: 600; }
+.peek-txt p { margin-top: 6px; font-size: .88rem; color: var(--ink2); line-height: 1.75; }
+.peek-txt small { display: block; margin-top: 12px; font-size: .75rem; color: var(--ink3); }
+
+@media (max-width: 350px) {
+  .page { padding-left: 16px; padding-right: 16px; }
+  .tiles { gap: 6px; padding-left: 14px; padding-right: 14px; }
+  .tile i { width: 50px; height: 50px; }
+  .causes { gap: 6px; }
+  .stats { gap: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="intro">
+    <h1>Mobile UI Kit</h1>
+    <p class="sub">落ち着いた・上品・軽い。iOS と Android で同じ「動き」と「画面の組み立て方」を使うための見本です。</p>
+    <ol>
+      <li><span><b>カードを押す</b>と、その場からシートに広がります。上に引くと全画面、下に引くと元の場所へ戻ります。</span></li>
+      <li><span><b>カードを長押し</b>すると中をのぞけます。指を離すと閉じます。</span></li>
+      <li><span><b>＋</b>を押すと、下の帯がそのままシートに伸びます。のぞき・半分・全面の3段で止まります。</span></li>
+      <li><span><b>読み込み</b>タブで、待ち時間ごとの見せ方を比べられます。</span></li>
+      <li><span>一覧を下へスクロールすると<b>下の帯が細く</b>なり、止まると戻ります。</span></li>
+      <li><span>全画面のとき<b>左端から右へ</b>引くと戻ります。</span></li>
+    </ol>
+    <p class="foot">マウスでもドラッグできます。実際のアプリでは Expo（React Native）で同じ値・同じ動きを使います。</p>
+  </aside>
+
+  <div class="device" id="device">
+    <div class="notch" aria-hidden="true"></div>
+    <div class="screen" id="screen">
+      <div id="probe"></div>
+      <div class="app" id="app">
+        <header class="topbar" id="topbar"><div class="compact-title" id="compactTitle">コレクション</div></header>
+
+        <!-- ホーム -->
+        <section class="page active" id="page-home" data-title="コレクション" aria-label="コレクション">
+          <h1 class="large-title">コレクション</h1>
+          <p class="lead">押すと広がり、長押しでのぞけます。</p>
+          <div class="chips" style="margin-top:18px" role="group" aria-label="絞り込み">
+            <button class="chip" data-act="filter" data-filter="all" aria-pressed="true">すべて</button>
+            <button class="chip" data-act="filter" data-filter="recent" aria-pressed="false">最近</button>
+            <button class="chip" data-act="filter" data-filter="fav" aria-pressed="false">お気に入り</button>
+          </div>
+          <div class="cards" id="cards"></div>
+        </section>
+
+        <!-- 読み込み -->
+        <section class="page" id="page-loading" data-title="読み込み" aria-label="読み込み" inert>
+          <h1 class="large-title">読み込み</h1>
+          <p class="lead">グルグルだけを出すのをやめ、待ち時間の長さで見せ方を変えます。</p>
+
+          <div class="sec">
+            <div class="sec-h">かかる時間を選ぶ</div>
+            <div class="seg" role="radiogroup" aria-label="かかる時間" id="waitSeg">
+              <div class="seg-ind"></div>
+              <button role="radio" data-act="wait" data-val="200" aria-checked="false"><span class="num">0.2</span>秒</button>
+              <button role="radio" data-act="wait" data-val="800" aria-checked="true"><span class="num">0.8</span>秒</button>
+              <button role="radio" data-act="wait" data-val="3000" aria-checked="false"><span class="num">3</span>秒</button>
+              <button role="radio" data-act="wait" data-val="8000" aria-checked="false"><span class="num">8</span>秒</button>
+            </div>
+            <p class="hint">0.3秒未満は何も出しません。出したら最低0.5秒は見せます（一瞬だけ出て消えるのを防ぐ）。1秒を超えたら形だけ先に出し、5秒を超えたら何をしているかを言葉で出して中断できるようにします。</p>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">押したボタンが変形して待つ</div>
+            <div class="panel">
+              <button class="morph-btn" id="saveBtn" data-act="save" aria-label="保存する">
+                <span class="face">
+                  <span class="lbl">保存する</span>
+                  <span class="morph" aria-hidden="true"></span>
+                  <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </span>
+              </button>
+              <p class="hint">画面全体は止めません。ほかの場所はそのまま触れます。</p>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h"><span>形だけ先に出す</span><span class="sec-ind" id="listInd"><span class="morph"></span></span><span class="grow"></span>
+              <button class="btn btn-quiet btn-sm" data-act="reload" id="reloadBtn">読み込み直す</button></div>
+            <div class="panel">
+              <div class="narrate" id="narrate" role="status"><span class="morph" style="color:var(--accent);width:12px;height:12px"></span><span class="grow num" id="narrateText"></span>
+                <button class="btn btn-secondary btn-sm" data-act="cancel-list">中断</button></div>
+              <div class="demo-list" id="demoList"></div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">すぐ結果を出す（楽観的表示）</div>
+            <div class="panel">
+              <div class="like-row" id="likeRow">
+                <button class="like" id="likeBtn" data-act="like" aria-pressed="false" aria-label="いいね">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+                </button>
+                <div class="like-count num" id="likeCount">128<small>件</small></div>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <div class="label">わざと失敗させる<small>失敗したときだけ、そっと元に戻します</small></div>
+                <button class="switch" role="switch" aria-checked="false" data-act="fail" id="failSw" aria-label="わざと失敗させる"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">待ちの理由で動きを変える</div>
+            <div class="causes">
+              <div class="cause"><div class="vis"><span class="dots"><i></i><i></i><i></i></span></div><span>通信待ち</span></div>
+              <div class="cause"><div class="vis"><span class="morph" style="width:22px;height:22px"></span></div><span>計算中</span></div>
+              <div class="cause"><div class="vis"><span class="write"><i></i><i></i><i></i></span></div><span>生成中</span></div>
+            </div>
+            <p class="hint">見ただけで「何を待っているか」が分かるようにします。</p>
+          </div>
+        </section>
+
+        <!-- 部品 -->
+        <section class="page" id="page-parts" data-title="部品" aria-label="部品" inert>
+          <h1 class="large-title">部品</h1>
+          <p class="lead">色・形・動きはすべて名前つきの値（トークン）から作ります。</p>
+
+          <div class="sec">
+            <div class="sec-h">色（役割で呼ぶ）</div>
+            <div class="panel"><div class="swatches" id="swatches"></div></div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">文字と数字</div>
+            <div class="panel type-sample">
+              <div class="h">静かな見出し</div>
+              <div class="b">本文は端末の文字サイズに合わせて大きくなります。行間はゆったりめにしています。</div>
+              <div class="c">補足は小さく、薄く。</div>
+              <div class="big-num num">12,480<small>円</small></div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">角丸</div>
+            <div class="panel"><div class="radii" id="radii"></div></div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">動き（ばねは3種類だけ）</div>
+            <div class="panel" style="padding-top:6px;padding-bottom:6px" id="springs"></div>
+            <p class="hint">押すと反対側へ動きます。動いている途中で押すと、その場から向きを変えます。</p>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">ボタン</div>
+            <div class="panel">
+              <div class="btn-row">
+                <button class="btn btn-primary" data-act="demo-toast" data-msg="主ボタンを押しました">主ボタン</button>
+                <button class="btn btn-secondary" data-act="demo-toast" data-msg="副ボタンを押しました">副ボタン</button>
+                <button class="btn btn-quiet" data-act="demo-toast" data-msg="控えめなボタンを押しました">控えめ</button>
+              </div>
+              <div class="btn-row split">
+                <span style="font-size:.8rem;color:var(--ink3)">消す操作は離して置く</span>
+                <button class="btn btn-danger btn-sm" data-act="delete" id="delBtn">削除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">切り替え</div>
+            <div class="panel">
+              <div class="row"><div class="label">通知</div><button class="switch" role="switch" aria-checked="true" data-act="toggle" aria-label="通知"></button></div>
+              <div class="row"><div class="label">自動で保存</div><button class="switch" role="switch" aria-checked="false" data-act="toggle" aria-label="自動で保存"></button></div>
+              <div style="margin-top:14px" class="seg" role="radiogroup" aria-label="表示の密度" id="densitySeg">
+                <div class="seg-ind"></div>
+                <button role="radio" data-act="seg" aria-checked="true">ゆったり</button>
+                <button role="radio" data-act="seg" aria-checked="false">ふつう</button>
+                <button role="radio" data-act="seg" aria-checked="false">つめる</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 表示 -->
+        <section class="page" id="page-settings" data-title="表示" aria-label="表示" inert>
+          <h1 class="large-title">表示</h1>
+          <p class="lead">色・動き・文字の大きさを切り替えて、全体の雰囲気を確かめられます。</p>
+          <div class="sec">
+            <div class="panel stack">
+              <div><div class="lab">明るさ</div>
+                <div class="seg" role="radiogroup" aria-label="明るさ" data-pref="theme">
+                  <div class="seg-ind"></div>
+                  <button role="radio" data-act="pref" data-key="theme" data-val="auto">端末に合わせる</button>
+                  <button role="radio" data-act="pref" data-key="theme" data-val="light">ライト</button>
+                  <button role="radio" data-act="pref" data-key="theme" data-val="dark">ダーク</button>
+                </div></div>
+              <div><div class="lab">アクセントの色</div>
+                <div class="acc-row" role="radiogroup" aria-label="アクセントの色" id="accRow"></div></div>
+              <div><div class="lab">動き</div>
+                <div class="seg" role="radiogroup" aria-label="動き" data-pref="motion">
+                  <div class="seg-ind"></div>
+                  <button role="radio" data-act="pref" data-key="motion" data-val="auto">端末に合わせる</button>
+                  <button role="radio" data-act="pref" data-key="motion" data-val="full">ふつう</button>
+                  <button role="radio" data-act="pref" data-key="motion" data-val="reduce">減らす</button>
+                </div></div>
+              <div><div class="lab">文字の大きさ</div>
+                <div class="seg" role="radiogroup" aria-label="文字の大きさ" data-pref="text">
+                  <div class="seg-ind"></div>
+                  <button role="radio" data-act="pref" data-key="text" data-val="normal">標準</button>
+                  <button role="radio" data-act="pref" data-key="text" data-val="large">大きめ</button>
+                </div></div>
+              <div class="row" style="border:0;min-height:0">
+                <div class="label">振動で手応えを返す<small>対応している端末だけ</small></div>
+                <button class="switch" role="switch" data-act="pref-haptics" id="hapticSw" aria-label="振動で手応えを返す"></button>
+              </div>
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-h">この見本について</div>
+            <div class="panel">
+              <p style="font-size:.9rem;line-height:1.8;color:var(--ink2)">iOS と Android の両方で使う UI キットの見本です。ここで決めた値と動きを、Expo（React Native）の部品にそのまま移します。</p>
+              <p class="hint num">版 <span id="ver"></span></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="scrim" id="scrim" data-act="scrim"></div>
+
+      <!-- カードから広がるシート -->
+      <div class="sheet" id="cardSheet" role="dialog" aria-modal="true" aria-labelledby="csTitle">
+        <div class="ghost" id="csGhost"></div>
+        <div class="sheet-inner">
+          <div class="hero" id="csHero">
+            <div class="handle"></div>
+            <button class="round-btn" data-act="sheet-close" aria-label="閉じる"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+            <h2 id="csTitle"></h2>
+            <p id="csMeta" class="num"></p>
+          </div>
+          <nav class="sheet-nav chips" id="csNav" aria-label="目次">
+            <button class="chip" data-act="jump" data-sec="0" aria-selected="true">概要</button>
+            <button class="chip" data-act="jump" data-sec="1" aria-selected="false">記録</button>
+            <button class="chip" data-act="jump" data-sec="2" aria-selected="false">メモ</button>
+          </nav>
+          <div class="sheet-body" id="csBody"></div>
+        </div>
+      </div>
+
+      <!-- ドックから伸びるシート -->
+      <div class="sheet" id="actionSheet" role="dialog" aria-modal="true" aria-labelledby="asTitle">
+        <div class="sheet-inner">
+          <div class="as-head"><div class="handle"></div><h3 id="asTitle">新しく作る</h3>
+            <button class="as-close" data-act="sheet-close" aria-label="閉じる"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+          <div class="tiles">
+            <button class="tile" data-act="make" data-msg="メモを作りました（見本）"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/></svg></i>メモ</button>
+            <button class="tile" data-act="make" data-msg="写真を追加しました（見本）"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.2"/><path d="M9 6l1.2-2h3.6L15 6"/></svg></i>写真</button>
+            <button class="tile" data-act="make" data-msg="予定を作りました（見本）"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></i>予定</button>
+            <button class="tile" data-act="export"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 17v2.5h14V17"/></svg></i>書き出し</button>
+          </div>
+          <div class="sheet-body" id="asBody">
+            <div class="as-list">
+              <h4>ひな形</h4>
+              <div id="templates"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- のぞき見 -->
+      <div class="peek" id="peek" aria-hidden="true">
+        <div class="peek-bg" id="peekBg"></div>
+        <div class="peek-card" id="peekCard"></div>
+      </div>
+
+      <!-- 下部ドック -->
+      <div class="dock" id="dock">
+        <div class="island" id="island" role="status">
+          <span class="morph"></span><span class="num" id="islandText"></span>
+          <span class="meter"><i id="islandMeter"></i></span>
+          <button data-act="island-cancel">中断</button>
+        </div>
+        <nav class="bar" id="bar" role="tablist" aria-label="メイン">
+          <div class="tab-ind" id="tabInd"></div>
+          <button class="tab" role="tab" data-act="tab" data-tab="home" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></button>
+          <button class="tab" role="tab" data-act="tab" data-tab="loading" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M12 8v4l2.5 1.5"/></svg><span>読み込み</span></button>
+          <button class="plus" data-act="plus" aria-label="新しく作る">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="tab" role="tab" data-act="tab" data-tab="parts" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>部品</span></button>
+          <button class="tab" role="tab" data-act="tab" data-tab="settings" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 7h8M17 7h2M5 17h2M11 17h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>表示</span></button>
+        </nav>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+const VERSION = '0.1.0';
+const T = TOKENS;
+const K = window.KIT;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const screenEl = $('#screen'), appEl = $('#app'), dock = $('#dock'), bar = $('#bar'), scrim = $('#scrim');
+let W = 0, H = 0, SR = { left: 0, top: 0 }, TOP = 0;
+function measure() {
+  const r = screenEl.getBoundingClientRect();
+  W = r.width; H = r.height; SR = r; TOP = $('#probe').offsetHeight;
+}
+measure();
+const reduced = () => document.documentElement.dataset.motion === 'reduce';
+
+// ===== ばね（時間ではなく物理で動かす。途中で行き先を変えられる） =====
+const REDUCED_SPRING = { damping: 56, stiffness: 780, mass: 1 };
+const active = new Set();
+let rafId = 0, lastT = 0;
+function loop(now) {
+  const dt = Math.min(0.064, Math.max(0.001, (now - lastT) / 1000));
+  lastT = now;
+  for (const s of Array.from(active)) s._step(dt);
+  rafId = active.size ? requestAnimationFrame(loop) : 0;
+}
+function kick() { if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(loop); } }
+class Spring {
+  constructor(value, onUpdate, precision) {
+    this.value = value; this.velocity = 0; this.target = value; this.cfg = T.motion.smooth;
+    this.onUpdate = onUpdate; this.precision = precision || 0.5; this._resolve = null;
+  }
+  to(target, name, velocity) {
+    this.target = target;
+    this.cfg = reduced() ? REDUCED_SPRING : (T.motion[name || 'smooth'] || T.motion.smooth);
+    if (typeof velocity === 'number' && isFinite(velocity)) this.velocity = velocity;
+    if (this._resolve) { const r = this._resolve; this._resolve = null; r(false); }
+    active.add(this); kick();
+    return new Promise(res => { this._resolve = res; });
+  }
+  set(v) { this.stop(); this.value = v; this.target = v; this.velocity = 0; this.onUpdate(v); }
+  stop() { active.delete(this); if (this._resolve) { const r = this._resolve; this._resolve = null; r(false); } }
+  get moving() { return active.has(this); }
+  _step(dt) {
+    const k = this.cfg.stiffness, c = this.cfg.damping, m = this.cfg.mass;
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      const f = -k * (this.value - this.target) - c * this.velocity;
+      this.velocity += (f / m) * h;
+      this.value += this.velocity * h;
+    }
+    if (Math.abs(this.value - this.target) < this.precision && Math.abs(this.velocity) < this.precision * 10) {
+      this.value = this.target; this.velocity = 0; active.delete(this);
+      this.onUpdate(this.value);
+      if (this._resolve) { const r = this._resolve; this._resolve = null; r(true); }
+    } else this.onUpdate(this.value);
+  }
+}
+
+// CSS の動きも同じばねから作る（linear() で曲線を書き出す）
+function springCurve(cfg) {
+  let x = 0, v = 0, t = 0; const h = 1 / 600; const samples = [0];
+  while (t < 2.5) {
+    for (let i = 0; i < 10; i++) { const f = -cfg.stiffness * (x - 1) - cfg.damping * v; v += (f / cfg.mass) * h; x += v * h; }
+    t += 10 * h; samples.push(x);
+    if (Math.abs(1 - x) < 0.002 && Math.abs(v) < 0.02) break;
+  }
+  const step = Math.max(1, Math.ceil(samples.length / 48)); const pts = [];
+  for (let i = 0; i < samples.length; i += step) pts.push(+samples[i].toFixed(4));
+  pts.push(1);
+  return { easing: 'linear(' + pts.join(', ') + ')', ms: Math.round(t * 1000) };
+}
+const supportsLinear = window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)');
+function applyCurves() {
+  const root = document.documentElement;
+  for (const name of Object.keys(T.motion)) {
+    if (reduced()) { root.style.setProperty('--ease-' + name, 'ease-out'); root.style.setProperty('--dur-' + name, '140ms'); continue; }
+    if (!supportsLinear) { root.style.removeProperty('--ease-' + name); root.style.removeProperty('--dur-' + name); continue; }
+    const c = springCurve(T.motion[name]);
+    root.style.setProperty('--ease-' + name, c.easing);
+    root.style.setProperty('--dur-' + name, c.ms + 'ms');
+  }
+}
+applyCurves();
+
+// ===== 手応え・お知らせ =====
+function haptic(kind) {
+  if (K.prefs.haptics !== 'on' || !navigator.vibrate) return;
+  try { navigator.vibrate(kind === 'success' ? [8, 50, 8] : kind === 'medium' ? 14 : 8); } catch (e) { /* 対応していない端末 */ }
+}
+const toastEl = $('#toast'); let toastTimer = 0;
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.remove('on'); void toastEl.offsetWidth; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+// 進行中の島（時間のかかる作業を下に吸い込み、ほかの操作を続けられるようにする）
+const island = {
+  el: $('#island'), owner: null, onCancel: null,
+  show(owner, text, onCancel) {
+    this.owner = owner; this.onCancel = onCancel;
+    $('#islandText').textContent = text; $('#islandMeter').style.transform = 'scaleX(0)';
+    this.el.classList.add('on'); screenEl.classList.add('has-island');
+  },
+  update(owner, text, p) {
+    if (this.owner !== owner) return;
+    $('#islandText').textContent = text; $('#islandMeter').style.transform = 'scaleX(' + clamp(p) + ')';
+  },
+  hide(owner) {
+    if (owner && this.owner !== owner) return;
+    this.owner = null; this.onCancel = null;
+    this.el.classList.remove('on'); screenEl.classList.remove('has-island');
+  }
+};
+
+// ===== 待ち時間の段階（src/loading/stage.ts と同じ決まり） =====
+function stageAt(ms) {
+  const L = T.loading;
+  return ms < L.showAfterMs ? 'none' : ms < L.skeletonAfterMs ? 'inline' : ms < L.narrateAfterMs ? 'skeleton' : 'narrate';
+}
+function runTask(o) {
+  const L = T.loading, start = performance.now(), timers = [];
+  let stage = 'none', shownAt = 0, ended = false, tick = 0;
+  const setStage = s => {
+    if (ended || stage === s) return;
+    if (stage === 'none') shownAt = performance.now();
+    stage = s; o.onStage && o.onStage(s);
+  };
+  for (const ms of [L.showAfterMs, L.skeletonAfterMs, L.narrateAfterMs]) {
+    if (ms < o.duration) timers.push(setTimeout(() => setStage(stageAt(ms)), ms));
+  }
+  if (o.onTick) tick = setInterval(() => { if (!ended) o.onTick(clamp((performance.now() - start) / o.duration)); }, 100);
+  timers.push(setTimeout(() => {
+    clearInterval(tick); if (o.onTick) o.onTick(1);
+    const wait = shownAt ? Math.max(0, L.minVisibleMs - (performance.now() - shownAt)) : 0;
+    timers.push(setTimeout(() => { if (ended) return; ended = true; o.onDone(stage !== 'none'); }, wait));
+  }, o.duration));
+  return {
+    get stage() { return stage; },
+    cancel() { if (ended) return; ended = true; timers.forEach(clearTimeout); clearInterval(tick); o.onCancel && o.onCancel(); }
+  };
+}
+
+// ===== データ（見本） =====
+const COLLECTIONS = [
+  { id: 'walk', title: '朝の散歩道', count: 24, ago: '2日前', tag: 'recent', g: ['#CDBFA6', '#8B9886'], place: '川沿い',
+    desc: '少し早起きした日にだけ歩く道。季節ごとに変わる光を、同じ場所から残しています。' },
+  { id: 'plants', title: '窓辺の植物', count: 12, ago: '5日前', tag: 'fav', g: ['#AFBDA5', '#5E7462'], place: '居間',
+    desc: '水やりの記録と、新しい葉が出た日のこと。' },
+  { id: 'ware', title: '週末の器', count: 18, ago: '1週間前', tag: 'fav', g: ['#D9D0C5', '#998C83'], place: '台所',
+    desc: '少しずつ集めている器。使った料理と一緒に。' },
+  { id: 'menu', title: '冬の献立', count: 31, ago: '今日', tag: 'recent', g: ['#C2B19F', '#7C6C63'], place: '台所',
+    desc: '温かいものを中心に、作ってよかったものだけを残しています。' },
+  { id: 'books', title: '読みかけの本', count: 7, ago: '3日前', tag: 'recent', g: ['#A7AFB9', '#5C6672'], place: '書棚',
+    desc: '途中まで読んだ本と、気になった一文。' },
+  { id: 'trip', title: '小さな旅', count: 46, ago: '2週間前', tag: 'fav', g: ['#C8BBC4', '#7E7384'], place: '各地',
+    desc: '日帰りで行ける範囲の、静かな場所。' }
+];
+const PHRASES = ['光がやわらかい時間だった', 'いつもの角を曲がって少し遠回り', '色が少し深くなった', '思っていたより静かだった',
+  '次は夕方に来てみたい', '小さな変化に気づいた', '手ざわりがよかった', '同じ景色でも少しちがう'];
+
+// ===== ホーム：カード =====
+const cardsEl = $('#cards');
+cardsEl.innerHTML = COLLECTIONS.map((c, i) =>
+  '<article class="card' + (i === 0 ? ' wide' : '') + '" data-act="card" data-id="' + c.id + '" data-tag="' + c.tag + '" tabindex="0" role="button" aria-label="' + esc(c.title) + 'を開く"' +
+  ' style="--g1:' + c.g[0] + ';--g2:' + c.g[1] + '">' +
+  '<div class="card-art"><span class="card-count num">' + c.count + '</span></div>' +
+  '<div class="card-body"><h3>' + esc(c.title) + '</h3><p class="num">' + c.count + '件 · ' + esc(c.ago) + '</p></div></article>'
+).join('');
+function setFilter(f) {
+  $$('[data-act="filter"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  let n = 0;
+  $$('.card', cardsEl).forEach(card => {
+    const show = f === 'all' || card.dataset.tag === f;
+    card.hidden = !show;
+    card.classList.toggle('wide', show && n === 0);
+    if (show) {
+      card.style.animation = 'none'; void card.offsetWidth;
+      card.style.animation = 'arrive var(--dur-smooth) var(--ease-smooth) ' + (n * 40) + 'ms both';
+      card.addEventListener('animationend', () => { card.style.animation = ''; }, { once: true });
+      n++;
+    }
+  });
+}
+
+// ===== シート（カード → シート → 全画面 / ドック → シート を同じ仕組みで） =====
+let openSheet = null;
+class MorphSheet {
+  constructor(el, o) {
+    this.el = el; this.o = o;
+    this.inner = $('.sheet-inner', el); this.body = $('.sheet-body', el); this.ghost = $('.ghost', el);
+    this.m = new Spring(0, () => this.render(), 0.001);
+    this.top = new Spring(0, () => this.render(), 0.5);
+    this.x = new Spring(0, () => this.render(), 0.5);
+    this.isOpen = false; this.closing = false; this.full = false; this.idx = 0; this.origin = null; this.originEl = null;
+    this.suppressClick = false;
+    this.bindDrag();
+  }
+  tops() { return this.o.detents(); }
+  setFull(b) { this.full = b; this.el.classList.toggle('is-full', b); }
+  readOrigin() {
+    const r = this.originEl.getBoundingClientRect();
+    this.origin = { l: r.left - SR.left, t: r.top - SR.top, r: SR.left + W - r.right, b: SR.top + H - r.bottom, w: r.width, h: r.height };
+  }
+  open(originEl, idx) {
+    if (this.isOpen || openSheet) return;
+    measure(); this.originEl = originEl; this.readOrigin();
+    const tops = this.tops();
+    this.idx = Math.min(idx || 0, tops.length - 1);
+    this.isOpen = true; openSheet = this;
+    this.el.classList.add('open'); scrim.classList.add('on');
+    this.inner.style.height = (H - tops[tops.length - 1]) + 'px';
+    if (this.ghost) {
+      const o = this.origin, g = this.ghost;
+      g.style.left = o.l + 'px'; g.style.top = o.t + 'px'; g.style.width = o.w + 'px'; g.style.height = o.h + 'px';
+      g.innerHTML = ''; const clone = originEl.cloneNode(true);
+      clone.removeAttribute('data-act'); clone.removeAttribute('tabindex'); clone.classList.remove('pressing');
+      clone.style.width = '100%'; clone.style.height = '100%'; clone.style.animation = 'none';
+      g.appendChild(clone);
+    }
+    this.setFull(this.idx === tops.length - 1);
+    this.body.scrollTop = 0;
+    this.top.set(tops[this.idx]); this.x.set(0); this.m.set(0);
+    this.o.onOpen && this.o.onOpen(this);
+    this.m.to(1, 'smooth');
+    haptic('light');
+    const focusEl = $('[data-act="sheet-close"]', this.el); if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+  snap(idx, velocity) {
+    const tops = this.tops();
+    idx = Math.max(0, Math.min(tops.length - 1, idx));
+    if (idx !== this.idx) haptic('light');
+    this.idx = idx; this.setFull(idx === tops.length - 1);
+    return this.top.to(tops[idx], 'smooth', velocity);
+  }
+  async close() {
+    if (!this.isOpen || this.closing) return;
+    this.closing = true; this.setFull(false);
+    if (this.originEl && this.originEl.isConnected) { const prev = this.origin; this.readOrigin(); if (!this.origin.w) this.origin = prev; }
+    this.top.stop();
+    this.x.to(0, 'smooth');
+    const done = await this.m.to(0, 'smooth');
+    if (!done && this.m.value > 0.001) return; // 別の操作に引き継がれた
+    this.el.classList.remove('open'); scrim.classList.remove('on');
+    scrim.style.opacity = '0'; appEl.style.transform = '';
+    this.isOpen = false; this.closing = false; openSheet = null;
+    this.o.onClosed && this.o.onClosed(this);
+  }
+  relayout() {
+    if (!this.isOpen) return;
+    const tops = this.tops();
+    this.inner.style.height = (H - tops[tops.length - 1]) + 'px';
+    if (this.originEl && this.originEl.isConnected) this.readOrigin();
+    if (!this.closing) this.top.set(tops[this.idx]);
+  }
+  render() {
+    const o = this.origin; if (!o) return;
+    const m = this.m.value, top = this.top.value, x = this.x.value;
+    const tops = this.tops(), fullTop = tops[tops.length - 1];
+    const sheetRad = this.o.flattenAtFull ? T.radius.sheet * clamp((top - fullTop) / 40) : T.radius.sheet;
+    const rT = lerp(o.t, top, m), rL = lerp(o.l, 0, m), rR = lerp(o.r, 0, m), rB = lerp(o.b, 0, m);
+    const radTop = lerp(this.o.radiusFrom, sheetRad, m), radBot = lerp(this.o.radiusFrom, 0, m);
+    this.el.style.clipPath = 'inset(' + rT.toFixed(2) + 'px ' + rR.toFixed(2) + 'px ' + rB.toFixed(2) + 'px ' + rL.toFixed(2) + 'px round ' +
+      radTop.toFixed(2) + 'px ' + radTop.toFixed(2) + 'px ' + radBot.toFixed(2) + 'px ' + radBot.toFixed(2) + 'px)';
+    this.el.style.transform = x ? 'translate3d(' + x.toFixed(2) + 'px,0,0)' : '';
+    this.inner.style.transform = 'translate3d(0,' + rT.toFixed(2) + 'px,0)';
+    const fade = clamp(m * 2.2);
+    this.inner.style.opacity = fade.toFixed(3);
+    if (this.ghost) this.ghost.style.opacity = (1 - fade).toFixed(3);
+    const amount = clamp((H - top) / H) * m * (1 - clamp(x / W));
+    scrim.style.opacity = amount.toFixed(3);
+    appEl.style.transform = amount > 0.001 ? 'scale(' + (1 - 0.05 * amount).toFixed(4) + ')' : '';
+    this.o.onProgress && this.o.onProgress(m, amount);
+  }
+  bindDrag() {
+    const el = this.el; let st = null;
+    el.addEventListener('click', e => { if (this.suppressClick) { e.stopPropagation(); e.preventDefault(); this.suppressClick = false; } }, true);
+    el.addEventListener('pointerdown', e => {
+      this.suppressClick = false;
+      if (!this.isOpen || this.closing || this.m.value < 0.9) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const inBody = this.body.contains(e.target);
+      const edge = !!this.o.edgeBack && this.full && (e.clientX - SR.left) < T.gesture.edgeBackPx;
+      st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, top0: this.top.value, mode: null, edge, inBody, samples: [] };
+      st.samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+    });
+    window.addEventListener('pointermove', e => {
+      if (!st || e.pointerId !== st.id) return;
+      const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+      st.samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+      while (st.samples.length > 2 && e.timeStamp - st.samples[0].t > 100) st.samples.shift();
+      if (!st.mode) {
+        if (Math.hypot(dx, dy) < T.gesture.dragSlopPx) return;
+        if (st.edge && dx > 0 && Math.abs(dx) > Math.abs(dy)) st.mode = 'x';
+        else if (this.full && st.inBody) { st = null; return; } // 全画面の本文は普通にスクロール
+        else if (Math.abs(dy) >= Math.abs(dx)) st.mode = 'y';
+        else { st = null; return; }
+        try { el.setPointerCapture(st.id); } catch (err) { /* 取れなくても続ける */ }
+        const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges();
+        if (st.mode === 'y') { this.top.stop(); st.top0 = this.top.value; st.y0 = e.clientY; }
+        else { this.x.stop(); st.x0 = e.clientX; }
+        this.suppressClick = true;
+        return;
+      }
+      if (st.mode === 'y') {
+        const fullTop = this.tops()[this.tops().length - 1];
+        let t = st.top0 + (e.clientY - st.y0);
+        if (t < fullTop) t = fullTop - Math.pow(fullTop - t, 0.75) * 0.6; // 上は押し返す
+        this.top.set(t);
+      } else {
+        this.x.set(Math.max(0, e.clientX - st.x0));
+      }
+    });
+    const end = (e, cancelled) => {
+      if (!st || e.pointerId !== st.id) return;
+      const s = st; st = null;
+      if (!s.mode) return;
+      const a = s.samples[0], b = s.samples[s.samples.length - 1];
+      const dt = Math.max(0.016, (b.t - a.t) / 1000);
+      const vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+      if (cancelled) { this.snap(this.idx); this.x.to(0, 'snappy'); return; }
+      if (s.mode === 'y') {
+        const tops = this.tops();
+        const projected = this.top.value + vy * T.gesture.projectionS;
+        const cands = tops.concat([H]);
+        let best = 0;
+        for (let i = 1; i < cands.length; i++) if (Math.abs(cands[i] - projected) < Math.abs(cands[best] - projected)) best = i;
+        if (best === tops.length) this.close(); else this.snap(best, vy);
+      } else {
+        if (this.x.value + vx * T.gesture.projectionS > W * 0.35) this.close();
+        else this.x.to(0, 'snappy', vx);
+      }
+    };
+    window.addEventListener('pointerup', e => end(e, false));
+    window.addEventListener('pointercancel', e => end(e, true));
+  }
+}
+
+const cardSheet = new MorphSheet($('#cardSheet'), {
+  radiusFrom: T.radius.lg, flattenAtFull: true, edgeBack: true,
+  detents: () => [Math.round(H * 0.4), 0],
+  onOpen: s => { s.originEl.style.visibility = 'hidden'; },
+  onClosed: s => { s.originEl.style.visibility = ''; s.originEl.focus({ preventScroll: true }); }
+});
+const actionSheet = new MorphSheet($('#actionSheet'), {
+  radiusFrom: T.radius.dock, flattenAtFull: false, edgeBack: false,
+  detents: () => {
+    const peek = Math.max(Math.round(H * 0.55), H - 300 - TOP / 2);
+    const half = Math.min(peek - 60, Math.round(H * 0.42));
+    return [peek, half, TOP + 10];
+  },
+  onProgress: m => { dock.style.opacity = (1 - clamp(m * 1.6)).toFixed(3); },
+  onOpen: () => { dock.style.pointerEvents = 'none'; },
+  onClosed: () => { dock.style.opacity = ''; dock.style.pointerEvents = ''; $('[data-act="plus"]').focus({ preventScroll: true }); }
+});
+
+// カードの中身を詰める
+function fillCardSheet(c) {
+  const sheet = $('#cardSheet');
+  sheet.style.setProperty('--g1', c.g[0]); sheet.style.setProperty('--g2', c.g[1]);
+  $('#csTitle').textContent = c.title;
+  $('#csMeta').textContent = c.count + '件 · 最終更新 ' + c.ago;
+  const days = [8, 6, 5, 3, 1, 30, 27, 24];
+  const entries = PHRASES.map((p, i) => '<div class="entry"><time class="num">12月' + days[i] + '日</time><span>' + esc(p) + '</span></div>').join('');
+  $('#csBody').innerHTML =
+    '<section class="sheet-sec" data-sec="0"><h4>概要</h4><p>' + esc(c.desc) + '</p>' +
+    '<div class="stats"><div class="stat"><b class="num">' + c.count + '<small>件</small></b><span>記録</span></div>' +
+    '<div class="stat"><b class="num">' + (c.count % 9 + 3) + '<small>回</small></b><span>今月</span></div>' +
+    '<div class="stat"><b>' + esc(c.place) + '</b><span>場所</span></div></div></section>' +
+    '<section class="sheet-sec" data-sec="1"><h4>記録</h4>' + entries + '</section>' +
+    '<section class="sheet-sec" data-sec="2"><h4>メモ</h4><p>上に引くと全画面になり、本文をスクロールできます。下に引くと半分に戻り、さらに引くと元のカードの位置に収まります。</p>' +
+    '<p>全画面のときは、画面の左端から右へ引いても戻れます。上部のボタンに手を伸ばさなくても、親指だけで行き来できます。</p></section>';
+  setNav(0);
+}
+function setNav(i) { $$('#csNav .chip').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.sec === i))); }
+let navLock = -1, navLockTimer = 0;
+$('#csBody').addEventListener('scroll', () => {
+  const body = $('#csBody');
+  if (navLock >= 0) { clearTimeout(navLockTimer); navLockTimer = setTimeout(() => { navLock = -1; }, 160); return; }
+  let cur = 0;
+  $$('.sheet-sec', body).forEach((s, i) => { if (s.offsetTop - 60 <= body.scrollTop) cur = i; });
+  if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = 2;
+  setNav(cur);
+}, { passive: true });
+async function jumpTo(i) {
+  setNav(i);
+  if (!cardSheet.full) await cardSheet.snap(1);
+  navLock = i; clearTimeout(navLockTimer); navLockTimer = setTimeout(() => { navLock = -1; }, 900);
+  const sec = $('.sheet-sec[data-sec="' + i + '"]', $('#csBody'));
+  if (sec) $('#csBody').scrollTo({ top: Math.max(0, sec.offsetTop - 8), behavior: reduced() ? 'auto' : 'smooth' });
+}
+function openCard(card) {
+  const c = COLLECTIONS.find(x => x.id === card.dataset.id); if (!c) return;
+  fillCardSheet(c); cardSheet.open(card, 0);
+}
+
+// ===== のぞき見（長押し） =====
+const peekEl = $('#peek'), peekCard = $('#peekCard'), peekBg = $('#peekBg');
+let peekState = null;
+const peekS = new Spring(0, p => {
+  if (!peekState) return;
+  const f = peekState.from, t = peekState.to;
+  const s = lerp(f.w / t.w, 1, p);
+  peekCard.style.transform = 'translate3d(' + (lerp(f.l, t.l, p) - t.l).toFixed(2) + 'px,' + (lerp(f.t, t.t, p) - t.t).toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
+  peekCard.style.opacity = clamp(0.3 + p * 1.4).toFixed(3);
+  peekBg.style.opacity = clamp(p).toFixed(3);
+}, 0.001);
+function showPeek(card) {
+  const c = COLLECTIONS.find(x => x.id === card.dataset.id); if (!c) return;
+  measure();
+  peekCard.style.setProperty('--g1', c.g[0]); peekCard.style.setProperty('--g2', c.g[1]);
+  peekCard.innerHTML = '<div class="peek-art"></div><div class="peek-txt"><h3>' + esc(c.title) + '</h3><p>' + esc(c.desc) + '</p><small class="num">' + c.count + '件 · ' + esc(c.ago) + '　指を離すと閉じます</small></div>';
+  peekEl.classList.add('open');
+  const tw = Math.min(W - 48, 380);
+  peekCard.style.width = tw + 'px'; peekCard.style.transform = 'none';
+  const th = peekCard.offsetHeight;
+  const tl = (W - tw) / 2, tt = Math.max(TOP + 20, (H - th) / 2 - 24);
+  peekCard.style.left = tl + 'px'; peekCard.style.top = tt + 'px';
+  const r = card.getBoundingClientRect();
+  peekState = { from: { l: r.left - SR.left, t: r.top - SR.top, w: r.width }, to: { l: tl, t: tt, w: tw } };
+  peekS.set(0); peekS.to(1, 'snappy');
+  haptic('medium');
+}
+async function hidePeek() {
+  if (!peekState) return;
+  const ok = await peekS.to(0, 'smooth');
+  if (ok) { peekEl.classList.remove('open'); peekState = null; }
+}
+
+// カードの押す・長押し・スクロールの見分け
+let press = null;
+cardsEl.addEventListener('pointerdown', e => {
+  const card = e.target.closest('.card');
+  if (!card || (e.pointerType === 'mouse' && e.button !== 0) || openSheet) return;
+  const s = { card, id: e.pointerId, x: e.clientX, y: e.clientY, peek: false };
+  press = s; card.classList.add('pressing');
+  s.timer = setTimeout(() => {
+    if (press !== s) return;
+    s.peek = true; card.classList.remove('pressing'); showPeek(card);
+  }, T.gesture.longPressMs);
+});
+window.addEventListener('pointermove', e => {
+  if (!press || press.peek || e.pointerId !== press.id) return;
+  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { clearTimeout(press.timer); press.card.classList.remove('pressing'); press = null; }
+}, { passive: true });
+function endPress(e, cancelled) {
+  if (!press || e.pointerId !== press.id) return;
+  const s = press; press = null; clearTimeout(s.timer); s.card.classList.remove('pressing');
+  if (s.peek) hidePeek();
+  else if (!cancelled) openCard(s.card);
+}
+window.addEventListener('pointerup', e => endPress(e, false));
+window.addEventListener('pointercancel', e => endPress(e, true));
+cardsEl.addEventListener('contextmenu', e => e.preventDefault());
+cardsEl.addEventListener('keydown', e => {
+  const card = e.target.closest('.card');
+  if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCard(card); }
+});
+
+// ===== タブ・上部・ドックの縮み =====
+const TABS = ['home', 'loading', 'parts', 'settings'];
+const TAB_SLOT = { home: 0, loading: 1, parts: 3, settings: 4 };
+const pages = {}; TABS.forEach(t => { pages[t] = $('#page-' + t); });
+let activeTab = 'home';
+const topbar = $('#topbar'), compactTitle = $('#compactTitle');
+function syncTopbar(pg) {
+  const y = pg.scrollTop;
+  topbar.style.setProperty('--tb', clamp((y - 8) / 30).toFixed(3));
+  topbar.classList.toggle('titled', y > 44);
+}
+function switchTab(name) {
+  if (!pages[name]) return;
+  if (name === activeTab) { pages[name].scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return; }
+  const dir = TABS.indexOf(name) > TABS.indexOf(activeTab) ? 1 : -1;
+  const oldP = pages[activeTab], newP = pages[name];
+  oldP.style.setProperty('--dir', dir); newP.style.setProperty('--dir', dir);
+  newP.classList.add('enter-from'); void newP.offsetWidth;
+  newP.classList.remove('enter-from'); newP.classList.add('active'); newP.inert = false;
+  oldP.classList.remove('active'); oldP.inert = true;
+  activeTab = name;
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+  $('#tabInd').style.transform = 'translateX(' + (TAB_SLOT[name] * 100) + '%)';
+  compactTitle.textContent = newP.dataset.title;
+  syncTopbar(newP); dock.classList.remove('compact');
+  if (name === 'parts' || name === 'settings') syncSegs();
+  haptic('light');
+}
+let lastY = 0, idleTimer = 0;
+TABS.forEach(t => pages[t].addEventListener('scroll', e => {
+  const pg = e.currentTarget; if (pg !== pages[activeTab]) return;
+  syncTopbar(pg);
+  const y = pg.scrollTop, dy = y - lastY; lastY = y;
+  if (y > 80 && dy > 3) dock.classList.add('compact');
+  else if (dy < -3 || y < 40) dock.classList.remove('compact');
+  clearTimeout(idleTimer); idleTimer = setTimeout(() => dock.classList.remove('compact'), 900);
+}, { passive: true }));
+
+// ===== セグメントの下地を動かす =====
+function placeSeg(seg) {
+  const ind = $('.seg-ind', seg); const on = $('button[aria-checked="true"]', seg);
+  if (!ind || !on) return;
+  ind.style.width = on.offsetWidth + 'px';
+  ind.style.transform = 'translateX(' + (on.offsetLeft - 3) + 'px)';
+}
+function syncSegs() { $$('.seg').forEach(placeSeg); }
+function pickSeg(btn) {
+  const seg = btn.closest('.seg');
+  $$('button', seg).forEach(b => b.setAttribute('aria-checked', String(b === btn)));
+  placeSeg(seg);
+}
+
+// ===== 読み込みの見本 =====
+let waitMs = 800;
+const saveBtn = $('#saveBtn'); let saveTask = null, saveOwner = null;
+function startSave() {
+  if (saveTask) return;
+  const owner = {}; saveOwner = owner;
+  saveTask = runTask({
+    duration: waitMs,
+    onStage: s => {
+      if (s !== 'none') saveBtn.classList.add('busy');
+      if (s === 'narrate') island.show(owner, '保存しています', () => saveTask && saveTask.cancel());
+    },
+    onTick: p => island.update(owner, '保存しています ' + Math.round(p * 100) + '%', p),
+    onDone: () => {
+      saveBtn.classList.remove('busy'); saveBtn.classList.add('done'); island.hide(owner); haptic('success');
+      setTimeout(() => { saveBtn.classList.remove('done'); if (saveOwner === owner) { saveTask = null; saveOwner = null; } }, 1100);
+    },
+    onCancel: () => { saveBtn.classList.remove('busy'); island.hide(owner); saveTask = null; saveOwner = null; toast('中断しました'); }
+  });
+}
+
+const LIST_G = [['#CDBFA6', '#8B9886'], ['#AFBDA5', '#5E7462'], ['#A7AFB9', '#5C6672'], ['#C8BBC4', '#7E7384']];
+const LIST_NAMES = ['朝の光', '雨上がり', '午後の窓', '夜の台所', '冬の道', '小さな花', '古い器', '静かな駅'];
+let listRound = 0;
+function makeItems(round) {
+  return [0, 1, 2, 3].map(i => ({ t: LIST_NAMES[(round + i) % LIST_NAMES.length], s: PHRASES[(round * 3 + i) % PHRASES.length], tm: round === 0 ? (i + 1) + '日前' : 'たった今', g: LIST_G[(round + i) % 4] }));
+}
+function rowHTML(it, arrive) {
+  if (!it) return '<div class="list-row ph" aria-hidden="true"><div class="av"></div><div><div class="t">.</div><div class="s">.</div></div><div class="tm">.</div></div>';
+  return '<div class="list-row' + (arrive ? ' arrive' : '') + '" style="--g1:' + it.g[0] + ';--g2:' + it.g[1] + '"><div class="av"></div><div style="min-width:0"><div class="t">' + esc(it.t) + '</div><div class="s">' + esc(it.s) + '</div></div><div class="tm num">' + esc(it.tm) + '</div></div>';
+}
+let listItems = makeItems(0);
+const demoList = $('#demoList');
+function renderList(items, arriveSet) { demoList.innerHTML = items.map((it, i) => rowHTML(it, arriveSet && arriveSet.has(i))).join(''); }
+renderList(listItems);
+let listTask = null;
+function startList() {
+  if (listTask) return;
+  const D = waitMs, n = 4, next = makeItems(++listRound), prev = listItems;
+  const arrivals = Array.from({ length: n }, (_, i) => D * (0.4 + 0.2 * i));
+  let received = 0, shownSkeleton = false;
+  const owner = {}, ind = $('#listInd'), nar = $('#narrate'), narText = $('#narrateText');
+  const partial = () => next.map((it, i) => (i < received ? it : null));
+  const finishUI = () => { ind.classList.remove('on'); demoList.classList.remove('dim'); nar.classList.remove('on'); island.hide(owner); };
+  listTask = runTask({
+    duration: D,
+    onStage: s => {
+      if (s === 'inline') { ind.classList.add('on'); demoList.classList.add('dim'); }
+      if (s === 'skeleton') { shownSkeleton = true; demoList.classList.remove('dim'); renderList(partial(), new Set()); }
+      if (s === 'narrate') {
+        nar.classList.add('on'); narText.textContent = n + '件のうち ' + received + '件を受け取りました';
+        island.show(owner, '読み込み中 ' + received + '/' + n, () => listTask && listTask.cancel());
+      }
+    },
+    onTick: p => {
+      const t = p * D; let changed = false; const arrived = new Set();
+      while (received < n && t >= arrivals[received]) { arrived.add(received); received++; changed = true; }
+      if (changed && shownSkeleton) {
+        const rows = $$('.list-row', demoList);
+        arrived.forEach(i => { if (rows[i]) rows[i].outerHTML = rowHTML(next[i], true); });
+      }
+      if (listTask && listTask.stage === 'narrate') {
+        narText.textContent = n + '件のうち ' + received + '件を受け取りました';
+        island.update(owner, '読み込み中 ' + received + '/' + n, p);
+      }
+    },
+    onDone: shown => {
+      finishUI(); listItems = next;
+      if (!shownSkeleton) renderList(next, shown ? new Set([0, 1, 2, 3]) : new Set());
+      else renderList(next);
+      listTask = null;
+    },
+    onCancel: () => { finishUI(); renderList(prev); listTask = null; toast('中断しました'); }
+  });
+}
+
+let liked = false, likeCount = 128, likeVer = 0;
+function renderLike() {
+  const b = $('#likeBtn'); b.setAttribute('aria-pressed', String(liked));
+  $('#likeCount').innerHTML = likeCount + '<small>件</small>';
+}
+function toggleLike() {
+  liked = !liked; likeCount += liked ? 1 : -1; renderLike(); haptic('light');
+  const b = $('#likeBtn'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 220);
+  const ver = ++likeVer;
+  if ($('#failSw').getAttribute('aria-checked') === 'true') {
+    setTimeout(() => {
+      if (ver !== likeVer) return;
+      liked = !liked; likeCount += liked ? 1 : -1; renderLike();
+      const row = $('#likeRow'); row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+      toast('保存できなかったので、元に戻しました');
+    }, 700);
+  }
+}
+
+// ===== 部品の見本 =====
+const ROLES = [['bg', '背景'], ['surface', '面'], ['surface2', 'くぼみ'], ['ink', '文字'], ['ink2', '補助の文字'], ['accent', 'アクセント'], ['danger', '注意'], ['success', '完了'], ['ink3', '控えめ']];
+function renderSwatches() {
+  const cs = getComputedStyle(document.documentElement);
+  $('#swatches').innerHTML = ROLES.map(r => {
+    const v = cs.getPropertyValue('--' + r[0]).trim();
+    return '<div class="sw"><div class="chipc" style="background:var(--' + r[0] + ')"></div><b>' + r[1] + '</b><small class="num">' + esc(v) + '</small></div>';
+  }).join('');
+}
+$('#radii').innerHTML = ['sm', 'md', 'lg', 'sheet'].map(k => '<div class="num" style="border-radius:' + T.radius[k] + 'px">' + T.radius[k] + '</div>').join('');
+const SPRING_LABEL = { snappy: ['きびきび', '押した反応・切り替え'], smooth: ['なめらか', '画面の移動・シート'], bouncy: ['弾む', '完了の一瞬だけ'] };
+$('#springs').innerHTML = Object.keys(T.motion).map(k => {
+  const c = T.motion[k];
+  return '<button class="spring-row" data-act="spring" data-spring="' + k + '"><span class="hd"><span>' + SPRING_LABEL[k][0] + '<small>　' + SPRING_LABEL[k][1] + '</small></span><small class="num">減衰 ' + c.damping + ' · 硬さ ' + c.stiffness + '</small></span><span class="track"><span class="dot"></span></span></button>';
+}).join('');
+$$('.spring-row').forEach(row => {
+  const dot = $('.dot', row), track = $('.track', row);
+  const s = new Spring(0, v => { dot.style.transform = 'translate3d(' + v.toFixed(2) + 'px,0,0)'; }, 0.3);
+  row._spring = s; row._side = 0;
+  row._go = () => { row._side = 1 - row._side; s.to(row._side * (track.clientWidth - dot.offsetWidth - 8), row.dataset.spring); haptic('light'); };
+});
+let delTimer = 0;
+function pressDelete() {
+  const b = $('#delBtn');
+  if (b.classList.contains('armed')) {
+    clearTimeout(delTimer); b.classList.remove('armed'); b.textContent = '削除';
+    toast('削除しました（見本なので何も消えません）'); haptic('medium');
+  } else {
+    b.classList.add('armed'); b.textContent = 'もう一度押すと削除'; haptic('light');
+    delTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = '削除'; }, 3000);
+  }
+}
+
+// ===== 表示の設定 =====
+$('#accRow').innerHTML = Object.keys(T.color.accent).map(k =>
+  '<button class="acc" role="radio" data-act="pref" data-key="accent" data-val="' + k + '" aria-label="' + T.color.accent[k].label + '"><i style="background:' + T.color.accent[k].light.base + '"></i>' + T.color.accent[k].label + '</button>'
+).join('');
+function syncPrefsUI() {
+  $$('[data-act="pref"]').forEach(b => b.setAttribute('aria-checked', String(K.prefs[b.dataset.key] === b.dataset.val)));
+  $('#hapticSw').setAttribute('aria-checked', String(K.prefs.haptics === 'on'));
+  syncSegs(); renderSwatches();
+}
+function setPref(key, val) {
+  if (!K.ALLOWED[key] || !K.ALLOWED[key].includes(val)) return;
+  K.prefs[key] = val; K.savePrefs(K.prefs); K.applyPrefs(K.prefs); applyCurves();
+  syncPrefsUI();
+  requestAnimationFrame(() => { measure(); syncSegs(); });
+}
+function onSystemChange() { K.applyPrefs(K.prefs); applyCurves(); syncPrefsUI(); }
+K.mqDark.addEventListener && K.mqDark.addEventListener('change', onSystemChange);
+K.mqReduce.addEventListener && K.mqReduce.addEventListener('change', onSystemChange);
+$('#ver').textContent = VERSION;
+
+// ===== 時間のかかる作業（下の島に吸い込む） =====
+let exportTask = null;
+function startExport() {
+  if (exportTask) { toast('いま書き出しています'); return; }
+  const owner = {}, total = 5;
+  exportTask = runTask({
+    duration: 8000,
+    onStage: s => { if (s === 'inline') island.show(owner, '書き出し中 0/' + total, () => exportTask && exportTask.cancel()); },
+    onTick: p => island.update(owner, '書き出し中 ' + Math.min(total, Math.floor(p * total)) + '/' + total, p),
+    onDone: () => { island.hide(owner); exportTask = null; toast('書き出しが終わりました'); haptic('success'); },
+    onCancel: () => { island.hide(owner); exportTask = null; toast('書き出しを中断しました'); }
+  });
+}
+$('#templates').innerHTML = ['買い物リスト', '週の振り返り', '旅の持ち物', '読書メモ', '献立の下書き', '気づいたこと', '季節の記録', '贈り物の控え', '部屋の手入れ', '習いごと', '健康の記録', '映画の感想']
+  .map((t, i) => '<button class="as-item" data-act="make" data-msg="「' + t + '」で作りました（見本）" style="--g1:' + COLLECTIONS[i % 6].g[0] + ';--g2:' + COLLECTIONS[i % 6].g[1] + '"><i></i>' + t + '<small class="num">' + (i + 3) + '項目</small></button>').join('');
+
+// ===== 操作の振り分け（すべて data-act で） =====
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  switch (act) {
+    case 'tab': switchTab(el.dataset.tab); break;
+    case 'plus': if (!openSheet) actionSheet.open(bar, 0); break;
+    case 'filter': setFilter(el.dataset.filter); haptic('light'); break;
+    case 'scrim': case 'sheet-close': if (openSheet) openSheet.close(); break;
+    case 'jump': jumpTo(+el.dataset.sec); break;
+    case 'wait': waitMs = +el.dataset.val; pickSeg(el); haptic('light'); break;
+    case 'save': startSave(); break;
+    case 'reload': startList(); break;
+    case 'cancel-list': if (listTask) listTask.cancel(); break;
+    case 'island-cancel': if (island.onCancel) island.onCancel(); break;
+    case 'like': toggleLike(); break;
+    case 'fail': case 'toggle': el.setAttribute('aria-checked', String(el.getAttribute('aria-checked') !== 'true')); haptic('light'); break;
+    case 'seg': pickSeg(el); haptic('light'); break;
+    case 'spring': if (el._go) el._go(); break;
+    case 'demo-toast': toast(el.dataset.msg); haptic('light'); break;
+    case 'delete': pressDelete(); break;
+    case 'pref': setPref(el.dataset.key, el.dataset.val); haptic('light'); break;
+    case 'pref-haptics': setPref('haptics', K.prefs.haptics === 'on' ? 'off' : 'on'); break;
+    case 'make': if (openSheet) openSheet.close(); toast(el.dataset.msg); break;
+    case 'export': if (openSheet) openSheet.close(); startExport(); break;
+    default: break;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && openSheet) openSheet.close(); });
+window.addEventListener('resize', () => {
+  measure(); syncSegs();
+  if (openSheet) openSheet.relayout();
+  if (peekState) { peekS.set(0); peekEl.classList.remove('open'); peekState = null; }
+});
+
+syncPrefsUI();
+requestAnimationFrame(syncSegs);
+window.__kitDebug = { stageAt, springCurve, get openSheet() { return openSheet; }, cardSheet, actionSheet };
+})();
+</script>
+</body>
+</html>
