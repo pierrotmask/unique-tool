@@ -30,7 +30,12 @@ const TOKENS = {
   "space": [0, 4, 8, 12, 16, 20, 24, 32, 48],
   "loading": { "showAfterMs": 300, "minVisibleMs": 500, "skeletonAfterMs": 1000, "narrateAfterMs": 5000 },
   "gesture": { "longPressMs": 420, "dragSlopPx": 6, "projectionS": 0.18, "edgeBackPx": 28 },
-  "ambient": { "pulseMs": 1600, "pulseMinOpacity": 0.45, "morphMs": 2200 }
+  "ambient": { "pulseMs": 1600, "pulseMinOpacity": 0.45, "morphMs": 2200 },
+  "future": {
+    "compose": { "maxBlocks": 8, "maxText": 80, "maxItems": 5 },
+    "agent": { "stepMs": 1100, "undoMs": 8000 },
+    "density": { "card": 4, "line": 2, "glance": 2, "glanceMaxChars": 14 }
+  }
 };
 // TOKENS:END
 
@@ -150,6 +155,62 @@ body {
 .hint { font-size: .8rem; color: var(--ink3); line-height: 1.7; margin-top: 10px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78em; background: var(--surface2); color: var(--ink); border-radius: 6px; padding: 1px 6px; }
 
+/* 先へ（先の世代の試作） */
+.horizon { display: grid; grid-template-columns: 74px 1fr; gap: 4px 12px; padding: 11px 0; }
+.horizon + .horizon { border-top: 1px solid var(--line); }
+.horizon .when { font-size: .78rem; color: var(--accent); font-weight: 600; padding-top: 2px; }
+.horizon .what { font-size: .86rem; line-height: 1.7; color: var(--ink2); }
+.horizon .what b { color: var(--ink); font-weight: 600; }
+.gen { display: grid; gap: 10px; min-height: 120px; }
+.gen > * { animation: arrive var(--dur-smooth) var(--ease-smooth) both; }
+.gen .g-h { font-size: 1.05rem; font-weight: 600; }
+.gen .g-t { font-size: .88rem; line-height: 1.75; color: var(--ink2); }
+.gen .g-n { font-size: .8rem; line-height: 1.7; color: var(--ink3); padding: 8px 12px; border-radius: 12px; background: var(--surface2); }
+.gen .g-m { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gen .g-m span { font-size: .82rem; color: var(--ink2); }
+.gen .g-m b { font-size: 1.5rem; font-weight: 600; }
+.gen .g-m small { font-size: .8rem; color: var(--ink3); margin-left: 3px; }
+.gen .g-l { list-style: none; display: grid; }
+.gen .g-l li { font-size: .86rem; padding: 7px 0; color: var(--ink2); }
+.gen .g-l li + li { border-top: 1px solid var(--line); }
+.gen .g-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.gen .g-c div { padding: 10px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line) inset; min-width: 0; }
+.gen .g-c span { display: block; font-size: .74rem; color: var(--ink3); overflow-wrap: anywhere; }
+.gen .g-c b { display: block; margin-top: 2px; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
+.gen-json { margin-top: 12px; max-height: 220px; overflow: auto; font: .72rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface2); border-radius: 12px; padding: 10px 12px; white-space: pre-wrap; word-break: break-all; color: var(--ink2); }
+.steps { list-style: none; display: grid; gap: 2px; margin-top: 6px; }
+.steps li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; font-size: .88rem; color: var(--ink3); min-height: 34px; }
+.steps li i { width: 14px; height: 14px; border-radius: 7px; box-shadow: 0 0 0 1.5px currentColor inset; justify-self: center; }
+.steps li.done { color: var(--ink2); }
+.steps li.done i { background: currentColor; transform: scale(.72); }
+.steps li.now { color: var(--ink); font-weight: 600; }
+.steps li.now i { color: var(--accent); animation: pulse var(--pulse-ms) infinite ease-in-out; background: currentColor; }
+.steps li.ask { color: var(--ink); font-weight: 600; }
+.steps li.ask i { color: var(--accent); }
+.steps li small { font-weight: 400; color: var(--ink3); margin-left: 6px; font-size: .74rem; }
+.approve { display: none; margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface2); }
+.approve.on { display: block; animation: arrive var(--dur-smooth) var(--ease-smooth) both; }
+.approve p { font-size: .86rem; line-height: 1.7; color: var(--ink2); }
+.approve p b { color: var(--ink); }
+.agent-line { margin-top: 12px; font-size: .82rem; color: var(--ink3); min-height: 1.4em; }
+.dstage { margin-top: 12px; height: 230px; border-radius: 22px; background: var(--surface2); position: relative; overflow: hidden; display: grid; place-items: center; padding: 14px; }
+.dstage.glance { background: #000; place-items: end center; padding-bottom: 26px; }
+.dview { width: 100%; animation: dfade var(--dur-smooth) var(--ease-smooth) both; }
+@keyframes dfade { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.dv-full { background: var(--surface); border-radius: 18px; padding: 14px 16px; box-shadow: 0 0 0 1px var(--line); align-self: stretch; height: 100%; overflow: hidden; }
+.dv-full .k { font-size: .7rem; color: var(--ink3); margin-top: 8px; }
+.dv-full .k:first-child { margin-top: 0; }
+.dv-full .v { font-size: .9rem; }
+.dv-card { max-width: 230px; background: var(--surface); border-radius: 18px; padding: 14px 16px; box-shadow: 0 0 0 1px var(--line), 0 6px 16px -10px rgba(0,0,0,.18); }
+.dv-card .v:first-child { font-weight: 600; }
+.dv-card .v { font-size: .84rem; color: var(--ink2); margin-top: 3px; }
+.dv-card .v:first-child { color: var(--ink); margin-top: 0; }
+.dv-line { width: auto; display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; border-radius: 21px; background: var(--glass); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -12px rgba(0,0,0,.3); font-size: .84rem; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.dv-line .sep { width: 4px; height: 4px; border-radius: 2px; background: var(--ink3); flex: none; }
+.dv-glance { width: auto; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 18px; border-radius: 18px; box-shadow: 0 0 0 1.5px rgba(236,234,229,.85) inset; color: #ECEAE5; }
+.dv-glance .v:first-child { font-size: 1.05rem; font-weight: 600; }
+.dv-glance .v { font-size: .86rem; }
+
 /* 取り入れ方 */
 .adopt-row { padding: 12px 0; }
 .adopt-row + .adopt-row { border-top: 1px solid var(--line); }
@@ -192,6 +253,7 @@ html[data-theme="dark"] .card-art::after, html[data-theme="dark"] .hero::after, 
 .btn-quiet { color: var(--accent); padding: 0 12px; }
 .btn-danger { color: var(--danger); box-shadow: 0 0 0 1px var(--line) inset; }
 .btn-danger.armed { background: var(--danger); color: var(--surface); box-shadow: none; }
+.btn:disabled { opacity: .4; pointer-events: none; }
 .btn-sm { height: 36px; border-radius: 18px; padding: 0 14px; font-size: .85rem; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .btn-row.split { justify-content: space-between; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -318,7 +380,7 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
 /* ===== 下部ドック ===== */
 .dock { position: absolute; left: 14px; right: 14px; bottom: calc(var(--bottom) + 10px); z-index: 30; }
 .bar { height: 64px; border-radius: 32px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
-  box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(0,0,0,.22); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; position: relative;
+  box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(0,0,0,.22); display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; position: relative;
   transform-origin: 50% 100%; transition: transform var(--dur-smooth) var(--ease-smooth); }
 .dock.compact .bar { transform: scale(.88) translateY(6px); }
 .tab { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink3); position: relative; z-index: 1; font-size: .64rem;
@@ -327,7 +389,7 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
 .tab span { transition: opacity var(--dur-snappy) var(--ease-snappy); white-space: nowrap; }
 .dock.compact .tab span { opacity: 0; }
 .tab[aria-selected="true"] { color: var(--ink); }
-.tab-ind { position: absolute; top: 7px; bottom: 7px; left: 0; width: 20%; padding: 0 5px; transition: transform var(--dur-smooth) var(--ease-smooth); pointer-events: none; }
+.tab-ind { position: absolute; top: 7px; bottom: 7px; left: 0; width: calc(100% / 6); padding: 0 4px; transition: transform var(--dur-smooth) var(--ease-smooth); pointer-events: none; }
 .tab-ind::before { content: ""; display: block; height: 100%; border-radius: 25px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .plus { justify-self: center; width: 48px; height: 48px; border-radius: 24px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; position: relative; z-index: 1;
   box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent); transition: transform var(--dur-snappy) var(--ease-snappy); }
@@ -431,6 +493,7 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
       <li><span><b>読み込み</b>タブで、待ち時間ごとの見せ方を比べられます。</span></li>
       <li><span>一覧を下へスクロールすると<b>下の帯が細く</b>なり、止まると戻ります。</span></li>
       <li><span>全画面のとき<b>左端から右へ</b>引くと戻ります。</span></li>
+      <li><span><b>先へ</b>タブには、2〜5年先を見通した試作（AI が組む画面・任せて確認・濃さ違いの表示）があります。</span></li>
     </ol>
     <p class="foot">マウスでもドラッグできます。実際のアプリでは Expo（React Native）で同じ値・同じ動きを使います。</p>
     <p class="foot"><b>他のアプリに取り入れるとき</b>は、<b>部品</b>タブのいちばん下に「見本の動き → 使う部品 → 守る約束」の対応表と、値（トークン）を写すボタンがあります。</p>
@@ -597,6 +660,7 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
                 <li>動かすのは位置・大きさ・透明度だけ。幅・高さ・余白はアニメさせない</li>
                 <li>グルグルを単独で出さない。0.3秒未満は何も出さず、出したら0.5秒は見せる</li>
                 <li>振動は状態が切り替わった瞬間だけ。「動きを減らす」設定では行き過ぎない動きにする</li>
+                <li>任せる作業は、見える・止められる・戻せる。AI が組む画面は決まりの内側だけ</li>
               </ol>
             </div>
             <div class="panel">
@@ -606,6 +670,74 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
               </div>
               <p class="hint">Expo のアプリでは <code>src/tokens.ts</code> と <code>src/</code> の部品をそのまま使います。手順は開発リポジトリの <code>docs/ADOPT.md</code> にあります。</p>
             </div>
+          </div>
+        </section>
+
+        <!-- 先へ -->
+        <section class="page" id="page-future" data-title="先の世代" aria-label="先の世代" inert>
+          <h1 class="large-title">先の世代</h1>
+          <p class="lead">2〜5年先を見通した試作です。AI が部品を組み、作業を任され、同じ情報が画面の外（メガネ）にも流れる時代に備えます。</p>
+
+          <div class="sec">
+            <div class="sec-h">見通し</div>
+            <div class="panel" style="padding-top:6px;padding-bottom:6px">
+              <div class="horizon"><div class="when">今<br><span class="num">2026–27</span></div><div class="what"><b>内容の上に浮く薄い膜</b>。ばねで掴める動き。アシスタントがアプリの中で操作し始める</div></div>
+              <div class="horizon"><div class="when">2〜3年後<br><span class="num">2027–28</span></div><div class="what"><b>アプリは「呼ばれる能力」へ</b>。用意した部品から AI がその場の画面を組む。承認と取り消しが操作の中心に</div></div>
+              <div class="horizon"><div class="when">5年後<br><span class="num">2029–31</span></div><div class="what"><b>画面の外へ</b>。メガネには一度にひとつ、短く。同じ情報を、注意の量に合わせて濃さを変えて出す</div></div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">意図から組む画面</div>
+            <div class="chips" role="group" aria-label="やりたいこと" id="intentChips">
+              <button class="chip" data-act="intent" data-intent="trip" aria-pressed="false">週末の荷物</button>
+              <button class="chip" data-act="intent" data-intent="spend" aria-pressed="false">今月の出費</button>
+              <button class="chip" data-act="intent" data-intent="plans" aria-pressed="false">2つの案を比べる</button>
+              <button class="chip" data-act="intent" data-intent="broken" aria-pressed="false">壊れた返事</button>
+            </div>
+            <div class="panel" style="margin-top:12px">
+              <div class="gen" id="genOut" aria-live="polite"><p class="g-t">やりたいことを選ぶと、使ってよい部品だけで画面を組みます。</p></div>
+              <div class="btn-row split" style="margin-top:14px">
+                <span style="font-size:.78rem;color:var(--ink3)" id="genStat">例の内容です</span>
+                <button class="btn btn-quiet btn-sm" data-act="gen-json" aria-expanded="false" id="genJsonBtn">部品の並びを見る</button>
+              </div>
+              <pre class="gen-json" id="genJson" hidden></pre>
+            </div>
+            <p class="hint">AI が何を返しても、知らない部品・長すぎる文字・2つ目の主ボタンは決まりで落とします。描くのは上から順に。</p>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">任せて、要所で確認</div>
+            <div class="panel">
+              <div style="font-weight:600">週末の宿を探して予約する</div>
+              <ol class="steps" id="agentSteps"></ol>
+              <div class="approve" id="approveBox" role="alertdialog" aria-labelledby="approveText">
+                <p id="approveText">ここから先はお金がかかります。<b>2泊・合計 28,400円</b>で予約してよいですか。</p>
+                <div class="btn-row" style="margin-top:12px">
+                  <button class="btn btn-primary btn-sm" data-act="agent-approve">予約する</button>
+                  <button class="btn btn-quiet btn-sm" data-act="agent-reject">やめる</button>
+                </div>
+              </div>
+              <div class="agent-line num" id="agentLine" role="status"></div>
+              <div class="btn-row split" style="margin-top:10px">
+                <button class="btn btn-secondary btn-sm" data-act="agent-start" id="agentStart">任せる</button>
+                <button class="btn btn-quiet btn-sm" data-act="agent-stop" id="agentStop" disabled>止める</button>
+              </div>
+            </div>
+            <p class="hint">進み具合は下の島にも一行で出ます。お金の手順の前では必ず止まり、終わってもしばらくは取り消せます（例の内容です）。</p>
+          </div>
+
+          <div class="sec">
+            <div class="sec-h">同じ情報を濃さ違いで</div>
+            <div class="seg" role="radiogroup" aria-label="濃さ" id="densitySeg2">
+              <div class="seg-ind"></div>
+              <button role="radio" data-act="density" data-val="full" aria-checked="true">全画面</button>
+              <button role="radio" data-act="density" data-val="card" aria-checked="false">カード</button>
+              <button role="radio" data-act="density" data-val="line" aria-checked="false">一行</button>
+              <button role="radio" data-act="density" data-val="glance" aria-checked="false">メガネ</button>
+            </div>
+            <div class="dstage" id="dStage" aria-live="polite"></div>
+            <p class="hint">項目に大事さの順をつけ、薄い段ほど上から順に残します。メガネは黒が透ける前提で、暗い地に明るい線・下寄せ・短く（例の予定です）。</p>
           </div>
         </section>
 
@@ -717,6 +849,8 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           <button class="tab" role="tab" data-act="tab" data-tab="parts" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>部品</span></button>
+          <button class="tab" role="tab" data-act="tab" data-tab="future" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 18c3-1 5-4 6-8M10 10c1.5 2.5 4 4 6.5 4.2"/><circle cx="18.5" cy="6" r="2"/><path d="M14 18h6"/></svg><span>先へ</span></button>
           <button class="tab" role="tab" data-act="tab" data-tab="settings" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 7h8M17 7h2M5 17h2M11 17h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>表示</span></button>
         </nav>
@@ -730,7 +864,7 @@ html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite 
 <script>
 (function () {
 'use strict';
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const T = TOKENS;
 const K = window.KIT;
 const $ = (s, r) => (r || document).querySelector(s);
@@ -837,7 +971,10 @@ const ADOPT = [
   { what: '言葉で出す＋中断', use: '<code>useLoadingStage</code> が <code>narrate</code> のとき', rule: '5秒を超えたら何をしているかを書き、やめられるようにする' },
   { what: '待ちの理由で動きを変える', use: '通信＝<code>Pulse</code>、計算＝<code>MorphDot</code>', rule: '見ただけで何待ちか分かるように' },
   { what: '色・文字・角丸・ばね', use: '<code>palette(明るさ, アクセント)</code>・<code>tokens</code>・<code>springFor</code>', rule: 'アクセントは4色から選ぶ。文字との対比は4.5以上' },
-  { what: '振動', use: '<code>haptic.tick</code>・<code>press</code>・<code>success</code>', rule: '段に止まった・開いた・終わった瞬間だけ' }
+  { what: '振動', use: '<code>haptic.tick</code>・<code>press</code>・<code>success</code>', rule: '段に止まった・開いた・終わった瞬間だけ' },
+  { what: '意図から組む画面（先へ）', use: '<code>sanitizeLayout</code>（部品の並びを決まりで絞る）', rule: 'AI の返事はそのまま描かない。知らない部品は捨て、主ボタンはひとつ' },
+  { what: '任せて、要所で確認（先へ）', use: '<code>agentReducer</code>・<code>agentLine</code>・<code>canUndo</code>', rule: 'お金・送信・削除の前は必ず止まる。終わってもしばらく取り消せる' },
+  { what: '同じ情報を濃さ違いで（先へ）', use: '<code>fitFields</code>（全画面・カード・一行・メガネ）', rule: '項目に大事さの順をつけ、薄い段ほど上から残す' }
 ];
 $('#adoptList').innerHTML = ADOPT.map(a =>
   '<div class="adopt-row"><div class="what">' + esc(a.what) + '</div><div class="use">使う部品：' + a.use + '</div><div class="rule">約束：' + esc(a.rule) + '</div></div>'
@@ -860,6 +997,7 @@ const island = {
   el: $('#island'), owner: null, onCancel: null,
   show(owner, text, onCancel) {
     this.owner = owner; this.onCancel = onCancel;
+    $('#island [data-act="island-cancel"]').textContent = '中断';
     $('#islandText').textContent = text; $('#islandMeter').style.transform = 'scaleX(0)';
     this.el.classList.add('on'); screenEl.classList.add('has-island');
   },
@@ -1219,8 +1357,8 @@ cardsEl.addEventListener('keydown', e => {
 });
 
 // ===== タブ・上部・ドックの縮み =====
-const TABS = ['home', 'loading', 'parts', 'settings'];
-const TAB_SLOT = { home: 0, loading: 1, parts: 3, settings: 4 };
+const TABS = ['home', 'loading', 'parts', 'future', 'settings'];
+const TAB_SLOT = { home: 0, loading: 1, parts: 3, future: 4, settings: 5 };
 const pages = {}; TABS.forEach(t => { pages[t] = $('#page-' + t); });
 let activeTab = 'home';
 const topbar = $('#topbar'), compactTitle = $('#compactTitle');
@@ -1243,7 +1381,7 @@ function switchTab(name) {
   $('#tabInd').style.transform = 'translateX(' + (TAB_SLOT[name] * 100) + '%)';
   compactTitle.textContent = newP.dataset.title;
   syncTopbar(newP); dock.classList.remove('compact');
-  if (name === 'parts' || name === 'settings') syncSegs();
+  if (name === 'parts' || name === 'settings' || name === 'future') syncSegs();
   haptic('light');
 }
 let lastY = 0, idleTimer = 0;
@@ -1269,6 +1407,258 @@ function pickSeg(btn) {
   $$('button', seg).forEach(b => b.setAttribute('aria-checked', String(b === btn)));
   placeSeg(seg);
 }
+
+// ===== 先の世代：決まり（src/core/compose.ts・agentPlan.ts・density.ts と同じ。tests/future.test.ts で答えを比べている） =====
+// FUTURE_CORE:BEGIN
+function clipText(v, max) {
+  if (typeof v !== 'string' && typeof v !== 'number') return null;
+  const s = String(v).replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  const chars = [...s];
+  return chars.length > max ? chars.slice(0, Math.max(1, max - 1)).join('') + '…' : s;
+}
+function sanitizeLayout(input, l = TOKENS.future.compose) {
+  if (!Array.isArray(input)) return [];
+  const isObj = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+  const one = raw => {
+    if (!isObj(raw)) return null;
+    const t = (k, max = l.maxText) => clipText(raw[k], max);
+    switch (raw.type) {
+      case 'heading': { const text = t('text', 40); return text ? { type: 'heading', text } : null; }
+      case 'text': { const text = t('text'); return text ? { type: 'text', text } : null; }
+      case 'note': { const text = t('text'); return text ? { type: 'note', text } : null; }
+      case 'metric': {
+        const label = t('label', 24), value = t('value', 16);
+        if (!label || !value) return null;
+        const unit = t('unit', 8);
+        return unit ? { type: 'metric', label, value, unit } : { type: 'metric', label, value };
+      }
+      case 'list': {
+        if (!Array.isArray(raw.items)) return null;
+        const items = raw.items.map(x => clipText(x, 40)).filter(x => !!x).slice(0, l.maxItems);
+        return items.length ? { type: 'list', items } : null;
+      }
+      case 'compare': {
+        if (!Array.isArray(raw.items)) return null;
+        const items = raw.items
+          .map(x => (isObj(x) ? { label: clipText(x.label, 20), value: clipText(x.value, 16) } : null))
+          .filter(x => !!x && !!x.label && !!x.value)
+          .slice(0, 4);
+        return items.length >= 2 ? { type: 'compare', items } : null;
+      }
+      case 'action': {
+        const label = t('label', 16);
+        return label ? { type: 'action', label, kind: raw.kind === 'primary' ? 'primary' : 'secondary' } : null;
+      }
+      default: return null;
+    }
+  };
+  const out = []; let primary = false;
+  for (const raw of input) {
+    if (out.length >= l.maxBlocks) break;
+    const b = one(raw);
+    if (!b) continue;
+    if (b.type === 'action' && b.kind === 'primary') { if (primary) b.kind = 'secondary'; primary = true; }
+    out.push(b);
+  }
+  return out;
+}
+const initialAgent = { status: 'idle', current: 0, approved: -1, doneAt: null };
+function agentEnter(steps, s, i, now) {
+  if (i >= steps.length) return { ...s, status: 'done', current: steps.length, doneAt: now };
+  const wait = !!steps[i].needsApproval && s.approved < i;
+  return { ...s, status: wait ? 'waiting' : 'running', current: i };
+}
+function canUndo(s, now, undoMs = TOKENS.future.agent.undoMs) {
+  return s.status === 'done' && s.doneAt !== null && now - s.doneAt < undoMs;
+}
+function agentReducer(steps, s, e) {
+  switch (e.type) {
+    case 'start': if (s.status === 'running' || s.status === 'waiting') return s; return agentEnter(steps, { ...initialAgent }, 0, 0);
+    case 'advance': return s.status === 'running' ? agentEnter(steps, s, s.current + 1, e.now) : s;
+    case 'approve': return s.status === 'waiting' ? { ...s, status: 'running', approved: s.current } : s;
+    case 'reject': return s.status === 'waiting' ? { ...s, status: 'stopped' } : s;
+    case 'stop': return s.status === 'running' || s.status === 'waiting' ? { ...s, status: 'stopped' } : s;
+    case 'undo': return canUndo(s, e.now) ? { ...s, status: 'undone' } : s;
+  }
+  return s;
+}
+function agentLine(steps, s) {
+  const n = steps.length;
+  const step = (steps[Math.min(s.current, n - 1)] || {}).label || '';
+  switch (s.status) {
+    case 'idle': return 'まだ始めていません';
+    case 'running': return step + '（' + (s.current + 1) + '/' + n + '）';
+    case 'waiting': return '確認してください：' + step;
+    case 'done': return 'すべて終わりました';
+    case 'stopped': return '止めました（' + s.current + '/' + n + ' まで済み）';
+    case 'undone': return '取り消しました';
+  }
+  return '';
+}
+function fitFields(fields, level, l = TOKENS.future.density) {
+  const n = level === 'full' ? Infinity : l[level];
+  const ranked = fields
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => typeof f.text === 'string' && f.text.trim() !== '')
+    .sort((a, b) => a.f.priority - b.f.priority || a.i - b.i)
+    .slice(0, n);
+  const ordered = level === 'full' || level === 'card' ? ranked.sort((a, b) => a.i - b.i) : ranked;
+  return ordered.map(({ f }) => level === 'glance' ? { ...f, text: clipText(f.text, l.glanceMaxChars) || '' } : f);
+}
+// FUTURE_CORE:END
+
+// ===== 先の世代：見本 =====
+// 意図から組む画面（AI の返事の代わりに、決まった例を使う）
+const INTENTS = {
+  trip: [
+    { type: 'heading', text: '週末の荷物（1泊・雨の予報）' },
+    { type: 'metric', label: '降水の確率', value: 60, unit: '%' },
+    { type: 'list', items: ['折りたたみ傘', '替えの靴下', '充電器', '常備薬', '小さな袋（濡れた物用）', '本'] },
+    { type: 'note', text: '雨の予報なので、靴は乾きやすいものを。' },
+    { type: 'action', label: 'リストに保存', kind: 'primary' },
+    { type: 'action', label: '天気を見る', kind: 'primary' }
+  ],
+  spend: [
+    { type: 'heading', text: '今月の出費' },
+    { type: 'metric', label: '使った金額', value: '84,200', unit: '円' },
+    { type: 'compare', items: [{ label: '先月', value: '91,500円' }, { label: '今月', value: '84,200円' }, { label: '予算', value: '90,000円' }] },
+    { type: 'text', text: '外食が先月より少なく、予算の内側に収まりそうです。' },
+    { type: 'action', label: '内訳を見る', kind: 'primary' }
+  ],
+  plans: [
+    { type: 'heading', text: '2つの案を比べる' },
+    { type: 'compare', items: [{ label: 'A：電車', value: '1時間40分' }, { label: 'B：車', value: '1時間15分' }] },
+    { type: 'list', items: ['A は乗り換え1回・座れる', 'B は駐車場が混む時間帯'] },
+    { type: 'action', label: 'A にする', kind: 'primary' },
+    { type: 'action', label: 'B にする', kind: 'secondary' }
+  ],
+  broken: [
+    { type: 'heading', text: '壊れた返事でも崩れない' },
+    { type: 'video', src: 'https://example.invalid/a.mp4' },
+    { type: 'text', text: '   ' },
+    { type: 'metric', label: '値のない数値' },
+    { type: 'list', items: 'リストではない' },
+    { type: 'compare', items: [{ label: 'ひとつだけ', value: 1 }] },
+    { type: 'text', text: 'とても長い文章が返ってきても、決まった長さで切ります。'.repeat(6) },
+    '<b>文字だけの部品</b>',
+    { type: 'action', label: '主ボタン', kind: 'primary' },
+    { type: 'action', label: '2つ目の主ボタン', kind: 'primary' },
+    { type: 'note', text: '知らない部品・中身のない部品は捨てました。' }
+  ]
+};
+let genShown = null;
+function renderBlock(b, i) {
+  const d = ' style="animation-delay:' + (reduced() ? 0 : i * 70) + 'ms"';
+  switch (b.type) {
+    case 'heading': return '<div class="g-h"' + d + '>' + esc(b.text) + '</div>';
+    case 'text': return '<p class="g-t"' + d + '>' + esc(b.text) + '</p>';
+    case 'note': return '<p class="g-n"' + d + '>' + esc(b.text) + '</p>';
+    case 'metric': return '<div class="g-m"' + d + '><span>' + esc(b.label) + '</span><b class="num">' + esc(b.value) + (b.unit ? '<small>' + esc(b.unit) + '</small>' : '') + '</b></div>';
+    case 'list': return '<ul class="g-l"' + d + '>' + b.items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    case 'compare': return '<div class="g-c"' + d + '>' + b.items.map(x => '<div><span>' + esc(x.label) + '</span><b class="num">' + esc(x.value) + '</b></div>').join('') + '</div>';
+    case 'action': return '<button class="btn ' + (b.kind === 'primary' ? 'btn-primary' : 'btn-secondary') + '" data-act="demo-toast" data-msg="' + esc(b.label) + '（見本）"' + d + '>' + esc(b.label) + '</button>';
+  }
+  return '';
+}
+function showIntent(name) {
+  const raw = INTENTS[name]; if (!raw) return;
+  genShown = name;
+  $$('#intentChips .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.intent === name)));
+  const blocks = sanitizeLayout(raw);
+  $('#genOut').innerHTML = blocks.map(renderBlock).join('');
+  $('#genStat').textContent = '部品 ' + blocks.length + ' 個・捨てた部品 ' + (raw.length - blocks.length) + ' 個';
+  $('#genJson').textContent = JSON.stringify(blocks, null, 1);
+  haptic('light');
+}
+function toggleGenJson() {
+  const pre = $('#genJson'), btn = $('#genJsonBtn');
+  pre.hidden = !pre.hidden;
+  btn.setAttribute('aria-expanded', String(!pre.hidden));
+  btn.textContent = pre.hidden ? '部品の並びを見る' : '部品の並びを閉じる';
+  if (!genShown && !pre.hidden) pre.textContent = '[]';
+}
+
+// 任せて、要所で確認
+const AGENT_STEPS = [
+  { label: '条件を読み取る' },
+  { label: '宿を探す' },
+  { label: '3つに絞って比べる' },
+  { label: '予約する', needsApproval: true },
+  { label: '予定表に入れる' }
+];
+let agent = initialAgent, agentTimer = 0, undoTimer = 0;
+const AGENT_OWNER = {};
+function agentDispatch(e) {
+  const prev = agent;
+  agent = agentReducer(AGENT_STEPS, agent, e);
+  if (agent === prev) return;
+  clearTimeout(agentTimer);
+  if (agent.status === 'running') agentTimer = setTimeout(() => agentDispatch({ type: 'advance', now: Date.now() }), TOKENS.future.agent.stepMs);
+  if (agent.status === 'waiting' && prev.status !== 'waiting') haptic('medium');
+  if (agent.status === 'done') { haptic('success'); startUndoWindow(); }
+  renderAgent();
+}
+function startUndoWindow() {
+  clearInterval(undoTimer);
+  const tick = () => {
+    const left = TOKENS.future.agent.undoMs - (Date.now() - agent.doneAt);
+    if (agent.status !== 'done' || left <= 0) { clearInterval(undoTimer); island.hide(AGENT_OWNER); renderAgent(); return; }
+    island.update(AGENT_OWNER, '予約しました　取り消せます ' + Math.ceil(left / 1000) + '秒', left / TOKENS.future.agent.undoMs);
+  };
+  if (island.owner && island.owner !== AGENT_OWNER) { renderAgent(); return; }
+  island.show(AGENT_OWNER, '', () => agentDispatch({ type: 'undo', now: Date.now() }));
+  tick(); undoTimer = setInterval(tick, 250);
+}
+function renderAgent() {
+  const s = agent, n = AGENT_STEPS.length;
+  $('#agentSteps').innerHTML = AGENT_STEPS.map((st, i) => {
+    let cls = '';
+    if (s.status !== 'idle' && s.status !== 'undone') {
+      if (i < s.current || s.status === 'done') cls = 'done';
+      else if (i === s.current) cls = s.status === 'waiting' ? 'ask' : s.status === 'running' ? 'now' : '';
+    }
+    const tag = st.needsApproval ? '<small>確認してから</small>' : '';
+    return '<li class="' + cls + '"><i></i><span>' + esc(st.label) + tag + '</span></li>';
+  }).join('');
+  $('#approveBox').classList.toggle('on', s.status === 'waiting');
+  $('#agentLine').textContent = agentLine(AGENT_STEPS, s);
+  const busy = s.status === 'running' || s.status === 'waiting';
+  $('#agentStop').disabled = !busy;
+  $('#agentStart').disabled = busy;
+  $('#agentStart').textContent = s.status === 'idle' ? '任せる' : 'もう一度任せる';
+  // 進行中の島：動いている・待っているあいだは一行で、止められるように
+  if (busy) {
+    // ほかの見本が島を使っているあいだは割り込まない
+    if (!island.owner) island.show(AGENT_OWNER, '', () => agentDispatch({ type: 'stop' }));
+    if (island.owner === AGENT_OWNER) island.onCancel = () => agentDispatch({ type: 'stop' });
+    island.update(AGENT_OWNER, agentLine(AGENT_STEPS, s), (s.current + (s.status === 'running' ? 0.5 : 0)) / n);
+  } else if (s.status !== 'done') island.hide(AGENT_OWNER);
+  const cancelBtn = $('#island [data-act="island-cancel"]');
+  if (cancelBtn && island.owner === AGENT_OWNER) cancelBtn.textContent = s.status === 'done' ? '取り消す' : '止める';
+}
+
+// 同じ情報を濃さ違いで
+const INFO = [
+  { key: 'place', label: '場所', text: '駅前の歯科医院（2階）', priority: 3 },
+  { key: 'what', label: '予定', text: '歯の定期健診', priority: 1 },
+  { key: 'when', label: 'いつ', text: '明日 10:30', priority: 2 },
+  { key: 'move', label: '出発', text: '家を 10:05 に出ると間に合います', priority: 4 },
+  { key: 'note', label: '持ち物', text: '診察券を持っていく', priority: 5 }
+];
+let densityLevel = 'full';
+function renderDensity() {
+  const f = fitFields(INFO, densityLevel), st = $('#dStage');
+  st.classList.toggle('glance', densityLevel === 'glance');
+  let h = '';
+  if (densityLevel === 'full') h = '<div class="dview dv-full">' + f.map(x => '<div class="k">' + esc(x.label) + '</div><div class="v">' + esc(x.text) + '</div>').join('') + '</div>';
+  else if (densityLevel === 'card') h = '<div class="dview dv-card">' + f.map(x => '<div class="v">' + esc(x.text) + '</div>').join('') + '</div>';
+  else if (densityLevel === 'line') h = '<div class="dview dv-line"><span class="morph" style="width:10px;height:10px;color:var(--accent)"></span>' + f.map(x => '<span>' + esc(x.text) + '</span>').join('<i class="sep"></i>') + '</div>';
+  else h = '<div class="dview dv-glance">' + f.map(x => '<div class="v">' + esc(x.text) + '</div>').join('') + '</div>';
+  st.innerHTML = h;
+}
+renderAgent();
+renderDensity();
 
 // ===== 読み込みの見本 =====
 let waitMs = 800;
@@ -1455,6 +1845,13 @@ document.addEventListener('click', e => {
     case 'spring': if (el._go) el._go(); break;
     case 'demo-toast': toast(el.dataset.msg); haptic('light'); break;
     case 'copy-tokens': copyTokens(); break;
+    case 'intent': showIntent(el.dataset.intent); break;
+    case 'gen-json': toggleGenJson(); break;
+    case 'agent-start': agentDispatch({ type: 'start' }); break;
+    case 'agent-stop': agentDispatch({ type: 'stop' }); break;
+    case 'agent-approve': agentDispatch({ type: 'approve' }); break;
+    case 'agent-reject': agentDispatch({ type: 'reject' }); break;
+    case 'density': densityLevel = el.dataset.val; pickSeg(el); renderDensity(); haptic('light'); break;
     case 'delete': pressDelete(); break;
     case 'pref': setPref(el.dataset.key, el.dataset.val); haptic('light'); break;
     case 'pref-haptics': setPref('haptics', K.prefs.haptics === 'on' ? 'off' : 'on'); break;
