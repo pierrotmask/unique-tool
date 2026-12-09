@@ -29,7 +29,8 @@ const TOKENS = {
   "radius": { "sm": 10, "md": 16, "lg": 22, "sheet": 28, "dock": 32, "pill": 999 },
   "space": [0, 4, 8, 12, 16, 20, 24, 32, 48],
   "loading": { "showAfterMs": 300, "minVisibleMs": 500, "skeletonAfterMs": 1000, "narrateAfterMs": 5000 },
-  "gesture": { "longPressMs": 420, "dragSlopPx": 6, "projectionS": 0.18, "edgeBackPx": 28 }
+  "gesture": { "longPressMs": 420, "dragSlopPx": 6, "projectionS": 0.18, "edgeBackPx": 28 },
+  "ambient": { "pulseMs": 1600, "pulseMinOpacity": 0.45, "morphMs": 2200 }
 };
 // TOKENS:END
 
@@ -64,6 +65,9 @@ const TOKENS = {
     const acc = TOKENS.color.accent[p.accent][dark ? 'dark' : 'light'];
     root.style.setProperty('--accent', acc.base);
     root.style.setProperty('--accent-ink', acc.ink);
+    root.style.setProperty('--pulse-ms', TOKENS.ambient.pulseMs + 'ms');
+    root.style.setProperty('--pulse-min', String(TOKENS.ambient.pulseMinOpacity));
+    root.style.setProperty('--morph-ms', TOKENS.ambient.morphMs + 'ms');
     root.dataset.theme = dark ? 'dark' : 'light';
     root.dataset.text = p.text;
     root.dataset.motion = (p.motion === 'reduce' || (p.motion === 'auto' && mqReduce.matches)) ? 'reduce' : 'full';
@@ -144,6 +148,17 @@ body {
 .panel { background: var(--surface); border-radius: 22px; padding: 18px; box-shadow: 0 0 0 1px var(--line); }
 .panel + .panel { margin-top: 12px; }
 .hint { font-size: .8rem; color: var(--ink3); line-height: 1.7; margin-top: 10px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78em; background: var(--surface2); color: var(--ink); border-radius: 6px; padding: 1px 6px; }
+
+/* 取り入れ方 */
+.adopt-row { padding: 12px 0; }
+.adopt-row + .adopt-row { border-top: 1px solid var(--line); }
+.adopt-row .what { font-size: .9rem; font-weight: 600; }
+.adopt-row .use { margin-top: 4px; font-size: .8rem; color: var(--ink2); line-height: 1.7; }
+.adopt-row .rule { margin-top: 2px; font-size: .8rem; color: var(--ink3); line-height: 1.7; }
+.rules { list-style: none; counter-reset: r; display: grid; gap: 8px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 20px 1fr; gap: 6px; font-size: .85rem; line-height: 1.7; color: var(--ink2); }
+.rules li::before { content: counter(r); font-size: .72rem; color: var(--ink3); padding-top: 2px; }
 
 /* チップ */
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -200,7 +215,7 @@ html[data-theme="dark"] .seg .seg-ind { background: #3A3C40; }
 .row .label small { display: block; font-size: .78rem; color: var(--ink3); margin-top: 2px; }
 
 /* ===== ローディング ===== */
-.morph { width: 18px; height: 18px; background: currentColor; flex: none; border-radius: 50%; animation: morph 2.2s infinite cubic-bezier(.45, 0, .55, 1); }
+.morph { width: 18px; height: 18px; background: currentColor; flex: none; border-radius: 50%; animation: morph var(--morph-ms) infinite cubic-bezier(.45, 0, .55, 1); }
 @keyframes morph {
   0% { border-radius: 50%; transform: rotate(0) scale(.86); }
   25% { border-radius: 32% 68% 62% 38% / 38% 34% 66% 62%; transform: rotate(90deg) scale(1); }
@@ -208,8 +223,8 @@ html[data-theme="dark"] .seg .seg-ind { background: #3A3C40; }
   75% { border-radius: 50% 50% 22% 22%; transform: rotate(270deg) scale(.98); }
   100% { border-radius: 50%; transform: rotate(360deg) scale(.86); }
 }
-html[data-motion="reduce"] .morph { animation: pulse 1.6s infinite ease-in-out; border-radius: 50%; }
-@keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+html[data-motion="reduce"] .morph { animation: pulse var(--pulse-ms) infinite ease-in-out; border-radius: 50%; }
+@keyframes pulse { 0%, 100% { opacity: var(--pulse-min); } 50% { opacity: 1; } }
 
 .morph-btn { position: relative; width: 100%; height: 52px; display: block; }
 .morph-btn .face { position: absolute; inset: 0; border-radius: 26px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
@@ -234,7 +249,7 @@ html[data-motion="reduce"] .morph { animation: pulse 1.6s infinite ease-in-out; 
 .list-row.ph .t { width: 62%; height: 14px; }
 .list-row.ph .s { width: 84%; height: 11px; margin-top: 7px; }
 .list-row.ph .tm { width: 34px; height: 11px; }
-.list-row.ph > * { animation: pulse 1.6s infinite ease-in-out; }
+.list-row.ph > * { animation: pulse var(--pulse-ms) infinite ease-in-out; }
 .list-row.arrive { animation: arrive var(--dur-smooth) var(--ease-smooth) both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .demo-list { transition: opacity var(--dur-snappy) var(--ease-snappy); }
@@ -268,7 +283,7 @@ html[data-motion="reduce"] .morph { animation: pulse 1.6s infinite ease-in-out; 
 .write i { height: 4px; border-radius: 2px; background: currentColor; transform-origin: 0 50%; animation: write 2.4s infinite var(--ease-smooth); opacity: .8; }
 .write i:nth-child(2) { animation-delay: .35s; width: 80%; } .write i:nth-child(3) { animation-delay: .7s; width: 55%; }
 @keyframes write { 0% { transform: scaleX(0); opacity: 0; } 15% { opacity: .8; } 55%, 85% { transform: scaleX(1); opacity: .8; } 100% { transform: scaleX(1); opacity: 0; } }
-html[data-motion="reduce"] .write i { animation: pulse 1.6s infinite ease-in-out; }
+html[data-motion="reduce"] .write i { animation: pulse var(--pulse-ms) infinite ease-in-out; }
 
 /* ===== 部品 ===== */
 .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -418,6 +433,7 @@ html[data-motion="reduce"] .write i { animation: pulse 1.6s infinite ease-in-out
       <li><span>全画面のとき<b>左端から右へ</b>引くと戻ります。</span></li>
     </ol>
     <p class="foot">マウスでもドラッグできます。実際のアプリでは Expo（React Native）で同じ値・同じ動きを使います。</p>
+    <p class="foot"><b>他のアプリに取り入れるとき</b>は、<b>部品</b>タブのいちばん下に「見本の動き → 使う部品 → 守る約束」の対応表と、値（トークン）を写すボタンがあります。</p>
   </aside>
 
   <div class="device" id="device">
@@ -566,6 +582,31 @@ html[data-motion="reduce"] .write i { animation: pulse 1.6s infinite ease-in-out
               </div>
             </div>
           </div>
+
+          <div class="sec" id="adopt">
+            <div class="sec-h">他のアプリに取り入れる</div>
+            <div class="panel">
+              <p style="font-size:.88rem;line-height:1.8;color:var(--ink2)">この見本は、ほかのアプリに同じ見た目と動きを入れるときの手本です。見本で触った動きごとに、使う部品と守る約束をまとめています。</p>
+              <div id="adoptList" style="margin-top:6px"></div>
+            </div>
+            <div class="panel">
+              <div class="lab" style="font-size:.85rem;color:var(--ink2);margin-bottom:10px">どのアプリでも守る約束</div>
+              <ol class="rules">
+                <li>色は役割の名前（地・面・文字・アクセント）で呼ぶ。色の値を直接書かない</li>
+                <li>ばねは「きびきび・なめらか・弾む」の3種類だけ。「弾む」は小さな完了の印にだけ使う</li>
+                <li>動かすのは位置・大きさ・透明度だけ。幅・高さ・余白はアニメさせない</li>
+                <li>グルグルを単独で出さない。0.3秒未満は何も出さず、出したら0.5秒は見せる</li>
+                <li>振動は状態が切り替わった瞬間だけ。「動きを減らす」設定では行き過ぎない動きにする</li>
+              </ol>
+            </div>
+            <div class="panel">
+              <div class="btn-row split">
+                <span style="font-size:.8rem;color:var(--ink3)">値（トークン）を JSON で写す</span>
+                <button class="btn btn-secondary btn-sm" data-act="copy-tokens">写す</button>
+              </div>
+              <p class="hint">Expo のアプリでは <code>src/tokens.ts</code> と <code>src/</code> の部品をそのまま使います。手順は開発リポジトリの <code>docs/ADOPT.md</code> にあります。</p>
+            </div>
+          </div>
         </section>
 
         <!-- 表示 -->
@@ -689,7 +730,7 @@ html[data-motion="reduce"] .write i { animation: pulse 1.6s infinite ease-in-out
 <script>
 (function () {
 'use strict';
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const T = TOKENS;
 const K = window.KIT;
 const $ = (s, r) => (r || document).querySelector(s);
@@ -787,6 +828,33 @@ function toast(text) {
   toastEl.classList.remove('on'); void toastEl.offsetWidth; toastEl.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
 }
+// ===== 他のアプリに取り入れる（見本の動き → 使う部品 → 守る約束） =====
+const ADOPT = [
+  { what: 'カード → シート → 全画面', use: '<code>MorphSheet</code> ＋ <code>detentPresets.card</code>', rule: '開いたら必ず元のカードの位置へ戻す。階層は3段まで' },
+  { what: '段に吸い付くシート', use: '<code>useSheetGesture</code>（<code>pickDetent</code>・<code>rubberBand</code>）', rule: '動いている途中でも掴める。離した速さで行き先を決める' },
+  { what: '押したボタンが変形して待つ', use: '<code>MorphButton</code> ＋ <code>useLoadingStage</code>', rule: '0.3秒未満は変形しない。画面全体は止めない' },
+  { what: '形だけ先に出す', use: '<code>Skeleton</code>・<code>Pulse</code>', rule: '本物と同じ大きさで置き、届いた順に差し替える' },
+  { what: '言葉で出す＋中断', use: '<code>useLoadingStage</code> が <code>narrate</code> のとき', rule: '5秒を超えたら何をしているかを書き、やめられるようにする' },
+  { what: '待ちの理由で動きを変える', use: '通信＝<code>Pulse</code>、計算＝<code>MorphDot</code>', rule: '見ただけで何待ちか分かるように' },
+  { what: '色・文字・角丸・ばね', use: '<code>palette(明るさ, アクセント)</code>・<code>tokens</code>・<code>springFor</code>', rule: 'アクセントは4色から選ぶ。文字との対比は4.5以上' },
+  { what: '振動', use: '<code>haptic.tick</code>・<code>press</code>・<code>success</code>', rule: '段に止まった・開いた・終わった瞬間だけ' }
+];
+$('#adoptList').innerHTML = ADOPT.map(a =>
+  '<div class="adopt-row"><div class="what">' + esc(a.what) + '</div><div class="use">使う部品：' + a.use + '</div><div class="rule">約束：' + esc(a.rule) + '</div></div>'
+).join('');
+async function copyTokens() {
+  const text = JSON.stringify(TOKENS, null, 2);
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  toast(ok ? '値をコピーしました' : 'コピーできませんでした');
+  if (ok) haptic('light');
+}
+
 // 進行中の島（時間のかかる作業を下に吸い込み、ほかの操作を続けられるようにする）
 const island = {
   el: $('#island'), owner: null, onCancel: null,
@@ -1386,6 +1454,7 @@ document.addEventListener('click', e => {
     case 'seg': pickSeg(el); haptic('light'); break;
     case 'spring': if (el._go) el._go(); break;
     case 'demo-toast': toast(el.dataset.msg); haptic('light'); break;
+    case 'copy-tokens': copyTokens(); break;
     case 'delete': pressDelete(); break;
     case 'pref': setPref(el.dataset.key, el.dataset.val); haptic('light'); break;
     case 'pref-haptics': setPref('haptics', K.prefs.haptics === 'on' ? 'off' : 'on'); break;
