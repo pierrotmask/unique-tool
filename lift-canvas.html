@@ -1990,17 +1990,13 @@ html[lang="en"] .ex-mus .sub::before{content:" + "}
    ===================================================================== */
 const STORAGE_KEY = 'liftcanvas_v1_data';
 const SCHEMA = 2;
-const APP_VERSION = '2026.12.15.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
+const APP_VERSION = '2026.12.16.1';   // 自動更新の判定に使用（SWの VERSION と同じ値にする）
 // ▼ Google Cloud の OAuth クライアントID（ウェブアプリ用）をここに入れると、全員が「自分のGoogleドライブ」へ保存できます。
 //   ※1つのIDを全員で使っても、保存先は各自のGoogleドライブです（他人のデータは見えません）。
 const GOOGLE_CLIENT_ID = '799019257076-3r0ffiqggt60m18l4fgrctccgt9b78rt.apps.googleusercontent.com';
-// ▼ アプリ版（iPhone・Android）のテスト参加の案内。製品版が出たら、ここをストアのURLに差し替えて文言を変える
-const NATIVE_APP = {
-  ios: 'https://testflight.apple.com/join/EDHCNmCT',                       // TestFlight の公開リンク
-  testflight: 'https://apps.apple.com/app/testflight/id899247664',          // TestFlight アプリ（App Store）
-  group: 'https://groups.google.com/g/liftcanvas-testers',                  // Android：先にこのグループに入る
-  android: 'https://play.google.com/apps/testing/io.github.pierrotmask.liftcanvas'   // Android：テスト参加ページ
-};
+// ▼ アプリ版（iPhone・Android）のテスト参加の案内。参加の手順は紹介ページに任せる（手順やリンクが変わってもHTML版は直さなくてよい）
+//   製品版が出たら、ここをストアのページに差し替えて文言を変える
+const NATIVE_APP = { page: 'https://liftcanvas.pages.dev/beta' };
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const DRIVE_FILE_NAME = 'liftcanvas_backup.json';
 // 保存先：各利用者のマイドライブ /Unique Tool/LiftCanvas/（同じ Google プロジェクトの他アプリと共通の親フォルダ）
@@ -5589,17 +5585,11 @@ const EN = {
   "閉じる（2週間表示しない）": "Close (hide for 2 weeks)",
   "アプリ版のテストに参加": "Join the app beta",
   "iPhone・Android のアプリを先に使えます": "Use the iPhone / Android app before release",
-  "LiftCanvas の iPhone・Android アプリを、公開前のテスト版として先に使えます（無料）。": "You can use the LiftCanvas iPhone / Android app as a beta before its release (free).",
-  "App Store で「TestFlight」アプリを入れる": "Install the “TestFlight” app from the App Store",
-  "「iPhone版に参加」を開き、「承諾」→「インストール」": "Open “Join on iPhone”, then tap “Accept” → “Install”",
-  "2. iPhone版に参加": "2. Join on iPhone",
-  "1. TestFlight を入れる": "1. Get TestFlight",
-  "Googleグループに参加する（Playストアと同じGoogleアカウントで）": "Join the Google Group (with the same Google account as the Play Store)",
-  "テスト参加ページで「テスターになる」": "On the testing page, tap “Become a tester”",
-  "同じページのリンクから Google Play でインストール": "Install from Google Play via the link on that page",
-  "1. Googleグループに参加": "1. Join the Google Group",
-  "2. テスト参加ページを開く": "2. Open the testing page",
-  "グループに入ってから参加ページが開けるまで、数分かかることがあります。公開の審査のため、14日以上入れたままにしていただけると助かります。": "It may take a few minutes after joining the group before the testing page opens. For the store review, please keep the app installed for at least 14 days.",
+  "LiftCanvas の iPhone・Android アプリを、公開前のテスト版として先に使えます（無料）。参加の手順は案内のページにあります。": "You can use the LiftCanvas iPhone / Android app as a beta before its release (free). The steps to join are on the guide page.",
+  "参加の手順を開く": "Open the steps to join",
+  "テストに誘う": "Invite others",
+  "公開には12人以上のテスト参加が必要です。一緒にトレーニングする人にも教えていただけると助かります。": "The release needs at least 12 testers. It would help a lot if you told your training partners.",
+  "案内のページを送る": "Send the guide page",
   "記録の引き継ぎ": "Moving your records",
   "アプリを初めて開くと「記録を引き継ぐ」が出ます。Googleドライブに保存していれば「Google ドライブから引き継ぐ」、していなければ、ここでバックアップのファイルを保存して「バックアップのファイルから」を選んでください。": "When you first open the app, “Bring over your records” appears. If you back up to Google Drive, choose “Restore from Google Drive”; otherwise save a backup file here and choose “From a backup file”.",
   "バックアップへ": "Go to backup",
@@ -12753,24 +12743,26 @@ function homeAppCard() {
   return nativeCard() || pc;
 }
 function openNativeApp() {
-  const os = nativeOS();
-  const link = (href, label, primary) => `<a class="btn btn-block${primary ? ' btn-primary' : ''}" style="text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  const ios = `<div class="grp">iPhone</div>
-    <ol class="small" style="padding-left:18px;line-height:1.75;margin:0 0 10px"><li>App Store で「TestFlight」アプリを入れる</li><li>「iPhone版に参加」を開き、「承諾」→「インストール」</li></ol>
-    <div class="stack">${link(NATIVE_APP.testflight, '1. TestFlight を入れる')}${link(NATIVE_APP.ios, '2. iPhone版に参加', os === 'ios')}</div>`;
-  const and = `<div class="grp">Android</div>
-    <ol class="small" style="padding-left:18px;line-height:1.75;margin:0 0 10px"><li>Googleグループに参加する（Playストアと同じGoogleアカウントで）</li><li>テスト参加ページで「テスターになる」</li><li>同じページのリンクから Google Play でインストール</li></ol>
-    <div class="stack">${link(NATIVE_APP.group, '1. Googleグループに参加', os === 'android')}${link(NATIVE_APP.android, '2. テスト参加ページを開く', os === 'android')}</div>
-    <p class="tiny faint" style="margin:8px 0 0">グループに入ってから参加ページが開けるまで、数分かかることがあります。公開の審査のため、14日以上入れたままにしていただけると助かります。</p>`;
+  const url = NATIVE_APP.page;
   openSheet({
     title: 'アプリ版のテストに参加',
-    render: () => `<p class="small muted" style="margin:0 0 12px">LiftCanvas の iPhone・Android アプリを、公開前のテスト版として先に使えます（無料）。</p>
-      ${os === 'android' ? and + ios : ios + and}
+    render: () => `<p class="small muted" style="margin:0 0 12px">LiftCanvas の iPhone・Android アプリを、公開前のテスト版として先に使えます（無料）。参加の手順は案内のページにあります。</p>
+      <div class="stack"><a class="btn btn-primary btn-block btn-lg" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ICON.download}参加の手順を開く</a></div>
       <div class="grp">記録の引き継ぎ</div>
       <p class="small" style="margin:0 0 10px">アプリを初めて開くと「記録を引き継ぐ」が出ます。Googleドライブに保存していれば「Google ドライブから引き継ぐ」、していなければ、ここでバックアップのファイルを保存して「バックアップのファイルから」を選んでください。</p>
       <div class="stack"><button type="button" class="btn btn-block" data-a="toBackup">${ICON.cloud}バックアップへ</button></div>
+      <div class="grp">テストに誘う</div>
+      <p class="small" style="margin:0 0 10px">公開には12人以上のテスト参加が必要です。一緒にトレーニングする人にも教えていただけると助かります。</p>
+      <div class="stack"><button type="button" class="btn btn-block" data-a="invite">${ICON.share}案内のページを送る</button></div>
       <p class="tiny faint" style="margin:12px 0 0">この版もこれまでどおり使えます。テスト版は不具合があるかもしれません。</p>`,
-    actions: { toBackup: (el, e, s) => { s.close(); openSetSec('backup'); } }
+    actions: {
+      toBackup: (el, e, s) => { s.close(); openSetSec('backup'); },
+      invite: async () => {
+        const text = L('LiftCanvas（筋トレ記録）のアプリ版のテストに参加しませんか。iPhone・Android・無料です', 'Try the beta of the LiftCanvas strength-training app? iPhone / Android, free');
+        if (navigator.share) { try { await navigator.share({ title: 'LiftCanvas', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('リンクをコピーしました', 'ok'); } catch (e) { promptSheet({ title: 'リンク', label: '長押しでコピーしてください', value: url, ok: '閉じる', maxlength: 300 }); }
+      }
+    }
   });
 }
 Object.assign(ACT, {
