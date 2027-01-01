@@ -1,0 +1,23 @@
+{
+  "id": "./tsumikomi.html",
+  "start_url": "./tsumikomi.html",
+  "scope": "./tsumikomi",
+  "name": "ツミコミ3D 積載＆レイアウトシミュレーター",
+  "short_name": "ツミコミ3D",
+  "description": "車の荷室と部屋の家具配置を3Dで事前検証",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ja",
+  "background_color": "#11141a",
+  "theme_color": "#11141a",
+  "icons": [
+    {"src": "tsumikomi-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "tsumikomi-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "tsumikomi-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "車載モード", "short_name": "車載", "url": "./tsumikomi.html?tab=car", "icons": [{"src": "tsumikomi-icon-192.png", "sizes": "192x192"}]},
+    {"name": "部屋レイアウト", "short_name": "部屋", "url": "./tsumikomi.html?tab=room", "icons": [{"src": "tsumikomi-icon-192.png", "sizes": "192x192"}]},
+    {"name": "最適配置を提案", "short_name": "最適配置", "url": "./tsumikomi.html?tab=auto", "icons": [{"src": "tsumikomi-icon-192.png", "sizes": "192x192"}]}
+  ]
+}
