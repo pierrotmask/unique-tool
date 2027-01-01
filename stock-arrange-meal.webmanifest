@@ -1,0 +1,55 @@
+{
+  "name": "かけ算ごはん｜作りおき×味付けで毎日のごはん",
+  "short_name": "かけ算ごはん",
+  "description": "週末の作りおき×味付けで、毎日のごはんと1週間の献立を決めるアプリ",
+  "id": "./stock-arrange-meal.html",
+  "start_url": "./stock-arrange-meal.html",
+  "scope": "./stock-arrange-meal",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ja",
+  "background_color": "#121614",
+  "theme_color": "#121614",
+  "icons": [
+    {
+      "src": "stock-arrange-meal-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "stock-arrange-meal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "stock-arrange-meal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "きょうのごはん",
+      "url": "./stock-arrange-meal.html?tab=plan",
+      "icons": [
+        {
+          "src": "stock-arrange-meal-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "買い物・仕込み",
+      "url": "./stock-arrange-meal.html?tab=shop",
+      "icons": [
+        {
+          "src": "stock-arrange-meal-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
